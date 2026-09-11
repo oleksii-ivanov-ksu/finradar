@@ -1,6 +1,6 @@
 """FinRadar analytics core.
 
-Sub-packages (filled in roadmap phase 1, see docs/ROADMAP.md):
+Sub-packages:
 
 - ``filings``   - SEC HTML parsing into sections, token chunking, quote grounding.
 - ``pipeline``  - one-stage "filing + quant context -> view" LLM generator and

@@ -1,0 +1,22 @@
+{
+  "ticker": "AOS",
+  "view_date": "2012-11-07",
+  "fiscal_period": "Q3_2012",
+  "filing_type": "10-Q",
+  "filing_date": "2012-11-06",
+  "view_bps": 100,
+  "confidence": "high",
+  "reasoning": "A.O. Smith is expected to outperform due to strong performance in its North America and Rest of World segments, particularly driven by the Lochinvar acquisition and growth in China. The company has also raised its full-year earnings guidance, indicating continued positive momentum.",
+  "supporting_quotes": [
+    "Sales in our North America segment grew approximately eight percent in the third quarter of 2012. Our Lochinvar acquisition added $60.7 million to third quarter sales",
+    "Sales in our Rest of World segment grew approximately 21 percent in the third quarter of 2012, primarily as a result of growth in sales of A. O. Smith branded products in China.",
+    "Consequently, we are raising our earnings guidance for the full year to between $2.85 and $2.95 per share."
+  ],
+  "grounding": {
+    "total_quotes": 3,
+    "grounded": 3,
+    "dropped": 0,
+    "threshold": 90.0
+  },
+  "eps_surprise_pct": 25.000000000000007
+}

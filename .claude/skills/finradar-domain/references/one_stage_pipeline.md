@@ -2,7 +2,7 @@
 
 Parameters: `temperature = 0.3`, `max_tokens = 1500`, `response_format = json_object`,
 `max_input_tokens = 80_000` (sections chunked by priority), grounding threshold `90`,
-retries with exponential backoff on rate-limit / connection errors, `LLMTruncated` when
+retries with exponential backoff on rate-limit / connection errors, `LLMTruncatedError` when
 `finish_reason == "length"`. Model via OpenRouter (research used
 `google/gemini-2.5-flash` and `x-ai/grok-4.1-fast`); the model id and prompt hash are
 stored on `MethodRun`.
