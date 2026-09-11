@@ -183,6 +183,6 @@ LOGGING = {
     "loggers": {
         "django": {"level": "INFO"},
         "apps": {"level": "DEBUG" if DEBUG else "INFO"},
-        "finradar_core": {"level": "DEBUG" if DEBUG else "INFO"},
+        "finradar_core": {"level": "INFO"},
     },
 }

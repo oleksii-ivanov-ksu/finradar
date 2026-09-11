@@ -10,9 +10,9 @@
 |---|---|---|---|
 | User | `User` (email-login, `is_demo`, `research_consent`) | `users` | 0 ✅ |
 | InvestorProfileVersion | `InvestorProfileVersion` (версія, відповіді анкети, обмеження, маппінг у параметри оптимізатора) | `users` | 4 |
-| Instrument / UniverseVersion | `Instrument` (ticker, CIK, sector), `UniverseVersion`, `UniverseMembership` | `market` | 2 |
-| MarketSnapshot / FundamentalRecord | `PriceBar` (PIT), `FundamentalRecord` (PIT, unit, period, quality_status, source) | `market` | 2 |
-| Filing / Evidence | `Filing` (accession, CIK, form, url, hash, parser_version, S3-ключ, PIT) | `market` | 2 |
+| Instrument / UniverseVersion | `Instrument` (усі акції FMP: ticker, CIK, sector, industry, exchange, country, market_cap, `is_tracked`, `fmp_coverage`), `UniverseVersion` (M2M) | `market` | 2 ✅ |
+| MarketSnapshot / FundamentalRecord | `PriceBar` (date, OHLCV, source, retrieved_at), `FundamentalRecord` (PIT, unit, period, quality_status, source) | `market` | 2 ✅ |
+| Filing / Evidence | `Filing` (accession, CIK, form, url, hash, parser_version, storage_key, sections_found, status, PIT) | `market` | 2 ✅ |
 | InvestmentView | `InvestmentView` (instrument, filing, `architecture_id="one_stage"`, run, view_bps, confidence, reasoning, view_date) | `analysis` | 3 |
 | Evidence | `Evidence` (view, quote, grounding_status, score, locator) | `analysis` | 3 |
 | MethodRun | `MethodRun` (method_version, model, prompt_hash, config_hash, cost, status, started/finished) | `analysis` | 3 |
@@ -32,3 +32,15 @@
   «немає даних».
 - Кожне число має валюту, одиницю, період, статус якості, джерело.
 - Одностадійні та двостадійні артефакти не змішуються: `architecture_id` обов'язковий.
+
+## Джерела даних і режим оновлення (етап 2)
+
+- **Список інструментів**: щодня `market.sync_instrument_list` перебирає FMP company-screener
+  по біржах (тариф покриває US-біржі: NYSE, NASDAQ, AMEX, CBOE; інші пропускаються з
+  попередженням). Інструменти, що зникли зі списку, стають `is_active=False`; tracked не
+  чіпаються.
+- **Глибокий синк** (ціни, файлінги, фінанси, профіль) — лише для `is_tracked` інструментів:
+  curated universe (`config/data/universe_default.json`, 141 тікер) + усе, що
+  активовано через `market.activate_instrument` (перший перегляд/додавання у портфель).
+- **Гібрид**: `manage.py import_research_corpus` завантажує ціни, звітність і файлінги
+  (HTML → MinIO) з корпусу дослідження з `source=research_corpus`.

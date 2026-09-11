@@ -15,6 +15,7 @@ Web-ready version of the research client:
 import logging
 import threading
 import time
+from datetime import date
 from typing import Any, Protocol
 
 import requests
@@ -28,16 +29,20 @@ NO_DATA_MARKER = "No Data for this symbol or invalid API call."
 
 
 class FMPError(Exception):
-    """Base class; ``endpoint`` never carries the key."""
+    """Base class; ``endpoint`` never carries the key. Picklable (Celery moves it around)."""
 
     def __init__(self, message: str, endpoint: str, status: int | None = None) -> None:
-        super().__init__(f"{message} [{endpoint}]")
+        super().__init__(message, endpoint, status)
+        self.message = message
         self.endpoint = endpoint
         self.status = status
 
+    def __str__(self) -> str:
+        return f"{self.message} [{self.endpoint}]"
+
 
 class FMPForbiddenError(FMPError):
-    """403: the subscription does not cover this endpoint or symbol."""
+    """401/402/403: the subscription does not cover this endpoint, symbol or exchange."""
 
 
 class FMPRateLimitedError(FMPError):
@@ -132,7 +137,7 @@ class FMPClient:
         if status == 429 or status >= 500:
             logger.warning("FMP %s: HTTP %d", endpoint, status)
             raise _RetryableError(status, endpoint)
-        if status in (401, 403):
+        if status in (401, 402, 403):
             raise FMPForbiddenError("forbidden by plan or invalid key", endpoint, status)
         if status >= 400:
             raise FMPError(f"HTTP {status}", endpoint, status)
@@ -147,6 +152,37 @@ class FMPClient:
     def profile(self, symbol: str) -> dict[str, Any]:
         data = self.get("/profile", {"symbol": symbol})
         return data[0] if isinstance(data, list) else data
+
+    def available_exchanges(self) -> list[str]:
+        """Exchange codes accepted by the screener (``NASDAQ``, ``NYSE``, ``LSE``, ...)."""
+        return [row["exchange"] for row in self.get("/available-exchanges") if row.get("exchange")]
+
+    def stock_list(self) -> list[dict[str, Any]]:
+        """Every symbol FMP knows (``symbol``, ``companyName``); includes ETFs and funds."""
+        return list(self.get("/stock-list"))
+
+    def company_screener(
+        self, *, page: int = 0, limit: int = 10_000, **filters: Any
+    ) -> list[dict[str, Any]]:
+        """One page of the screener (sector, industry, exchange, market cap, flags)."""
+        params: dict[str, Any] = {"limit": limit, "page": page}
+        params.update({k: v for k, v in filters.items() if v is not None})
+        try:
+            return list(self.get("/company-screener", params))
+        except FMPEmptyResponseError:
+            return []
+
+    def iter_company_screener(self, *, page_size: int = 10_000, **filters: Any):
+        """Walk every screener page for the given filters."""
+        page = 0
+        while True:
+            rows = self.company_screener(page=page, limit=page_size, **filters)
+            if not rows:
+                return
+            yield from rows
+            if len(rows) < page_size:
+                return
+            page += 1
 
     def search_symbol(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
         return list(self.get("/search-symbol", {"query": query, "limit": limit}))
@@ -164,12 +200,18 @@ class FMPClient:
         end: str | None = None,
         form_types: tuple[str, ...] = ("10-K", "10-Q"),
     ) -> list[dict[str, Any]]:
-        """All filings of ``form_types`` for a symbol, walking the paginated endpoint."""
-        params: dict[str, Any] = {"symbol": symbol, "limit": 1000, "page": 0}
-        if start:
-            params["from"] = start
-        if end:
-            params["to"] = end
+        """All filings of ``form_types`` for a symbol, walking the paginated endpoint.
+
+        The endpoint rejects requests without *both* ``from`` and ``to``, so defaults
+        cover the whole EDGAR era.
+        """
+        params: dict[str, Any] = {
+            "symbol": symbol,
+            "from": start or "2000-01-01",
+            "to": end or date.today().isoformat(),
+            "limit": 1000,
+            "page": 0,
+        }
         rows: list[dict[str, Any]] = []
         while True:
             try:

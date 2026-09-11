@@ -1,0 +1,93 @@
+"""Read-only market endpoints. Views stay thin: querysets come from services."""
+
+from datetime import date
+
+from django.shortcuts import get_object_or_404
+from rest_framework import generics
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.market.models import Instrument
+from apps.market.serializers import (
+    FilingSerializer,
+    FundamentalRecordSerializer,
+    InstrumentDetailSerializer,
+    InstrumentListSerializer,
+    PriceBarSerializer,
+)
+from apps.market.services import FilingService, FundamentalService, InstrumentService, PriceService
+
+
+def _instrument_or_404(ticker: str) -> Instrument:
+    return get_object_or_404(Instrument, ticker=ticker.upper())
+
+
+class InstrumentListView(generics.ListAPIView):
+    serializer_class = InstrumentListSerializer
+    """``?scope=tracked`` (default) | ``all`` | ``universe``; search, sector/exchange filters."""
+
+    search_fields = ["ticker", "name"]
+    filterset_fields = ["sector", "exchange", "country", "fmp_coverage", "is_tracked"]
+    ordering_fields = [
+        "ticker",
+        "name",
+        "sector",
+        "market_cap",
+        "last_price_close",
+        "last_filing_date",
+    ]
+    ordering = ["ticker"]
+
+    def get_queryset(self):
+        scope = self.request.query_params.get("scope", "tracked")
+        return InstrumentService.list_with_latest(
+            scope if scope in ("tracked", "all", "universe") else "tracked"
+        )
+
+
+class InstrumentDetailView(generics.RetrieveAPIView):
+    serializer_class = InstrumentDetailSerializer
+    lookup_field = "ticker"
+
+    def get_object(self):
+        return get_object_or_404(
+            InstrumentService.list_with_latest("all"), ticker=self.kwargs["ticker"].upper()
+        )
+
+
+class SectorListView(APIView):
+    def get(self, request: Request) -> Response:
+        return Response({"sectors": InstrumentService.sectors()})
+
+
+class InstrumentPricesView(generics.ListAPIView):
+    serializer_class = PriceBarSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        params = self.request.query_params
+        start = date.fromisoformat(params["from"]) if params.get("from") else None
+        end = date.fromisoformat(params["to"]) if params.get("to") else None
+        return PriceService.bars(_instrument_or_404(self.kwargs["ticker"]), start, end)
+
+
+class InstrumentFilingsView(generics.ListAPIView):
+    serializer_class = FilingSerializer
+
+    def get_queryset(self):
+        return FilingService.for_instrument(
+            _instrument_or_404(self.kwargs["ticker"])
+        ).select_related("instrument")
+
+
+class InstrumentFundamentalsView(generics.ListAPIView):
+    serializer_class = FundamentalRecordSerializer
+
+    def get_queryset(self):
+        params = self.request.query_params
+        return FundamentalService.records(
+            _instrument_or_404(self.kwargs["ticker"]),
+            params.get("statement"),
+            params.get("period_type"),
+        )

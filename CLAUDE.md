@@ -32,6 +32,8 @@ make up            # build + start everything
 make logs S=worker # follow one service
 make sh / make fe  # shell in backend / frontend container
 make migrate  make makemigrations APP=market
+make seed          # default universe + Celery beat schedule (first run)
+make import-corpus ARGS="--tickers AOS"   # hybrid: load the research corpus
 make test          # core + backend + frontend
 make lint  make fmt
 ```
@@ -48,6 +50,9 @@ Health: `curl localhost:8000/api/health/`. API docs: `localhost:8000/api/docs/`.
 | Touching existing backend code | `refactordjango` |
 | Anything in `frontend/` | `vue-tabler-frontend` |
 | Views, evidence, portfolios, proposals, Софія, anything user-facing about the method | `finradar-domain` — read **before** designing |
+
+Celery workers do not autoreload: after adding or renaming a task run
+`docker compose restart worker beat`.
 
 ## Domain invariants (details in `finradar-domain`)
 

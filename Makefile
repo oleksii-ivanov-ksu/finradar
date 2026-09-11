@@ -1,7 +1,7 @@
 # FinRadar — everything runs inside Docker. Do not run pip/npm on the host.
 COMPOSE ?= docker compose
 
-.PHONY: up down restart build logs ps sh fe migrate makemigrations test test-core test-be test-fe lint fmt shell psql clean
+.PHONY: up down restart build logs ps sh fe migrate makemigrations seed import-corpus test test-core test-be test-fe lint fmt shell psql clean
 
 up:            ## Build (if needed) and start the whole dev stack
 	$(COMPOSE) up -d --build
@@ -32,6 +32,13 @@ migrate:
 
 makemigrations:
 	$(COMPOSE) exec backend python manage.py makemigrations $(APP)
+
+seed:          ## Seed the default universe and register the beat schedule
+	$(COMPOSE) exec backend python manage.py seed_universe
+	$(COMPOSE) exec backend python manage.py setup_periodic_tasks
+
+import-corpus: ## Hybrid mode: import the research corpus (set RESEARCH_DATA_DIR in .env)
+	$(COMPOSE) exec backend python manage.py import_research_corpus $(ARGS)
 
 shell:         ## Django shell
 	$(COMPOSE) exec backend python manage.py shell

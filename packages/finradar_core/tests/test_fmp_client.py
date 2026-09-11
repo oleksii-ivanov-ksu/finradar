@@ -75,6 +75,19 @@ def test_rate_limit_after_retries_raises_without_key_in_message(monkeypatch, cap
     assert "secret-key" not in caplog.text
 
 
+def test_errors_are_picklable_for_celery():
+    import pickle
+
+    error = FMPRateLimitedError("rate limited", "/x", 429)
+    restored = pickle.loads(pickle.dumps(error))
+    assert (
+        isinstance(restored, FMPRateLimitedError)
+        and restored.endpoint == "/x"
+        and restored.status == 429
+    )
+    assert str(restored) == "rate limited [/x]"
+
+
 def test_forbidden_and_empty_are_distinct():
     client, _ = make_client([FakeResponse(403, {"Error Message": "plan"})])
     with pytest.raises(FMPForbiddenError):
@@ -91,6 +104,7 @@ def test_sec_filings_paginates_and_filters_form_types():
     filings = client.sec_filings("AOS")
     assert len(filings) == 1001
     assert session.calls[1]["params"]["page"] == 1
+    assert session.calls[0]["params"]["from"] == "2000-01-01" and "to" in session.calls[0]["params"]
 
 
 def test_price_history_is_sorted_oldest_first():

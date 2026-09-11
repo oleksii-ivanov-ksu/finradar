@@ -14,6 +14,9 @@ open http://localhost:5173    # UI
 curl http://localhost:8000/api/health/
 ```
 
+First run: `make seed` (default universe + beat schedule). Hybrid mode: set `RESEARCH_DATA_DIR`
+in `.env`, restart, then `make import-corpus ARGS="--tickers AOS AMZN"`.
+
 Useful: `make logs S=backend`, `make sh`, `make migrate`, `make test`, `make lint`, `make fmt`.
 API docs: http://localhost:8000/api/docs/ · MinIO console: http://localhost:9001.
 

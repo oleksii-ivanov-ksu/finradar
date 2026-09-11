@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 0 | Каркас monorepo, Docker, `CLAUDE.md`, skills, документація | `make up` піднімає весь стек, `/api/health/` = ok, фронт показує layout з навігацією та порожніми сторінками | ✅ |
 | 1 | `finradar_core`: parser/chunker/grounding, одностадійний генератор (OpenRouter), covariance/BL/optimizer/constraints, calibration, FMP-клієнт; unit-тести на фікстурах (один реальний 10-Q HTML) | пакет з тестами, без Django | ✅ |
-| 2 | `market`: Universe/Instrument, ingest цін/фінансів/списку файлінгів через FMP (Celery beat), HTML → MinIO, `Filing` з PIT-полями | скринер і сторінка компанії отримують дані | ⬜ |
+| 2 | `market`: повний список акцій FMP (щоденно), curated universe, ingest цін/фінансів/файлінгів через FMP (Celery beat), HTML → MinIO, `Filing` з PIT-полями, імпорт корпусу дослідження | скринер і сторінка компанії отримують дані | ✅ |
 | 3 | `analysis`: задача «новий файлінг → одностадійний view + Evidence + MethodRun»; management-команда імпорту `views_singlestage` з корпусу дослідження (гібрид) | таймлайн сигналів, сигнали для скринера | ⬜ |
 | 4 | `users`/`portfolios`: реєстрація, JWT, демо-вхід; анкета ризику → `InvestorProfileVersion` → обмеження; портфелі, позиції, операції, оцінка вартості | екрани Мої портфелі / Позиції / Операції / Профіль ризику | ⬜ |
 | 5 | Оптимізація: BL + tilt/MVO з обмеженнями профілю → `ProposalVersion` (було/стане/Δ/причина), прийняття/відхилення, stale при зміні профілю | екран Оптимізація | ⬜ |
