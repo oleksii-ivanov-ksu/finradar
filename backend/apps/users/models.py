@@ -54,3 +54,41 @@ class User(AbstractUser):
         source = self.display_name or self.email
         parts = source.replace("@", " ").split()
         return "".join(p[0].upper() for p in parts[:2])
+
+
+class InvestorProfileVersion(models.Model):
+    """One version of the investor's risk profile.
+
+    ``answers`` keeps the raw questionnaire answers; the derived fields below are what
+    the optimiser consumes. A new version is created on every change so proposals can
+    reference the exact profile they were built with (and go stale when it changes).
+    """
+
+    class RiskTolerance(models.TextChoices):
+        LOW = "low", "низька"
+        MODERATE = "moderate", "помірна"
+        HIGH = "high", "висока"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="profile_versions")
+    version = models.PositiveIntegerField()
+    answers = models.JSONField(default=dict)
+    score = models.PositiveSmallIntegerField(default=50)  # 0..100
+    risk_tolerance = models.CharField(max_length=12, choices=RiskTolerance.choices)
+    goal = models.CharField(max_length=32, blank=True)
+    horizon_years = models.PositiveSmallIntegerField(default=5)
+    drawdown_reaction = models.CharField(max_length=16, blank=True)
+    excluded_sectors = models.JSONField(default=list, blank=True)
+    excluded_tickers = models.JSONField(default=list, blank=True)
+    max_position_weight = models.DecimalField(max_digits=5, decimal_places=4, default="0.1500")
+    sigma_scale = models.DecimalField(max_digits=4, decimal_places=2, default="1.00")
+    covariance_window_months = models.PositiveSmallIntegerField(default=36)
+    rebalance_frequency = models.CharField(max_length=12, default="quarterly")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("user", "version")]
+        ordering = ["user", "-version"]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} v{self.version} ({self.risk_tolerance})"

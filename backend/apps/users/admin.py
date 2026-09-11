@@ -17,3 +17,21 @@ class UserAdmin(DjangoUserAdmin):
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "password1", "password2")}),)
+
+
+from apps.users.models import InvestorProfileVersion  # noqa: E402
+
+
+@admin.register(InvestorProfileVersion)
+class InvestorProfileVersionAdmin(admin.ModelAdmin):
+    list_display = [
+        "user",
+        "version",
+        "risk_tolerance",
+        "score",
+        "horizon_years",
+        "max_position_weight",
+        "created_at",
+    ]
+    list_filter = ["risk_tolerance"]
+    search_fields = ["user__email"]

@@ -9,7 +9,7 @@
 | Сутність (вимоги) | Django-модель | Застосунок | Етап |
 |---|---|---|---|
 | User | `User` (email-login, `is_demo`, `research_consent`) | `users` | 0 ✅ |
-| InvestorProfileVersion | `InvestorProfileVersion` (версія, відповіді анкети, обмеження, маппінг у параметри оптимізатора) | `users` | 4 |
+| InvestorProfileVersion | `InvestorProfileVersion` (version, answers, score 0–100, risk_tolerance, goal, horizon, drawdown_reaction, excluded_sectors/tickers, max_position_weight, sigma_scale, covariance_window_months, rebalance_frequency) | `users` | 4 ✅ |
 | Instrument / UniverseVersion | `Instrument` (усі акції FMP: ticker, CIK, sector, industry, exchange, country, market_cap, `is_tracked`, `fmp_coverage`), `UniverseVersion` (M2M) | `market` | 2 ✅ |
 | MarketSnapshot / FundamentalRecord | `PriceBar` (date, OHLCV, source, retrieved_at), `FundamentalRecord` (PIT, unit, period, quality_status, source) | `market` | 2 ✅ |
 | Filing / Evidence | `Filing` (accession, CIK, form, url, hash, parser_version, storage_key, sections_found, status, PIT) | `market` | 2 ✅ |
@@ -17,8 +17,8 @@
 | Evidence | `Evidence` (view, position, quote, grounded, score, method exact/fuzzy/none/unverified) | `analysis` | 3 ✅ |
 | MethodRun | `MethodRun` (filing, method_version, model, prompt_version, prompt_hash, config, status queued/running/ready/failed, tokens, error) | `analysis` | 3 ✅ |
 | AnalystEstimate | `AnalystEstimate` (instrument, period_end, eps/revenue avg-high-low, num_analysts, `retrieved_at` — єдина чесна мітка доступності) | `market` | 3 ✅ |
-| Portfolio / PositionSnapshot | `Portfolio` (owner, type demo/model/imported, currency, cash), `Position` | `portfolios` | 4 |
-| Transaction | `Transaction` (type buy/sell/dividend/deposit/fee, qty, price, fee, at) | `portfolios` | 4 |
+| Portfolio / PositionSnapshot | `Portfolio` (owner, kind demo/model/imported, currency, cash, profile_version, benchmark, target), `Position` (quantity, avg_cost — веде `TransactionService`) | `portfolios` | 4 ✅ |
+| Transaction | `Transaction` (kind buy/sell/dividend/deposit/withdrawal/fee, quantity, price, amount = вплив на готівку, fee, cash_after, executed_at, import_id) | `portfolios` | 4 ✅ |
 | ProposalVersion | `ProposalVersion` (portfolio, profile_version, run, base/target weights, reasons, status, expires_at) | `portfolios` | 5 |
 | Decision | `Decision` (proposal, action accept/reject/defer/restore, reason) | `portfolios` | 5 |
 | ChatSession / ChatMessage | `ChatSession` (user, portfolio, as_of), `ChatMessage` (role, text, citations JSON з ID) | `assistant` | 7 |
@@ -55,3 +55,13 @@
 1М/3М дохідність і 60-денна волатильність. Кожна цитата зберігається як `Evidence`
 з результатом grounding; корпусні views перевіряються повторно проти збереженого
 файлінгу, інакше позначаються `unverified`.
+
+## Облік портфеля (етап 4)
+
+Леджер append-only: кожна операція валідується (продаж ≤ позиції, купівля/виведення ≤
+готівки), змінює `cash` і `Position` в одній транзакції та фіксує `cash_after`.
+Оцінка (`ValuationService`) — mark-to-market на дату: відсутня ціна робить оцінку
+`complete=false` зі списком `missing`, ніколи не нулем. Історія вартості
+відновлюється з леджера по днях. Профіль ризику: 7 питань → детермінований бал →
+параметри оптимізатора (таблиця «Як профіль впливає на оптимізацію» будується з
+того самого маппера).

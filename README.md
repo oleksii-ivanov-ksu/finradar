@@ -18,7 +18,7 @@ First run: `make seed` (default universe + beat schedule). Hybrid mode: set `RES
 in `.env`, restart, then `make import-corpus ARGS="--tickers AOS AMZN"`.
 
 Useful: `make logs S=backend`, `make sh`, `make migrate`, `make test`, `make lint`, `make fmt`.
-API docs: http://localhost:8000/api/docs/ · MinIO console: http://localhost:9001.
+Demo login: `POST /api/auth/demo/` (creates a demo user with a seeded portfolio). API docs: http://localhost:8000/api/docs/ · MinIO console: http://localhost:9001.
 
 ## Layout
 

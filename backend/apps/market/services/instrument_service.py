@@ -100,6 +100,16 @@ class InstrumentService:
                 },
             )
             instruments.append(instrument)
+        for row in payload.get("benchmarks", []):
+            Instrument.objects.update_or_create(
+                ticker=row["ticker"].upper(),
+                defaults={
+                    "name": row["name"],
+                    "is_etf": True,
+                    "is_tracked": True,
+                    "tags": row.get("tags", []),
+                },
+            )
         universe.instruments.set(instruments)
         logger.info("universe %s seeded with %d instruments", universe, len(instruments))
         return universe

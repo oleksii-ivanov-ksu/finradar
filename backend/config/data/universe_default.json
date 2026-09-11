@@ -1423,5 +1423,29 @@
     "prototype"
    ]
   }
+ ],
+ "benchmarks": [
+  {
+   "ticker": "SPY",
+   "name": "SPDR S&P 500 ETF Trust",
+   "sector": "",
+   "sub_industry": "",
+   "cik": "",
+   "tags": [
+    "benchmark"
+   ],
+   "is_etf": true
+  },
+  {
+   "ticker": "QQQ",
+   "name": "Invesco QQQ Trust (NASDAQ 100)",
+   "sector": "",
+   "sub_industry": "",
+   "cik": "",
+   "tags": [
+    "benchmark"
+   ],
+   "is_etf": true
+  }
  ]
 }

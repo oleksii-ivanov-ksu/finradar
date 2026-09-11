@@ -1,0 +1,126 @@
+from datetime import date, timedelta
+
+from django.shortcuts import get_object_or_404
+from rest_framework import generics, status
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.market.models import Instrument
+from apps.market.services import PriceService
+from apps.market.tasks import activate_instrument
+from apps.portfolios.models import Portfolio
+from apps.portfolios.serializers import (
+    PortfolioSerializer,
+    TransactionCreateSerializer,
+    TransactionSerializer,
+    ValuationSerializer,
+)
+from apps.portfolios.services import PortfolioService, TransactionService, ValuationService
+from apps.users.services import ProfileService
+
+
+def _portfolio(request: Request, pk) -> Portfolio:
+    return get_object_or_404(PortfolioService.for_user(request.user), pk=pk)
+
+
+class PortfolioListCreateView(generics.ListCreateAPIView):
+    serializer_class = PortfolioSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return PortfolioService.for_user(self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(
+            owner=self.request.user, profile_version=ProfileService.current(self.request.user)
+        )
+
+
+class PortfolioDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = PortfolioSerializer
+
+    def get_queryset(self):
+        return PortfolioService.for_user(self.request.user)
+
+
+class PortfolioValuationView(APIView):
+    """``GET /portfolios/<id>/valuation/?as_of=YYYY-MM-DD`` — positions marked to market."""
+
+    def get(self, request: Request, pk) -> Response:
+        portfolio = _portfolio(request, pk)
+        as_of = (
+            date.fromisoformat(request.query_params["as_of"])
+            if request.query_params.get("as_of")
+            else None
+        )
+        return Response(ValuationSerializer(ValuationService().valuate(portfolio, as_of)).data)
+
+
+class PortfolioHistoryView(APIView):
+    """Daily total value vs the benchmark, both normalised to 0 % at the start of the period."""
+
+    PERIODS = {"1m": 31, "3m": 92, "6m": 183, "1y": 366, "3y": 1096, "all": 3650}
+
+    def get(self, request: Request, pk) -> Response:
+        portfolio = _portfolio(request, pk)
+        days = self.PERIODS.get(request.query_params.get("period", "1y"), 366)
+        end = date.today()
+        start = end - timedelta(days=days)
+        series = ValuationService.value_series(portfolio, start, end)
+        benchmark_ticker = request.query_params.get("benchmark", portfolio.benchmark).upper()
+        benchmark = Instrument.objects.filter(ticker=benchmark_ticker).first()
+        bench = (
+            list(PriceService.bars(benchmark, start, end).values("date", "close"))
+            if benchmark
+            else []
+        )
+        return Response(
+            {
+                "period": request.query_params.get("period", "1y"),
+                "portfolio": _normalise(series, "value"),
+                "benchmark": {
+                    "ticker": benchmark_ticker,
+                    "series": _normalise(
+                        [
+                            {"date": b["date"].isoformat(), "value": float(b["close"])}
+                            for b in bench
+                        ],
+                        "value",
+                    ),
+                },
+            }
+        )
+
+
+class TransactionListCreateView(APIView):
+    def get(self, request: Request, pk) -> Response:
+        portfolio = _portfolio(request, pk)
+        return Response(
+            TransactionSerializer(
+                portfolio.transactions.select_related("instrument"), many=True
+            ).data
+        )
+
+    def post(self, request: Request, pk) -> Response:
+        portfolio = _portfolio(request, pk)
+        serializer = TransactionCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        row, error = TransactionService().record(portfolio, **serializer.validated_data)
+        if row is None:
+            return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
+        if row.instrument_id and not row.instrument.is_tracked:
+            activate_instrument.delay(str(row.instrument_id))
+        return Response(TransactionSerializer(row).data, status=status.HTTP_201_CREATED)
+
+
+def _normalise(series: list[dict], key: str) -> list[dict]:
+    if not series:
+        return []
+    base = series[0][key]
+    if not base:
+        return series
+    return [
+        {"date": row["date"], "value": row[key], "pct": round((row[key] / base - 1) * 100, 2)}
+        for row in series
+    ]

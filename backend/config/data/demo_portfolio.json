@@ -1,0 +1,16 @@
+{
+  "name": "Основний портфель",
+  "description": "Демонстраційний портфель із восьми великих компаній (дані прототипу).",
+  "deposit": 45000,
+  "deposit_date": "2024-02-01T10:00:00",
+  "positions": [
+    {"ticker": "NVDA", "quantity": 60, "price": 72.10, "date": "2024-02-05T15:30:00"},
+    {"ticker": "MSFT", "quantity": 15, "price": 405.00, "date": "2024-02-05T15:30:00"},
+    {"ticker": "AAPL", "quantity": 30, "price": 187.50, "date": "2024-02-06T15:30:00"},
+    {"ticker": "JPM", "quantity": 25, "price": 176.20, "date": "2024-02-06T15:30:00"},
+    {"ticker": "JNJ", "quantity": 25, "price": 158.40, "date": "2024-02-07T15:30:00"},
+    {"ticker": "XOM", "quantity": 30, "price": 102.80, "date": "2024-02-07T15:30:00"},
+    {"ticker": "PG", "quantity": 20, "price": 156.90, "date": "2024-02-08T15:30:00"},
+    {"ticker": "CAT", "quantity": 12, "price": 318.60, "date": "2024-02-08T15:30:00"}
+  ]
+}
