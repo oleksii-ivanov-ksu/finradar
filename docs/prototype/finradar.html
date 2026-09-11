@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ФінРадар — сигнали зі звітності для вашого портфеля</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.2/apexcharts.min.js"></script>
+<style>
+:root{
+  --primary:#206bc4; --primary-dk:#1a569d;
+  --ink:#182433; --muted:#667382; --muted2:#8a97ab;
+  --border:#e6e7e9; --border-dk:#dadfe5;
+  --bg:#f6f8fb; --card:#ffffff;
+  --green:#2fb344; --green-bg:#daf0de;
+  --red:#d63939;   --red-bg:#f9dcdc;
+  --orange:#f76707;--orange-bg:#fde3d1;
+  --yellow:#f59f00;--yellow-bg:#fdf0d3;
+  --azure:#4299e1; --azure-bg:#d9eafa;
+  --purple:#ae3ec9;--purple-bg:#f0d8f5;
+  --teal:#0ca678;  --teal-bg:#d0efe6;
+  --r:8px; --r-sm:4px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:14px;line-height:1.45;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+svg.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+svg.ic.sm{width:15px;height:15px;vertical-align:-3px}
+svg.ic.lg{width:24px;height:24px}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- topbar ---------- */
+.topbar{background:#fff;border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1320px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:600;color:var(--ink)}
+.brand-mark{width:28px;height:28px;border-radius:6px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.brand small{display:block;font-size:10px;font-weight:400;color:var(--muted);line-height:1.1}
+.tb-spacer{flex:1}
+.pf-select{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:var(--r-sm);background:#fff;padding:6px 10px;color:var(--ink)}
+.pf-select select{border:0;background:transparent;font:inherit;font-weight:500;color:var(--ink);outline:none;cursor:pointer}
+.asof{display:flex;align-items:center;gap:7px;border:1px dashed var(--border-dk);border-radius:var(--r-sm);padding:6px 10px;color:var(--muted);font-size:12.5px;background:#fff}
+.asof b{color:var(--ink);font-weight:600}
+.icon-btn{width:36px;height:36px;border-radius:var(--r-sm);border:1px solid transparent;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;position:relative}
+.icon-btn:hover{background:var(--bg);color:var(--ink)}
+.dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+.avatar{width:32px;height:32px;border-radius:var(--r-sm);background:var(--azure-bg);color:var(--primary);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.btn-sofia{display:flex;align-items:center;gap:7px;border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:var(--r-sm);padding:6px 12px;font-weight:500}
+.btn-sofia:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sofia .spark{color:var(--purple)}
+
+/* ---------- nav ---------- */
+.mainnav{background:#fff;border-bottom:1px solid var(--border)}
+.mainnav-in{max-width:1320px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto}
+.nav-link{display:flex;align-items:center;gap:8px;padding:11px 14px;color:var(--muted);font-weight:400;border:0;background:none;border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
+.nav-link:hover{color:var(--ink)}
+.nav-link.active{color:var(--ink);border-bottom-color:var(--primary);font-weight:500}
+.nav-link .ic{opacity:.75}
+
+/* ---------- layout ---------- */
+.page{max-width:1320px;margin:0 auto;padding:20px}
+.view{display:none}
+.view.active{display:block}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.pretitle{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.page-title{font-size:20px;font-weight:600;margin-top:2px}
+.page-sub{color:var(--muted);font-size:13px;margin-top:3px;max-width:70ch}
+.grid{display:grid;gap:16px}
+.g-4{grid-template-columns:repeat(4,1fr)}
+.g-3{grid-template-columns:repeat(3,1fr)}
+.g-2{grid-template-columns:repeat(2,1fr)}
+.g-83{grid-template-columns:8fr 4fr}
+.g-38{grid-template-columns:4fr 8fr}
+.g-75{grid-template-columns:7fr 5fr}
+@media(max-width:1050px){.g-4{grid-template-columns:repeat(2,1fr)}.g-3{grid-template-columns:repeat(2,1fr)}.g-83,.g-38,.g-75,.g-2{grid-template-columns:1fr}}
+@media(max-width:620px){.g-4,.g-3{grid-template-columns:1fr}.topbar-in{gap:8px}.asof{display:none}}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r)}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-title{font-size:14.5px;font-weight:600}
+.card-b{padding:16px}
+.card-f{padding:10px 16px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px}
+.subheader{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.kpi .card-b{padding:14px 16px}
+.kpi-row{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.kpi-val{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.kpi-note{font-size:12.5px;color:var(--muted);margin-top:4px}
+.trend{font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.up{color:var(--green)} .down{color:var(--red)} .flat{color:var(--muted)}
+
+/* ---------- badges / status ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;border-radius:var(--r-sm);padding:2px 8px;line-height:1.6}
+.b-green{background:var(--green-bg);color:#1d7c30}
+.b-red{background:var(--red-bg);color:#b02a2a}
+.b-orange{background:var(--orange-bg);color:#c25405}
+.b-yellow{background:var(--yellow-bg);color:#9c6802}
+.b-azure{background:var(--azure-bg);color:#1a6db3}
+.b-purple{background:var(--purple-bg);color:#8c32a2}
+.b-teal{background:var(--teal-bg);color:#0a8261}
+.b-gray{background:#eef1f4;color:var(--muted)}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sd-g{background:var(--green)}.sd-y{background:var(--yellow)}.sd-r{background:var(--red)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:var(--r-sm);padding:7px 14px;font-weight:500;font-size:13.5px;border:1px solid var(--border);background:#fff;color:var(--ink);transition:background .12s,border-color .12s}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dk)}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--primary)}
+.btn-sm{padding:4px 10px;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--muted);padding:5px 12px;font-size:12.5px;font-weight:500}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button.on{background:var(--azure-bg);color:var(--primary)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:9px 16px;border-bottom:1px solid var(--border);background:#fbfcfd;white-space:nowrap}
+.tbl td{padding:10px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.rowlink{cursor:pointer}
+.tbl tr.rowlink:hover td{background:#f8fafc}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tick{font-weight:600}
+.tick small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.mini-avatar{width:28px;height:28px;border-radius:var(--r-sm);background:#eef1f4;color:var(--muted);font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-right:9px;vertical-align:middle}
+
+/* ---------- misc ---------- */
+.progress{height:6px;background:#eef1f4;border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:3px}
+.hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+.mut{color:var(--muted)} .sm{font-size:12.5px} .xs{font-size:11.5px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.row{display:flex;align-items:center;gap:8px}
+.row-sb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.alert{border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:var(--r-sm);padding:10px 12px;background:#fff;display:flex;gap:10px;align-items:flex-start}
+.alert.warn{border-left-color:var(--orange)}
+.alert.good{border-left-color:var(--green)}
+.chart-box{min-height:120px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:#f3f6fa;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;display:inline-block}
+.quote{border-left:3px solid var(--azure);background:#f6fafe;border-radius:0 var(--r-sm) var(--r-sm) 0;padding:9px 12px;font-size:13px;color:#2b3a4d}
+.quote mark{background:var(--yellow-bg);padding:0 2px;border-radius:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.slider-wrap{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;accent-color:var(--primary)}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.footer{max-width:1320px;margin:0 auto;padding:18px 20px 30px;color:var(--muted2);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---------- news ---------- */
+.newsitem{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start}
+.newsitem:last-child{border-bottom:0}
+.newsitem .nt{font-weight:600;font-size:13.5px;line-height:1.4}
+.newsitem .nm{font-size:12px;color:var(--muted);margin-top:3px}
+.tv-wrap{height:430px}
+.tv-wrap .tradingview-widget-container{height:100%}
+
+/* ---------- screener ---------- */
+.filterbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:var(--r-sm);padding:6px 10px;background:#fff;min-width:200px}
+.search input{border:0;outline:none;font:inherit;width:100%}
+.select{border:1px solid var(--border);border-radius:var(--r-sm);padding:6px 10px;font:inherit;background:#fff;outline:none;color:var(--ink)}
+.found{color:var(--muted);font-size:12.5px;margin-left:auto}
+.tbl th.sortable{cursor:pointer;user-select:none}
+.tbl th.sortable:hover{color:var(--ink)}
+.tbl th .arr{font-size:10px}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--primary);cursor:pointer}
+.selbar{position:fixed;left:50%;transform:translateX(-50%) translateY(80px);bottom:18px;background:var(--ink);color:#fff;border-radius:10px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:14px;z-index:40;box-shadow:0 10px 30px rgba(24,36,51,.25);transition:transform .2s,opacity .2s;opacity:0;pointer-events:none}
+.selbar.on{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
+.selbar .lnk{color:#b9c6d8;background:none;border:0;font-size:13px}
+.selbar .lnk:hover{color:#fff}
+
+/* ---------- Sofia panel ---------- */
+.sofia{position:fixed;top:0;right:-420px;width:400px;max-width:96vw;height:100vh;background:#fff;border-left:1px solid var(--border);z-index:60;display:flex;flex-direction:column;transition:right .25s ease;box-shadow:-8px 0 24px rgba(24,36,51,.07)}
+.sofia.open{right:0}
+.sofia-h{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sofia-av{width:34px;height:34px;border-radius:var(--r-sm);background:var(--purple-bg);color:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:700}
+.sofia-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:9px 12px;border-radius:10px;font-size:13.5px;line-height:1.5}
+.msg.bot{background:#f3f6fa;border:1px solid var(--border);border-top-left-radius:3px}
+.msg.me{background:var(--primary);color:#fff;align-self:flex-end;border-top-right-radius:3px}
+.msg .src{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.sofia-in{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px}
+.sofia-in input{flex:1;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;font:inherit;outline:none}
+.sofia-in input:focus{border-color:var(--primary)}
+.scrim{position:fixed;inset:0;background:rgba(24,36,51,.28);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;padding:60px 16px;background:rgba(24,36,51,.35)}
+.modal.on{display:flex}
+.modal-c{background:#fff;border-radius:var(--r);width:520px;max-width:100%;border:1px solid var(--border)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px;color:var(--ink)}
+.field input,.field select{width:100%;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;font:inherit;outline:none;background:#fff}
+.field input:focus,.field select:focus{border-color:var(--primary)}
+
+/* sub-tabs (dashboard sections) */
+.subnav{display:flex;gap:4px;border:1px solid var(--border);border-radius:var(--r-sm);background:#fff;padding:3px;width:max-content;margin-bottom:18px;flex-wrap:wrap}
+.subnav button{border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:3px;font-weight:500;font-size:13px}
+.subnav button.on{background:var(--azure-bg);color:var(--primary)}
+.section{display:none}
+.section.active{display:block}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:#fff;border-radius:8px;padding:11px 16px;font-size:13.5px;z-index:80;opacity:0;transform:translateY(10px);transition:all .2s;pointer-events:none;max-width:420px}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<!-- ======================= TOPBAR ======================= -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark">ФР</div>
+      <div>ФінРадар</div>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="pf-select">
+      <svg class="ic sm" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <select id="pfSelect" aria-label="Обраний портфель">
+        <option>Основний портфель</option>
+        <option>Пенсійний (цільовий)</option>
+        <option>Тестовий</option>
+      </select>
+    </div>
+    <div class="asof" title="Режим point-in-time: система бачить лише дані, доступні до цієї дати">
+      <svg class="ic sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Дані станом на <b>05.09.2026</b>
+    </div>
+    <button class="btn-sofia" id="sofiaOpen">
+      <svg class="ic sm spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+      Софія
+    </button>
+    <button class="icon-btn" aria-label="Сповіщення"><svg class="ic" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg><span class="dot"></span></button>
+    <div class="avatar">ОІ</div>
+  </div>
+</header>
+
+<!-- ======================= NAV ======================= -->
+<nav class="mainnav">
+  <div class="mainnav-in" id="mainNav">
+    <button class="nav-link active" data-view="dashboard"><svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12H3l9-9 9 9h-2"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Портфель</button>
+    <button class="nav-link" data-view="screener"><svg class="ic sm" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/></svg>Скринер</button>
+    <button class="nav-link" data-view="portfolios"><svg class="ic sm" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>Мої портфелі</button>
+    <button class="nav-link" data-view="operations"><svg class="ic sm" viewBox="0 0 24 24"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M5 6v.01"/><path d="M5 12v.01"/><path d="M5 18v.01"/></svg>Операції</button>
+    <button class="nav-link" data-view="calendar"><svg class="ic sm" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg>Календар</button>
+    <button class="nav-link" data-view="company"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>Компанія</button>
+    <button class="nav-link" data-view="riskprofile"><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Профіль ризику</button>
+  </div>
+</nav>
+
+<main class="page">
+
+<!-- ======================= VIEW: DASHBOARD ======================= -->
+<div class="view active" id="view-dashboard">
+  <div class="page-head">
+    <div>
+      <div class="pretitle">Основний портфель · оновлено сьогодні, 09:40</div>
+      <h2 class="page-title">Портфель</h2>
+    </div>
+    <div class="row">
+      <button class="btn" data-goto="operations"><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Додати операцію</button>
+      <button class="btn btn-primary" data-goto-section="optimize"><svg class="ic sm" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h11"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="19" cy="18" r="2"/></svg>Оптимізувати</button>
+    </div>
+  </div>
+
+  <div class="subnav" id="dashTabs">
+    <button class="on" data-sec="overview">Огляд</button>
+    <button data-sec="positions">Позиції</button>
+    <button data-sec="analysis">Аналіз</button>
+    <button data-sec="optimize">Оптимізація</button>
+  </div>
+
+  <!-- ============ SECTION: OVERVIEW ============ -->
+  <div class="section active" id="sec-overview">
+    <div class="grid g-4">
+      <div class="card kpi"><div class="card-b">
+        <div class="row-sb"><span class="subheader">Вартість портфеля</span><span class="trend up">+1,2% сьогодні</span></div>
+        <div class="kpi-row"><span class="kpi-val" id="kpiPfVal">$48 250</span></div>
+        <div class="kpi-note">Вкладено $39 800 · P&amp;L <b class="up">+$8 450 (+21,2%)</b></div>
+      </div></div>
+      <div class="card kpi"><div class="card-b">
+        <div class="row-sb"><span class="subheader">Дохідність YTD</span><span class="trend up">vs S&amp;P 500 +2,1 п.п.</span></div>
+        <div class="kpi-row"><span class="kpi-val up">+12,4%</span></div>
+        <div class="kpi-note">Бенчмарк S&amp;P 500: +10,3% YTD</div>
+      </div></div>
+      <div class="card kpi"><div class="card-b">
+        <div class="row-sb"><span class="subheader">Очікувана дохідність</span><span class="badge b-purple">за звітністю</span></div>
+        <div class="kpi-row"><span class="kpi-val">9,8%</span><span class="mut sm">річних</span></div>
+        <div class="kpi-note">З урахуванням сигналів зі свіжих звітів компаній</div>
+      </div></div>
+      <div class="card kpi"><div class="card-b">
+        <div class="row-sb"><span class="subheader">Ризик</span><span class="badge b-azure">помірний</span></div>
+        <div class="kpi-row"><span class="kpi-val">14,6%</span><span class="mut sm">волатильність</span></div>
+        <div class="kpi-note">Дохідність на одиницю ризику <b>0,58</b> · чутливість до ринку 0,94</div>
+      </div></div>
+    </div>
+
+    <div class="grid g-83 mt16">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Портфель проти бенчмарка</div>
+          <div class="row">
+            <div class="seg" id="benchSeg">
+              <button class="on" data-bench="sp500">S&amp;P 500</button>
+              <button data-bench="ndx">NASDAQ 100</button>
+            </div>
+            <div class="seg" id="periodSeg">
+              <button data-period="1m">1М</button>
+              <button class="on" data-period="1y">1Р</button>
+              <button data-period="3y">3Р</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-b">
+          <div class="row-sb sm">
+            <span class="mut">Кумулятивна дохідність, нормалізовано до 0% на початок періоду</span>
+            <span id="benchLead" class="trend up">Випередження: +2,1 п.п.</span>
+          </div>
+          <div id="chMain" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr;gap:16px;align-content:start">
+        <div class="card">
+          <div class="card-h"><div class="card-title">Здоров'я портфеля</div><span class="badge b-green"><span class="status-dot sd-g"></span>Добре</span></div>
+          <div class="card-b">
+            <div class="row-sb sm"><span>Диверсифікація</span><span class="badge b-green">8 активів · 6 секторів</span></div>
+            <div class="progress mt4"><i style="width:82%;background:var(--green)"></i></div>
+            <div class="row-sb sm mt12"><span>Концентрація (топ-3)</span><span class="badge b-yellow">47,9%</span></div>
+            <div class="progress mt4"><i style="width:48%;background:var(--yellow)"></i></div>
+            <div class="row-sb sm mt12"><span>Відповідність профілю</span><span class="badge b-green">Помірний ✓</span></div>
+            <div class="progress mt4"><i style="width:90%;background:var(--green)"></i></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-title">Потребує уваги</div></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:10px">
+            <div class="alert warn">
+              <svg class="ic" style="color:var(--orange);flex:none" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+              <div class="sm"><b>Нові звіти по 2 компаніях.</b> NVDA та JPM подали 10-Q — погляди оновлено, є пропозиція ребалансування. <a href="#" data-goto-section="optimize">Переглянути →</a></div>
+            </div>
+            <div class="alert">
+              <svg class="ic" style="color:var(--purple);flex:none" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              <div class="sm"><b>Софія:</b> вага NVDA сягнула 18,4% — це вище ліміту 15% для вашого профілю. Розгляньте часткову фіксацію прибутку. <a href="#" id="askSofiaWhy">Чому? →</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g-3 mt16">
+      <div class="card">
+        <div class="card-h"><div class="card-title">Структура активів</div></div>
+        <div class="card-b"><div id="chDonut" class="chart-box"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-title">Стрес-тест</div><span class="xs mut">ринок −20%</span></div>
+        <div class="card-b">
+          <div class="kpi-row"><span class="kpi-val down">−$9 070</span><span class="mut sm">−18,8%</span></div>
+          <div class="kpi-note">З урахуванням бети портфеля 0,94. Після просадки вартість ≈ $39 180 — вище за вкладений капітал.</div>
+          <hr class="hr">
+          <div class="row-sb sm"><span class="mut">Очікувані дивіденди (12 міс)</span><b>$612</b></div>
+          <div class="row-sb sm mt8"><span class="mut">Рух за сьогодні</span><b class="up">+$578</b></div>
+          <div class="row-sb sm mt8"><span class="mut">Макс. просадка (історія)</span><b class="down">−16,2%</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-title">Найближчі події</div><a class="sm" href="#" data-goto="calendar">Календар →</a></div>
+        <div class="card-b" style="padding:0">
+          <table class="tbl">
+            <tr><td class="sm">10 вер</td><td>CPI (США), серпень</td><td><span class="badge b-gray">макро</span></td></tr>
+            <tr><td class="sm">16 вер</td><td>Рішення ФРС щодо ставки</td><td><span class="badge b-orange">важливо</span></td></tr>
+            <tr class="rowlink" data-goto="company"><td class="sm">18 вер</td><td><b>NVDA</b> · дата дивіденду</td><td><span class="badge b-azure">портфель</span></td></tr>
+            <tr class="rowlink" data-goto="company"><td class="sm">24 вер</td><td><b>CAT</b> · звіт 10-Q</td><td><span class="badge b-azure">портфель</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ============ SECTION: POSITIONS ============ -->
+  <div class="section" id="sec-positions">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">Мої позиції</div>
+        <span class="xs mut">клік по рядку — сторінка компанії</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" id="posTable">
+          <thead><tr>
+            <th>Актив</th><th class="num">К-сть, шт</th><th class="num">Сер. ціна, $</th>
+            <th class="num">Ціна, $</th><th class="num">За день</th>
+            <th class="num">Вкладено, $</th><th class="num">Вартість, $</th><th class="num">Частка</th>
+            <th class="num">P&amp;L день, $</th><th class="num">P&amp;L, $</th><th class="num">P&amp;L</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <div class="card-f">Середня ціна — за вашими операціями купівлі.</div>
+    </div>
+  </div>
+
+  <!-- ============ SECTION: ANALYSIS ============ -->
+  <div class="section" id="sec-analysis">
+    <div class="grid g-75">
+      <div class="card">
+        <div class="card-h"><div class="card-title">Активи портфеля</div><a class="sm" href="#" data-goto="operations">Журнал операцій →</a></div>
+        <div style="overflow-x:auto">
+        <table class="tbl" id="assetsTable">
+          <thead><tr>
+            <th>Актив</th><th class="num">Частка</th><th class="num">Ціна</th><th class="num">За день</th>
+            <th>Настрій звітності</th><th>Сигнал зі звітності</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        </div>
+        <div class="card-f">Обидві оцінки — з останнього квартального чи річного звіту компанії.</div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr;gap:16px;align-content:start">
+        <div class="card">
+          <div class="card-h"><div class="card-title">Ризик / дохідність позицій</div></div>
+          <div class="card-b"><div id="chScatter" class="chart-box"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-title">Ключові метрики</div></div>
+          <div class="card-b">
+            <div class="row-sb sm"><span class="mut">Дохідність на одиницю ризику</span><b>0,58</b></div>
+            <div class="row-sb sm mt8"><span class="mut">Чутливість до ринку</span><b>0,94</b></div>
+            <div class="row-sb sm mt8"><span class="mut">Волатильність (річна)</span><b>14,6%</b></div>
+            <div class="row-sb sm mt8"><span class="mut">Максимальна просадка</span><b class="down">−16,2%</b></div>
+            <div class="row-sb sm mt8"><span class="mut">Секторів у портфелі</span><b>6 з 11 GICS</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SECTION: OPTIMIZE ============ -->
+  <div class="section" id="sec-optimize">
+    <div class="alert good" style="margin-bottom:16px">
+      <svg class="ic" style="color:var(--green);flex:none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+      <div class="sm"><b>Як це працює.</b> Система читає свіжі квартальні та річні звіти компаній і обережно збільшує частки тих, чиї справи покращуються. Портфель завжди лишається диверсифікованим.</div>
+    </div>
+
+    <div class="grid g-38">
+      <div class="grid" style="grid-template-columns:1fr;gap:16px;align-content:start">
+        <div class="card">
+          <div class="card-h"><div class="card-title">Параметри оптимізації</div></div>
+          <div class="card-b">
+            <div class="subheader">Вплив звітності на частки</div>
+            <div class="slider-wrap mt8">
+              <input type="range" id="gammaRange" min="0" max="20" step="1" value="10" aria-label="Вплив звітності на частки">
+              <b id="gammaVal" style="min-width:34px;text-align:right">1,0</b>
+            </div>
+            <div class="sm mut mt8">Лівіше — частки ближчі до рівних. Правіше — сильніший вплив сигналів зі звітів.</div>
+            <hr class="hr">
+            <div class="sm mut">Захист від концентрації: жодна позиція не менша за 0,5% і не більша за 10% — портфель не «складе всі яйця в один кошик».</div>
+            <hr class="hr">
+            <div class="row-sb sm"><span class="mut">Які сигнали впливають</span><b>лише впевнені позитивні</b></div>
+            
+            <div class="row-sb sm mt8"><span class="mut">Оновлення часток</span><b>щоквартально</b></div>
+            <button class="btn btn-primary mt12" id="applyWeights" style="width:100%;justify-content:center">Застосувати нові ваги</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-title">Очікуваний ефект</div></div>
+          <div class="card-b">
+            <div class="row-sb sm"><span class="mut">Дохідність на одиницю ризику: рівні частки</span><b>0,52</b></div>
+            <div class="row-sb sm mt8"><span class="mut">Із сигналами зі звітності</span><b class="up" id="effSharpe">0,58</b></div>
+            <div class="row-sb sm mt8"><span class="mut">Відхилення від рівних часток</span><b id="effActive">6,4%</b></div>
+            <div class="sm mut mt8">За 20 років історичної перевірки на 100 компаніях S&amp;P 500.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title" id="wtTitle">Як зміняться частки</div>
+          <span class="xs mut">порівняно з рівним розподілом</span>
+        </div>
+        <div style="overflow-x:auto">
+        <table class="tbl" id="weightsTable">
+          <thead><tr><th>Актив</th><th>Погляд</th><th>Статус</th><th class="num">Рівні частки</th><th class="num">Пропоновані</th><th class="num">Δ</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        </div>
+        <div class="card-f">Частка зростає лише за впевненого позитивного сигналу; в інших випадках лишається рівною.</div>
+      </div>
+    </div>
+
+    <div class="card mt16">
+      <div class="card-h"><div class="card-title">Сигнали з останніх звітів</div></div>
+      <div class="card-b grid g-3" id="viewsCards"></div>
+    </div>
+
+    <div class="card mt16">
+      <div class="card-h">
+        <div class="card-title">Варто розглянути до портфеля</div>
+        <span class="xs mut">топ-5 поза портфелем · лише порада, рішення за вами</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" id="recoTable">
+          <thead><tr><th>Компанія</th><th>Сектор</th><th>Сигнал зі звітності</th><th>Консенсус аналітиків</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card-f">Відбір: найсильніші впевнені сигнали зі звітів серед компаній, яких ще немає у портфелі.</div>
+    </div>
+  </div>
+
+</div>
+<!-- ======================= VIEW: SCREENER ======================= -->
+<div class="view" id="view-screener">
+  <div class="page-head">
+    <div>
+      <div class="pretitle">52 компанії S&P 500 · погляди з останніх 10-K/10-Q</div>
+      <h2 class="page-title">Скринер</h2>
+    </div>
+  </div>
+  <div class="card">
+    <div class="filterbar">
+      <div class="search">
+        <svg class="ic sm" style="color:var(--muted)" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m21 21-6-6"/></svg>
+        <input id="scF" type="text" placeholder="Тікер або назва…" aria-label="Пошук">
+      </div>
+      <select class="select" id="scSec" aria-label="Сектор"><option value="">Всі сектори</option></select>
+      <div class="seg" id="scView">
+        <button class="on" data-v="">Всі</button><button data-v="pos">Позитивні</button><button data-v="neg">Негативні</button>
+      </div>
+      <select class="select" id="scConf" aria-label="Впевненість">
+        <option value="">Впевненість: будь-яка</option><option value="H">Висока</option><option value="M">Середня</option><option value="L">Низька</option>
+      </select>
+      <label class="row sm" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="scPf">У портфелі</label>
+      <button class="btn btn-sm" id="scReset">Скинути</button>
+      <span class="found" id="scFound"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl" id="scTable">
+        <thead><tr>
+          <th style="width:34px"><input type="checkbox" id="scAll" aria-label="Вибрати всі"></th>
+          <th class="sortable" data-k="t">Актив <span class="arr"></span></th>
+          <th>Сектор</th>
+          <th class="num sortable" data-k="price">Ціна <span class="arr"></span></th>
+          <th class="num sortable" data-k="day">За день <span class="arr"></span></th>
+          <th class="sortable" data-k="sent">Настрій <span class="arr"></span></th>
+          <th class="num sortable" data-k="view">Погляд, бп <span class="arr"></span></th>
+          <th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card-f">Вибрані акції передаються в Оптимізацію для розрахунку часток.</div>
+  </div>
+</div>
+
+<div class="selbar" id="scSelbar">
+  <span>Вибрано: <b id="scCount">0</b></span>
+  <button class="lnk" id="scClear">Очистити</button>
+  <button class="btn btn-primary" id="scGo">До оптимізації →</button>
+</div>
+
+<!-- ======================= VIEW: PORTFOLIOS ======================= -->
+<div class="view" id="view-portfolios">
+  <div class="page-head">
+    <div>
+      <div class="pretitle">Сукупні активи: $86 900</div>
+      <h2 class="page-title">Мої портфелі</h2>
+      <div class="page-sub">Кожен портфель має власний профіль ризику й мандат. Обраний портфель синхронно керує сторінкою портфеля, операціями та календарем.</div>
+    </div>
+    <button class="btn btn-primary"><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Створити портфель</button>
+  </div>
+  <div class="grid g-3">
+    <div class="card">
+      <div class="card-h"><div class="card-title">Основний портфель</div><span class="badge b-azure">демо</span></div>
+      <div class="card-b">
+        <div class="kpi-row"><span class="kpi-val">$48 250</span><span class="trend up">+21,2%</span></div>
+        <div class="kpi-note">8 активів · профіль: помірний · створено 02.2024</div>
+        <div class="progress mt12"><i style="width:56%;background:var(--primary)"></i></div>
+        <div class="xs mut mt4">56% сукупних активів</div>
+      </div>
+      <div class="card-f row-sb"><span>Обраний зараз</span><a href="#" data-goto="dashboard">Відкрити →</a></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-title">Пенсійний</div><span class="badge b-teal">цільовий</span></div>
+      <div class="card-b">
+        <div class="kpi-row"><span class="kpi-val">$31 400</span><span class="trend up">+9,1%</span></div>
+        <div class="kpi-note">Мета: $120 000 до 2040 · профіль: консервативний</div>
+        <div class="progress mt12"><i style="width:26%;background:var(--teal)"></i></div>
+        <div class="xs mut mt4">26% шляху до мети</div>
+      </div>
+      <div class="card-f row-sb"><span class="mut">Ребаланс: 12.08.2026</span><a href="#">Обрати</a></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-title">Тестовий</div><span class="badge b-purple">демо</span></div>
+      <div class="card-b">
+        <div class="kpi-row"><span class="kpi-val">$7 250</span><span class="trend down">−2,3%</span></div>
+        <div class="kpi-note">Перевірка агресивної стратегії без реальних коштів · профіль: агресивний</div>
+        <div class="progress mt12"><i style="width:8%;background:var(--purple)"></i></div>
+        <div class="xs mut mt4">Віртуальний капітал</div>
+      </div>
+      <div class="card-f row-sb"><span class="mut">Створено 07.2026</span><a href="#">Обрати</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= VIEW: OPERATIONS ======================= -->
+<div class="view" id="view-operations">
+  <div class="page-head">
+    <div>
+      <div class="pretitle">Основний портфель</div>
+      <h2 class="page-title">Журнал операцій</h2>
+    </div>
+    <button class="btn btn-primary" id="opAddBtn"><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Додати операцію</button>
+  </div>
+  <div class="grid g-4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="card-b"><span class="subheader">Вкладено</span><div class="kpi-row"><span class="kpi-val">$39 800</span></div></div></div>
+    <div class="card kpi"><div class="card-b"><span class="subheader">Дивідендів отримано</span><div class="kpi-row"><span class="kpi-val up">$1 184</span></div></div></div>
+    <div class="card kpi"><div class="card-b"><span class="subheader">Комісій сплачено</span><div class="kpi-row"><span class="kpi-val">$96</span></div></div></div>
+    <div class="card kpi"><div class="card-b"><span class="subheader">Операцій за рік</span><div class="kpi-row"><span class="kpi-val">27</span></div></div></div>
+  </div>
+  <div class="card">
+    <div style="overflow-x:auto">
+    <table class="tbl" id="opsTable">
+      <thead><tr><th>Дата</th><th>Тип</th><th>Актив</th><th class="num">К-сть</th><th class="num">Ціна</th><th class="num">Сума</th><th class="num">Баланс після</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= VIEW: CALENDAR ======================= -->
+<div class="view" id="view-calendar">
+  <div class="page-head">
+    <div>
+      <div class="pretitle">Вересень 2026</div>
+      <h2 class="page-title">Календар подій</h2>
+      <div class="page-sub">Звіти, дивіденди та макроподії. Події по холдингах обраного портфеля позначено окремо.</div>
+    </div>
+    <div class="seg"><button class="on">Всі</button><button>Портфель</button><button>Макро</button></div>
+  </div>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>Дата</th><th>Подія</th><th>Категорія</th><th></th></tr></thead>
+      <tr><td>10.09</td><td>Індекс споживчих цін (CPI), США, серпень</td><td><span class="badge b-gray">макро</span></td><td></td></tr>
+      <tr><td>16.09</td><td>Засідання FOMC: рішення щодо ставки</td><td><span class="badge b-orange">макро · важливо</span></td><td></td></tr>
+      <tr class="rowlink" data-goto="company"><td>18.09</td><td><b>NVDA</b> · екс-дивідендна дата ($0,01/акц.)</td><td><span class="badge b-azure">портфель</span></td><td><a href="#">профіль →</a></td></tr>
+      <tr><td>19.09</td><td>Безробіття, Єврозона</td><td><span class="badge b-gray">макро</span></td><td></td></tr>
+      <tr class="rowlink" data-goto="company"><td>24.09</td><td><b>CAT</b> · квартальний звіт 10-Q</td><td><span class="badge b-azure">портфель</span></td><td><a href="#">профіль →</a></td></tr>
+      <tr class="rowlink" data-goto="company"><td>30.09</td><td><b>JPM</b> · день інвестора</td><td><span class="badge b-azure">портфель</span></td><td><a href="#">профіль →</a></td></tr>
+      <tr><td>02.10</td><td>ВВП США, 2 кв. (третя оцінка)</td><td><span class="badge b-gray">макро</span></td><td></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ======================= VIEW: COMPANY ======================= -->
+<div class="view" id="view-company">
+  <div class="page-head">
+    <div>
+      <div class="pretitle">Технології · напівпровідники · у портфелі: 18,4%</div>
+      <h2 class="page-title">NVIDIA Corporation <span class="mut" style="font-weight:400">NVDA</span></h2>
+    </div>
+    <div class="row">
+      <span class="kpi-val">$186,40</span><span class="trend up">+2,3%</span>
+      <button class="btn btn-sm buyBtn" data-t="NVDA" data-p="186.40">Купити</button><button class="btn btn-sm sellBtn" data-t="NVDA" data-p="186.40">Продати</button>
+    </div>
+  </div>
+
+  <div class="grid g-4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="card-b"><span class="subheader">Капіталізація</span><div class="kpi-row"><span class="kpi-val">$4,55 трлн</span></div><div class="kpi-note">EV $4,51 трлн · обсяг 182 млн</div></div></div>
+    <div class="card kpi"><div class="card-b"><span class="subheader">Оцінка</span><div class="kpi-row"><span class="kpi-val">P/E 52,1</span></div><div class="kpi-note">P/B 48,3 · P/S 26,4</div></div></div>
+    <div class="card kpi"><div class="card-b"><span class="subheader">Ранги якості</span><div class="chips mt8"><span class="badge b-green">Фін. міцність 9/10</span><span class="badge b-green">Прибутковість 10/10</span></div><div class="chips mt4"><span class="badge b-teal">Моментум 8/10</span><span class="badge b-orange">Вартість 3/10</span></div></div></div>
+    <div class="card kpi"><div class="card-b"><span class="subheader">Справедлива вартість (DCF)</span><div class="kpi-row"><span class="kpi-val">$148</span><span class="badge b-orange">переоцінена +26%</span></div><div class="kpi-note">Проти галузі: краще 94% · проти історії: дорожче за медіану</div></div></div>
+  </div>
+
+  <div class="subnav" id="coTabs">
+    <button class="on" data-ct="co-over">Огляд</button>
+    <button data-ct="co-reports">Звіти й аналіз</button>
+    <button data-ct="co-fin">Фінанси</button>
+    <button data-ct="co-news">Новини</button>
+    <button data-ct="co-an">Оцінки аналітиків</button>
+  </div>
+
+  <div class="section active" id="co-over">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><div class="card-title">Графік ціни</div><span class="xs mut">TradingView · інтерактивний</span></div>
+    <div class="card-b tv-wrap" style="padding:8px">
+      <div class="tradingview-widget-container">
+        <div class="tradingview-widget-container__widget" style="height:100%"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+        {
+        "autosize": true,
+        "symbol": "NASDAQ:NVDA",
+        "interval": "D",
+        "timezone": "Europe/Kiev",
+        "theme": "light",
+        "style": "1",
+        "locale": "uk",
+        "hide_top_toolbar": false,
+        "hide_legend": false,
+        "allow_symbol_change": false,
+        "save_image": false,
+        "support_host": "https://www.tradingview.com"
+        }
+        </script>
+      </div>
+    </div>
+  </div>
+  <div class="grid g-75">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">Останній звіт — 10-Q від 27.08.2026</div>
+        <span class="badge b-teal">автоматичний аналіз</span>
+      </div>
+      <div class="card-b">
+        <div class="row-sb">
+          <div class="row">
+            <span class="subheader">Настрій звітності</span>
+            <span class="badge b-teal">+1 · позитивний</span>
+          </div>
+          <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810" target="_blank" rel="noopener" class="sm">Першоджерело EDGAR ↗</a>
+        </div>
+        <hr class="hr">
+        <div class="subheader">Ключові факти (з дослівними цитатами)</div>
+        <div class="mt8" style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div class="row"><span class="badge b-green">прогноз</span><span class="sm"><b>Прогноз виручки на наступний квартал підвищено</b> · вплив: високий</span></div>
+            <div class="quote mt4">“We expect revenue for the third quarter of fiscal 2027 to be <mark>$62.0 billion, plus or minus 2%</mark>, driven by continued <mark>strong demand for our data center platforms</mark>.”</div>
+          </div>
+          <div>
+            <div class="row"><span class="badge b-orange">ризик</span><span class="sm"><b>Експортні обмеження (категорія: регуляторний)</b> · серйозність: середня</span></div>
+            <div class="quote mt4">“Our ability to sell certain products in China remains subject to <mark>export control regulations</mark>, which could <mark>adversely affect our revenue</mark> in future periods.”</div>
+          </div>
+          <div>
+            <div class="row"><span class="badge b-azure">подія</span><span class="sm"><b>Розширення виробничих потужностей</b> · вплив: середній</span></div>
+            <div class="quote mt4">“We have entered into <mark>additional long-term supply agreements</mark> to secure manufacturing capacity through fiscal 2028.”</div>
+          </div>
+        </div>
+        <hr class="hr">
+        <div class="row-sb">
+          <div>
+            <div class="subheader">Сигнал за цим звітом</div>
+            <div class="row mt4">
+              <span class="kpi-val up" style="font-size:19px">+85 бп</span>
+              <span class="badge b-yellow">впевненість: середня</span>
+              <span class="badge b-green">впливає на портфель</span>
+            </div>
+            <div class="sm mut mt4" style="max-width:60ch">Обґрунтування: підвищений прогноз виручки і попит на дата-центри переважають регуляторний ризик.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-f">Кожен факт підтверджено дослівною цитатою зі звіту.</div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr;gap:16px;align-content:start">
+      <div class="card">
+        <div class="card-h"><div class="card-title">Історія сигналів</div><span class="xs mut">останні 8 звітів</span></div>
+        <div class="card-b"><div id="chTimeline" class="chart-box"></div></div>
+        <div class="card-f">Як змінювався сигнал системи з кожним новим звітом.</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-title">Попередження</div></div>
+        <div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row sm"><span class="status-dot sd-y"></span>Оцінка P/E вище 90-го перцентиля історії</div>
+          <div class="row sm"><span class="status-dot sd-y"></span>Концентрація виручки: топ-2 клієнти &gt; 25%</div>
+          <div class="row sm"><span class="status-dot sd-g"></span>Боргове навантаження низьке (D/E 0,2)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Звіти й аналіз -->
+  <div class="section" id="co-reports">
+    <div class="grid g-83">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">Настрій звітності проти ціни</div>
+          <span class="xs mut">квартальні 10-K/10-Q, 2019–2026</span>
+        </div>
+        <div class="card-b">
+          <div id="chSent" class="chart-box"></div>
+          <div class="legend mt8">
+            <span><i style="background:var(--primary)"></i>Ціна (нормалізована)</span>
+            <span><i style="background:var(--purple)"></i>Настрій звітності (−2…+2)</span>
+          </div>
+        </div>
+        <div class="card-f">Настрій звітів нерідко змінюється раніше за ціну — особливо у складні періоди.</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-title">Шкала настрою</div></div>
+        <div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row"><span class="badge b-green">+2 · дуже позитивний</span></div>
+          <div class="row"><span class="badge b-teal">+1 · позитивний</span></div>
+          <div class="row"><span class="badge b-gray">0 · нейтральний</span></div>
+          <div class="row"><span class="badge b-orange">−1 · негативний</span></div>
+          <div class="row"><span class="badge b-red">−2 · дуже негативний</span></div>
+          <div class="sm mut mt8">Кожна оцінка підтверджується дослівною цитатою зі звіту компанії.</div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="card mt16">
+      <div class="card-h">
+        <div class="card-title">Усі доступні звіти та вилучені дані</div>
+        <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810" target="_blank" rel="noopener" class="sm">EDGAR ↗</a>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl" id="repTable">
+          <thead><tr><th></th><th>Форма</th><th>Період</th><th>Подано</th><th>Настрій</th><th>Сигнал</th><th>Вилучено фактів</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card-f">Клік по рядку розгортає факти з цитатами зі звіту.</div>
+    </div>
+  </div>
+
+  <!-- Фінанси -->
+  <div class="section" id="co-fin">
+    <div class="grid g-75">
+      <div class="card">
+        <div class="card-h"><div class="card-title">Виручка та прибуток на акцію</div><span class="xs mut">останні 8 кварталів</span></div>
+        <div class="card-b"><div id="chFin" class="chart-box"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-title">Квартальні показники</div></div>
+        <div style="overflow-x:auto">
+          <table class="tbl" id="finTable">
+            <thead><tr><th>Квартал</th><th class="num">Виручка, $ млрд</th><th class="num">EPS, $</th><th class="num">Валова маржа, %</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card-f">Джерело: квартальні та річні звіти компанії.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Новини -->
+  <div class="section" id="co-news">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">Останні новини</div>
+        <div class="row">
+          <span class="sm mut" id="newsAgg"></span>
+          <div class="seg" id="newsSeg">
+            <button class="on" data-n="">Всі</button>
+            <button data-n="1">Позитивні</button>
+            <button data-n="-1">Негативні</button>
+          </div>
+        </div>
+      </div>
+      <div id="newsList"></div>
+      <div class="card-f">Тональність кожної новини оцінюється автоматично за заголовком і текстом — так само, як настрій звітів. Демонстраційні заголовки.</div>
+    </div>
+  </div>
+
+  <!-- Аналітики -->
+  <div class="section" id="co-an">
+    <div class="grid g-3">
+      <div class="card">
+        <div class="card-h"><div class="card-title">Консенсус</div></div>
+        <div class="card-b">
+          <div class="kpi-row"><span class="kpi-val up">Купувати</span><span class="badge b-green">85%</span></div>
+          <div class="kpi-note">34 з 40 аналітиків радять купувати</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-title">Розподіл рекомендацій</div></div>
+        <div class="card-b">
+          <div class="row-sb sm"><span>Купувати</span><b>34</b></div>
+          <div class="progress mt4"><i style="width:85%;background:var(--green)"></i></div>
+          <div class="row-sb sm mt8"><span>Тримати</span><b>5</b></div>
+          <div class="progress mt4"><i style="width:12%;background:var(--yellow)"></i></div>
+          <div class="row-sb sm mt8"><span>Продати</span><b>1</b></div>
+          <div class="progress mt4"><i style="width:3%;background:var(--red)"></i></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-title">Цільова ціна</div></div>
+        <div class="card-b">
+          <div class="kpi-row"><span class="kpi-val">$210</span><span class="trend up">потенціал +12,7%</span></div>
+          <div class="kpi-note">Середня за 12 міс · діапазон $150–$250</div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt16"><div class="card-f" style="border-top:0">Оцінки аналітиків — зовнішні дані. Вони не входять у розрахунок сигналу системи і показані для порівняння.</div></div>
+  </div>
+</div>
+
+<!-- ======================= VIEW: RISK PROFILE ======================= -->
+<div class="view" id="view-riskprofile">
+  <div class="page-head">
+    <div>
+      <div class="pretitle">Основний портфель</div>
+      <h2 class="page-title">Профіль ризику</h2>
+      <div class="page-sub">Профіль задається окремо для кожного портфеля й напряму керує параметрами оптимізації: лімітом ваги позиції, довірою до поглядів і частотою ребалансування.</div>
+    </div>
+    <button class="btn">Пройти анкету заново</button>
+  </div>
+  <div class="grid g-2">
+    <div class="card">
+      <div class="card-h"><div class="card-title">Ваш профіль: помірний</div><span class="badge b-azure">54 / 100</span></div>
+      <div class="card-b">
+        <div class="sm">Ви готові приймати помірні коливання заради дохідності вище депозитної, але просадка понад 20% є психологічно некомфортною. Портфель будується з повною диверсифікацією і обмеженням ваги позиції.</div>
+        <hr class="hr">
+        <div class="row-sb sm"><span class="mut">Мета портфеля</span><b>зростання капіталу</b></div>
+        <div class="row-sb sm mt8"><span class="mut">Горизонт</span><b>5–10 років</b></div>
+        <div class="row-sb sm mt8"><span class="mut">Реакція на просадку −20%</span><b>тримати, не докуповувати</b></div>
+        <div class="row-sb sm mt8"><span class="mut">Виключені сектори</span><b>тютюн, гральний бізнес</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-title">Як профіль впливає на оптимізацію</div></div>
+      <div class="card-b" style="padding:0">
+        <table class="tbl">
+          <thead><tr><th>Поле профілю</th><th>Параметр оптимізатора</th></tr></thead>
+          <tr><td>Ризик-толерантність: помірна</td><td>ліміт ваги позиції ≤ 15% · масштаб довіри до поглядів σ ×1,0</td></tr>
+          <tr><td>Горизонт 5–10 років</td><td>вікно коваріації 36 міс · ребаланс щоквартально</td></tr>
+          <tr><td>Виключені сектори</td><td>жорсткі обмеження: вага = 0</td></tr>
+          <tr><td>Просадка −20% некомфортна</td><td>стрес-тест на сторінці портфеля · сповіщення при перевищенні ліміту</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+
+<!-- ======================= SOFIA ======================= -->
+<div class="toast" id="toast"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="sofia" id="sofiaPanel" aria-label="Радник Софія">
+  <div class="sofia-h">
+    <div class="sofia-av">С</div>
+    <div style="flex:1">
+      <b>Софія</b>
+      <div class="xs mut">радник у контексті: Основний портфель</div>
+    </div>
+    <button class="icon-btn" id="sofiaClose" aria-label="Закрити"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="sofia-msgs" id="sofiaMsgs">
+    <div class="msg bot">Вітаю! Я пояснюю рекомендації системи простою мовою і завжди посилаюся на конкретні факти зі звітності. Запитайте, наприклад: «чому в портфелі NVIDIA має таку вагу?»</div>
+  </div>
+  <div class="sofia-in">
+    <input id="sofiaInput" type="text" placeholder="Запитайте про портфель…" aria-label="Повідомлення Софії">
+    <button class="btn btn-primary" id="sofiaSend" aria-label="Надіслати"><svg class="ic sm" viewBox="0 0 24 24"><path d="M10 14 21 3m0 0-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"/></svg></button>
+  </div>
+</aside>
+
+<!-- ======================= MODAL: ADD OPERATION ======================= -->
+<div class="modal" id="opModal" role="dialog" aria-modal="true" aria-labelledby="opModalTitle">
+  <div class="modal-c">
+    <div class="card-h"><div class="card-title" id="opModalTitle">Нова операція</div>
+      <button class="icon-btn" data-close-modal aria-label="Закрити"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="card-b">
+      <div class="grid g-2">
+        <div class="field"><label for="opDate">Дата</label><input id="opDate" type="date" value="2026-09-08"></div>
+        <div class="field"><label for="opType">Тип</label>
+          <select id="opType"><option>Купівля</option><option>Продаж</option><option>Дивіденд</option><option>Поповнення</option><option>Комісія</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="opTicker">Актив</label>
+        <select id="opTicker"></select>
+      </div>
+      <div class="grid g-2">
+        <div class="field"><label for="opQty">Кількість</label><input id="opQty" type="number" value="1" min="0" step="0.01"></div>
+        <div class="field"><label for="opPrice">Ціна, $</label><input id="opPrice" type="number" value="100" min="0" step="0.01"></div>
+      </div>
+      <div class="row-sb sm"><span class="mut">Сума (к-сть × ціна)</span><b id="opSum">$100,00</b></div>
+    </div>
+    <div class="card-f row" style="justify-content:flex-end;gap:8px">
+      <button class="btn" data-close-modal>Скасувати</button>
+      <button class="btn btn-primary" id="opSave">Зберегти операцію</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ================= Дані ================= */
+const ASSETS = [
+  {t:"NVDA", n:"NVIDIA",            sec:"Технології",  share:18.4, price:186.40, day:+2.3,  sent:+1, sentTxt:"позитивний",      view:+85,  conf:"H", ret:24.1, vol:31.0},
+  {t:"MSFT", n:"Microsoft",         sec:"Технології",  share:15.2, price:512.10, day:+0.8,  sent:+1, sentTxt:"позитивний",      view:+60,  conf:"M", ret:15.2, vol:19.5},
+  {t:"AAPL", n:"Apple",             sec:"Технології",  share:14.3, price:242.55, day:-0.4,  sent:0,  sentTxt:"нейтральний",     view:+15,  conf:"L", ret:10.4, vol:20.8},
+  {t:"JPM",  n:"JPMorgan Chase",    sec:"Фінанси",     share:12.6, price:298.30, day:+0.5,  sent:+1, sentTxt:"позитивний",      view:+45,  conf:"M", ret:11.8, vol:17.2},
+  {t:"JNJ",  n:"Johnson & Johnson", sec:"Охорона здоров'я", share:11.8, price:171.90, day:+0.2, sent:0, sentTxt:"нейтральний", view:-10,  conf:"M", ret:6.9,  vol:12.1},
+  {t:"XOM",  n:"Exxon Mobil",       sec:"Енергетика",  share:10.1, price:118.75, day:-1.1,  sent:-1, sentTxt:"негативний",      view:-40,  conf:"M", ret:5.2,  vol:22.6},
+  {t:"PG",   n:"Procter & Gamble",  sec:"Споживчі",    share:9.4,  price:169.20, day:+0.1,  sent:0,  sentTxt:"нейтральний",     view:+20,  conf:"H", ret:7.5,  vol:11.4},
+  {t:"CAT",  n:"Caterpillar",       sec:"Промисловість",share:8.2, price:401.60, day:+1.4,  sent:+1, sentTxt:"позитивний",      view:+55,  conf:"M", ret:12.6, vol:24.3}
+];
+const REASON = {
+  NVDA:"Підвищений прогноз виручки та попит на дата-центри переважають регуляторний ризик експорту.",
+  MSFT:"Стабільне зростання хмарного сегмента; ризик-фактори без суттєвих змін проти попереднього 10-K.",
+  AAPL:"Нейтральний тон звіту; слабкий сигнал не проходить фільтр упевненості.",
+  JPM:"Покращення прогнозу чистого процентного доходу; резерви під кредитні збитки знижено.",
+  JNJ:"Незначне посилення формулювань щодо судових ризиків; погляд негативний, у стратегію не входить.",
+  XOM:"Зниження прогнозу видобутку та посилення регуляторних ризиків.",
+  PG:"Стійкий прогноз органічного зростання; висока впевненість завдяки однозначним формулюванням.",
+  CAT:"Рекордний бэклог замовлень і підвищення прогнозу маржі в сегменті енергетики."
+};
+const fmt = (x,d=1)=>x.toFixed(d).replace(".",",");
+const money = x=>"$"+x.toLocaleString("uk-UA",{minimumFractionDigits:2,maximumFractionDigits:2});
+const confBadge = c=>c==="H"?'<span class="badge b-green">висока</span>':c==="M"?'<span class="badge b-yellow">середня</span>':'<span class="badge b-gray">низька</span>';
+const sentBadge = s=>({"1":'<span class="badge b-teal">+1 · позитивний</span>',"0":'<span class="badge b-gray">0 · нейтральний</span>',"-1":'<span class="badge b-orange">−1 · негативний</span>'})[String(s)];
+const viewBadge = a=>{
+  const cls=a.view>0?"up":a.view<0?"down":"flat", arr=a.view>0?"↑":a.view<0?"↓":"→";
+  return '<span class="trend '+cls+'" title="Файлінг: 10-Q, серпень 2026">'+arr+" "+(a.view>0?"+":"")+a.view+" бп</span> "+confBadge(a.conf);
+};
+
+/* ================= Навігація ================= */
+const views = document.querySelectorAll(".view");
+const navLinks = document.querySelectorAll("#mainNav .nav-link");
+function goView(name){
+  views.forEach(v=>v.classList.toggle("active", v.id==="view-"+name));
+  navLinks.forEach(b=>b.classList.toggle("active", b.dataset.view===name));
+  window.scrollTo({top:0});
+  initChartsFor(name);
+}
+navLinks.forEach(b=>b.addEventListener("click",()=>goView(b.dataset.view)));
+document.querySelectorAll("[data-goto]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();goView(el.dataset.goto);}));
+
+const secs = document.querySelectorAll("#view-dashboard .section");
+const secBtns = document.querySelectorAll("#dashTabs button");
+function goSection(name){
+  goView("dashboard");
+  secs.forEach(s=>s.classList.toggle("active", s.id==="sec-"+name));
+  secBtns.forEach(b=>b.classList.toggle("on", b.dataset.sec===name));
+  initChartsFor("dashboard:"+name);
+}
+secBtns.forEach(b=>b.addEventListener("click",()=>goSection(b.dataset.sec)));
+document.querySelectorAll("[data-goto-section]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();goSection(el.dataset.gotoSection);}));
+
+/* ================= Таблиця активів ================= */
+function renderAssets(){
+document.querySelector("#assetsTable tbody").innerHTML = ASSETS.map(a=>
+  '<tr class="rowlink" data-goto="company"><td><span class="mini-avatar">'+a.t.slice(0,2)+'</span><span class="tick">'+a.t+'<small>'+a.n+" · "+a.sec+'</small></span></td>'+
+  '<td class="num">'+fmt(a.share)+'%</td><td class="num">'+money(a.price)+'</td>'+
+  '<td class="num"><span class="trend '+(a.day>=0?"up":"down")+'">'+(a.day>=0?"+":"")+fmt(a.day)+'%</span></td>'+
+  '<td>'+sentBadge(a.sent)+'</td><td>'+viewBadge(a)+'</td></tr>'
+).join("");
+document.querySelectorAll("#assetsTable [data-goto]").forEach(el=>el.addEventListener("click",()=>goView("company")));
+}
+renderAssets();
+
+/* ================= Оптимізація: weight tilting ================= */
+const GAMMA_MAX=2, W_MIN=0.5, W_MAX=10;
+function tilt(gamma){
+  const inStrat = a=>a.view>0 && (a.conf==="M"||a.conf==="H");
+  const zRaw = ASSETS.map(a=>inStrat(a)? a.view/100 : 0);
+  const wEq = 100/ASSETS.length;
+  let w = zRaw.map(z=>Math.min(W_MAX, Math.max(W_MIN, wEq*(1+gamma*z))));
+  const s = w.reduce((p,c)=>p+c,0);
+  w = w.map(x=>x*100/s);
+  return {w, wEq, inStrat};
+}
+function renderWeights(gamma){
+  const {w,wEq,inStrat}=tilt(gamma);
+  document.querySelector("#weightsTable tbody").innerHTML = ASSETS.map((a,i)=>{
+    const d=w[i]-wEq, dCls=Math.abs(d)<0.05?"flat":d>0?"up":"down";
+    const st = inStrat(a)
+      ? '<span class="badge b-green">враховано</span>'
+      : a.view>0 ? '<span class="badge b-gray">відфільтровано (впевненість)</span>'
+                 : '<span class="badge b-gray">відфільтровано (знак)</span>';
+    return '<tr><td><span class="tick">'+a.t+'</span></td><td>'+viewBadge(a)+'</td><td>'+st+
+      '</td><td class="num mut">'+fmt(wEq,2)+'%</td><td class="num"><b>'+fmt(w[i],2)+'%</b></td>'+
+      '<td class="num"><span class="trend '+dCls+'">'+(d>0?"+":"")+fmt(d,2)+' п.п.</span></td></tr>';
+  }).join("");
+  const active = w.reduce((p,c,i)=>p+Math.abs(c-wEq),0)/2;
+  document.getElementById("effActive").textContent = fmt(active)+"%";
+  document.getElementById("effSharpe").textContent = fmt(0.52+0.06*(gamma/1.0>1?1:gamma/1.0),2);
+}
+const gammaRange=document.getElementById("gammaRange");
+gammaRange.addEventListener("input",()=>{
+  const g=gammaRange.value/10;
+  document.getElementById("gammaVal").textContent=fmt(g,1);
+  renderWeights(g);
+});
+renderWeights(1.0);
+document.getElementById("applyWeights").addEventListener("click",function(){
+  this.textContent="Ваги застосовано ✓"; this.disabled=true;
+  setTimeout(()=>{this.textContent="Застосувати нові ваги"; this.disabled=false;},1800);
+});
+
+/* ================= Картки поглядів ================= */
+document.getElementById("viewsCards").innerHTML = ASSETS.map(a=>
+  '<div class="card"><div class="card-b">'+
+  '<div class="row-sb"><span class="tick">'+a.t+'</span>'+viewBadge(a)+'</div>'+
+  '<div class="sm mut mt8">'+REASON[a.t]+'</div>'+
+  '<div class="xs mut mt8">Джерело: останній квартальний звіт компанії</div>'+
+  '</div></div>'
+).join("");
+
+/* ================= Операції ================= */
+const OPS=[
+  ["05.09.2026","Дивіденд","JNJ",25,1.24,31.00,48250],
+  ["28.08.2026","Купівля","CAT",3,396.20,1188.60,48219],
+  ["27.08.2026","Поповнення","—",0,0,1500.00,49407.60],
+  ["15.08.2026","Продаж","XOM",10,121.40,1214.00,47907.60],
+  ["15.08.2026","Комісія","—",0,0,1.20,46693.60],
+  ["01.08.2026","Купівля","NVDA",5,178.90,894.50,46694.80],
+  ["21.07.2026","Дивіденд","PG",30,1.01,30.30,47589.30]
+];
+const typeBadge=t=>({
+  "Купівля":'<span class="badge b-azure">купівля</span>',
+  "Продаж":'<span class="badge b-orange">продаж</span>',
+  "Дивіденд":'<span class="badge b-green">дивіденд</span>',
+  "Поповнення":'<span class="badge b-teal">поповнення</span>',
+  "Комісія":'<span class="badge b-gray">комісія</span>'
+})[t]||t;
+function renderOps(){
+  document.querySelector("#opsTable tbody").innerHTML = OPS.map(o=>
+    '<tr><td>'+o[0]+'</td><td>'+typeBadge(o[1])+'</td><td class="tick">'+o[2]+'</td>'+
+    '<td class="num">'+(o[3]||"—")+'</td><td class="num">'+(o[4]?money(o[4]):"—")+'</td>'+
+    '<td class="num"><b>'+money(o[5])+'</b></td><td class="num mut">'+money(o[6])+'</td></tr>'
+  ).join("");
+}
+renderOps();
+
+/* модал */
+const opModal=document.getElementById("opModal");
+document.getElementById("opAddBtn").addEventListener("click",()=>opModal.classList.add("on"));
+opModal.querySelectorAll("[data-close-modal]").forEach(b=>b.addEventListener("click",()=>opModal.classList.remove("on")));
+opModal.addEventListener("click",e=>{if(e.target===opModal)opModal.classList.remove("on");});
+function updSum(){
+  const q=parseFloat(document.getElementById("opQty").value)||0;
+  const p=parseFloat(document.getElementById("opPrice").value)||0;
+  document.getElementById("opSum").textContent=money(q*p);
+}
+["opQty","opPrice"].forEach(id=>document.getElementById(id).addEventListener("input",updSum));
+document.getElementById("opSave").addEventListener("click",()=>{
+  const d=document.getElementById("opDate").value.split("-").reverse().join(".");
+  const q=parseFloat(document.getElementById("opQty").value)||0;
+  const p=parseFloat(document.getElementById("opPrice").value)||0;
+  const t=document.getElementById("opTicker").value;
+  const type=document.getElementById("opType").value;
+  if((type==="Купівля"||type==="Продаж")&&(!q||!p)){toast("Вкажіть кількість і ціну.");return;}
+  if(type==="Купівля"||type==="Продаж"){
+    const res=applyTrade(t,type,q,p);
+    if(!res.ok){toast(res.msg);return;}
+  }
+  OPS.unshift([d,type,t,q,p,q*p,Math.round(PF_TOTAL)]);
+  renderOps(); opModal.classList.remove("on");
+  toast(type+" "+t+": портфель оновлено.");
+});
+
+/* ================= Софія ================= */
+const sofia=document.getElementById("sofiaPanel"), scrim=document.getElementById("scrim");
+function sofiaToggle(on){sofia.classList.toggle("open",on);scrim.classList.toggle("on",on);}
+document.getElementById("sofiaOpen").addEventListener("click",()=>sofiaToggle(true));
+document.getElementById("sofiaClose").addEventListener("click",()=>sofiaToggle(false));
+scrim.addEventListener("click",()=>sofiaToggle(false));
+const sofiaAnswer = q=>{
+  q=q.toLowerCase();
+  if(q.includes("nvda")||q.includes("nvidia")||q.includes("чому"))
+    return {t:"Вага NVIDIA 18,4% складається з базової рівної частки 12,5%, збільшеної через сильний позитивний сигнал з останнього звіту, плюс зростання ціни з моменту купівлі. Сигнал спирається на 3 факти з 10-Q від 27.08.2026 — насамперед підвищений прогноз виручки.", s:"Джерело: 10-Q NVDA, 27.08.2026 · ланцюжок: частка ← сигнал ← факти ← цитати"};
+  if(q.includes("ризик"))
+    return {t:"Головні ризики зараз: концентрація в NVDA (18,4% при ліміті 15%) і регуляторний ризик експорту чипів, зафіксований у ризик-факторах звіту. Стрес-тест: при падінні ринку на 20% портфель втратить ≈ $9 070.", s:"Джерела: стрес-тест портфеля · 10-Q NVDA, розділ Risk Factors"};
+  return {t:"Можу пояснити будь-яку вагу в портфелі за ланцюжком «вага ← погляд ← факти ← цитати зі звіту». Спробуйте: «чому NVDA має таку вагу?» або «які зараз ризики?»", s:""};
+};
+function sofiaSendMsg(){
+  const inp=document.getElementById("sofiaInput"), v=inp.value.trim();
+  if(!v)return;
+  const box=document.getElementById("sofiaMsgs");
+  box.insertAdjacentHTML("beforeend",'<div class="msg me"></div>');
+  box.lastElementChild.textContent=v;
+  inp.value="";
+  setTimeout(()=>{
+    const a=sofiaAnswer(v);
+    box.insertAdjacentHTML("beforeend",'<div class="msg bot">'+a.t+(a.s?'<span class="src">'+a.s+'</span>':"")+'</div>');
+    box.scrollTop=box.scrollHeight;
+  },450);
+  box.scrollTop=box.scrollHeight;
+}
+document.getElementById("sofiaSend").addEventListener("click",sofiaSendMsg);
+document.getElementById("sofiaInput").addEventListener("keydown",e=>{if(e.key==="Enter")sofiaSendMsg();});
+document.getElementById("askSofiaWhy").addEventListener("click",e=>{
+  e.preventDefault(); sofiaToggle(true);
+  document.getElementById("sofiaInput").value="Чому NVDA має таку вагу?"; sofiaSendMsg();
+});
+
+/* ================= Графіки (ленива ініціалізація) ================= */
+const charts={};
+const TBL_COLORS={primary:"#206bc4",green:"#2fb344",red:"#d63939",purple:"#ae3ec9",muted:"#667382",grid:"#e6e7e9"};
+const baseOpts={chart:{fontFamily:"Inter,system-ui,sans-serif",toolbar:{show:false},animations:{enabled:false},parentHeightOffset:0},grid:{borderColor:TBL_COLORS.grid,strokeDashArray:3},tooltip:{theme:"light"}};
+
+function seriesRand(n,drift,vol,seed){
+  let v=0,out=[],s=seed;
+  const rnd=()=>{s=(s*9301+49297)%233280;return s/233280-0.5;};
+  for(let i=0;i<n;i++){v+=drift+rnd()*vol;out.push(+v.toFixed(2));}
+  return out;
+}
+const PERIODS={ "1m":{n:22,lab:"дн."}, "1y":{n:52,lab:"тижд."}, "3y":{n:36,lab:"міс."} };
+let benchState={bench:"sp500",period:"1y"};
+function mainChartData(){
+  const {n}=PERIODS[benchState.period];
+  const pf=seriesRand(n,0.26,1.4,7);
+  const bmDrift=benchState.bench==="sp500"?0.21:0.24;
+  const bm=seriesRand(n,bmDrift,1.5,13);
+  const lead=pf[pf.length-1]-bm[bm.length-1];
+  const el=document.getElementById("benchLead");
+  el.textContent="Випередження: "+(lead>=0?"+":"")+fmt(lead)+" п.п.";
+  el.className="trend "+(lead>=0?"up":"down");
+  return {pf,bm,cats:Array.from({length:n},(_,i)=>i+1)};
+}
+function drawMain(){
+  const d=mainChartData();
+  const bmName=benchState.bench==="sp500"?"S&P 500":"NASDAQ 100";
+  if(charts.main)charts.main.destroy();
+  charts.main=new ApexCharts(document.getElementById("chMain"),Object.assign({},baseOpts,{
+    chart:Object.assign({},baseOpts.chart,{type:"area",height:290}),
+    series:[{name:"Портфель",data:d.pf},{name:bmName,data:d.bm}],
+    colors:[TBL_COLORS.primary,TBL_COLORS.muted],
+    stroke:{width:[2.2,1.6],curve:"straight",dashArray:[0,4]},
+    fill:{type:["gradient","solid"],gradient:{opacityFrom:.18,opacityTo:0},opacity:[1,0]},
+    dataLabels:{enabled:false},
+    xaxis:{categories:d.cats,labels:{show:false},axisBorder:{show:false},axisTicks:{show:false}},
+    yaxis:{labels:{formatter:v=>v.toFixed(0)+"%",style:{colors:TBL_COLORS.muted}}},
+    legend:{position:"top",horizontalAlign:"left",markers:{radius:2}}
+  }));
+  charts.main.render();
+}
+document.querySelectorAll("#benchSeg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#benchSeg button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");benchState.bench=b.dataset.bench;drawMain();
+}));
+document.querySelectorAll("#periodSeg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#periodSeg button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");benchState.period=b.dataset.period;drawMain();
+}));
+
+function drawDonut(){
+  if(charts.donut)return;
+  const bySec={};
+  ASSETS.forEach(a=>bySec[a.sec]=(bySec[a.sec]||0)+a.share);
+  charts.donut=new ApexCharts(document.getElementById("chDonut"),Object.assign({},baseOpts,{
+    chart:Object.assign({},baseOpts.chart,{type:"donut",height:250}),
+    series:Object.values(bySec).map(v=>+v.toFixed(1)),
+    labels:Object.keys(bySec),
+    colors:["#206bc4","#4299e1","#0ca678","#f59f00","#ae3ec9","#667382"],
+    dataLabels:{enabled:false},
+    legend:{position:"bottom",fontSize:"12px"},
+    plotOptions:{pie:{donut:{size:"72%"}}},
+    stroke:{width:2,colors:["#fff"]}
+  }));
+  charts.donut.render();
+}
+function drawScatter(){
+  if(charts.scatter)return;
+  charts.scatter=new ApexCharts(document.getElementById("chScatter"),Object.assign({},baseOpts,{
+    chart:Object.assign({},baseOpts.chart,{type:"scatter",height:250}),
+    series:[{name:"Позиції",data:ASSETS.map(a=>({x:a.vol,y:a.ret,t:a.t}))}],
+    colors:[TBL_COLORS.primary],
+    markers:{size:6},
+    dataLabels:{enabled:true,formatter:(v,o)=>ASSETS[o.dataPointIndex].t,offsetY:-8,style:{fontSize:"10px",colors:[TBL_COLORS.muted]},background:{enabled:false}},
+    xaxis:{title:{text:"Волатильність, %",style:{color:TBL_COLORS.muted,fontWeight:400}},tickAmount:5,labels:{formatter:v=>Number(v).toFixed(0)}},
+    yaxis:{title:{text:"Дохідність YTD, %",style:{color:TBL_COLORS.muted,fontWeight:400}},labels:{formatter:v=>v.toFixed(0)}},
+    legend:{show:false}
+  }));
+  charts.scatter.render();
+}
+function drawSent(){
+  if(charts.sent)return;
+  const quarters=["Q1'19","Q3'19","Q1'20","Q3'20","Q1'21","Q3'21","Q1'22","Q3'22","Q1'23","Q3'23","Q1'24","Q3'24","Q1'25","Q3'25","Q1'26","Q3'26"];
+  const sent=[1,1,-1,0,1,1,0,-1,1,2,2,1,1,1,1,1];
+  const price=[10,14,9,20,32,40,34,24,42,80,120,150,175,180,178,186].map(v=>+(v/1.86).toFixed(0));
+  charts.sent=new ApexCharts(document.getElementById("chSent"),Object.assign({},baseOpts,{
+    chart:Object.assign({},baseOpts.chart,{height:300}),
+    series:[{name:"Ціна (норм.)",type:"line",data:price},{name:"Настрій звітності",type:"column",data:sent}],
+    colors:[TBL_COLORS.primary,TBL_COLORS.purple],
+    stroke:{width:[2.2,0]},
+    plotOptions:{bar:{columnWidth:"42%",borderRadius:2}},
+    dataLabels:{enabled:false},
+    xaxis:{categories:quarters,labels:{style:{colors:TBL_COLORS.muted,fontSize:"11px"}}},
+    yaxis:[{labels:{formatter:v=>v.toFixed(0),style:{colors:TBL_COLORS.muted}}},
+           {opposite:true,min:-2,max:2,tickAmount:4,labels:{formatter:v=>v.toFixed(0),style:{colors:TBL_COLORS.muted}}}],
+    legend:{show:false}
+  }));
+  charts.sent.render();
+}
+function drawTimeline(){
+  if(charts.tl)return;
+  const labels=["10-K'24","Q1'25","Q2'25","Q3'25","10-K'25","Q1'26","Q2'26","Q3'26"];
+  const vw=[120,95,70,40,60,75,80,85];
+  charts.tl=new ApexCharts(document.getElementById("chTimeline"),Object.assign({},baseOpts,{
+    chart:Object.assign({},baseOpts.chart,{type:"bar",height:210}),
+    series:[{name:"View, бп",data:vw}],
+    colors:[TBL_COLORS.primary],
+    plotOptions:{bar:{columnWidth:"50%",borderRadius:3,colors:{ranges:[{from:-500,to:0,color:TBL_COLORS.red}]}}},
+    dataLabels:{enabled:false},
+    xaxis:{categories:labels,labels:{style:{colors:TBL_COLORS.muted,fontSize:"10.5px"}}},
+    yaxis:{labels:{formatter:v=>v.toFixed(0),style:{colors:TBL_COLORS.muted}}}
+  }));
+  charts.tl.render();
+}
+
+function initChartsFor(key){
+  requestAnimationFrame(()=>{
+    if(key==="dashboard"||key==="dashboard:overview")drawMain();
+    if(key==="dashboard:analysis")drawScatter();
+    if(key==="dashboard:overview"||key==="dashboard")drawDonut();
+    if(key==="dashboard:sentiment")drawSent();
+    if(key==="company")drawTimeline();
+  });
+}
+initChartsFor("dashboard");
+</script>
+<script>
+/* ===== Скринер: універсум 52 компанії ===== */
+const U52=[
+["NVDA","NVIDIA","Технології",186.40,2.3,85,"H",1],["MSFT","Microsoft","Технології",512.10,0.8,60,"M",1],
+["AAPL","Apple","Технології",242.55,-0.4,15,"L",0],["GOOGL","Alphabet","Комунікації",201.30,1.1,50,"M",1],
+["META","Meta Platforms","Комунікації",712.80,1.9,70,"H",1],["AMZN","Amazon","Спож. послуги",228.40,0.6,55,"M",1],
+["TSLA","Tesla","Спож. послуги",312.20,-2.1,-30,"M",-1],["AVGO","Broadcom","Технології",298.60,1.4,65,"M",1],
+["ORCL","Oracle","Технології",244.10,0.3,35,"M",1],["CRM","Salesforce","Технології",248.90,-0.7,10,"L",0],
+["AMD","AMD","Технології",172.30,1.6,40,"M",1],["INTC","Intel","Технології",24.85,-1.2,-55,"H",-2],
+["JPM","JPMorgan Chase","Фінанси",298.30,0.5,45,"M",1],["BAC","Bank of America","Фінанси",48.20,0.2,25,"M",0],
+["GS","Goldman Sachs","Фінанси",612.40,0.9,30,"L",1],["MS","Morgan Stanley","Фінанси",138.70,0.4,20,"M",0],
+["V","Visa","Фінанси",312.90,0.1,35,"H",1],["MA","Mastercard","Фінанси",558.20,0.3,30,"M",1],
+["BLK","BlackRock","Фінанси",1088.00,0.6,25,"M",0],["JNJ","Johnson & Johnson","Охорона здоров'я",171.90,0.2,-10,"M",0],
+["UNH","UnitedHealth","Охорона здоров'я",302.40,-0.8,-45,"M",-1],["PFE","Pfizer","Охорона здоров'я",26.10,-0.3,-20,"L",-1],
+["MRK","Merck","Охорона здоров'я",84.50,0.1,10,"L",0],["ABBV","AbbVie","Охорона здоров'я",198.30,0.5,30,"M",1],
+["LLY","Eli Lilly","Охорона здоров'я",782.60,1.2,75,"H",1],["TMO","Thermo Fisher","Охорона здоров'я",512.30,0.2,15,"L",0],
+["XOM","Exxon Mobil","Енергетика",118.75,-1.1,-40,"M",-1],["CVX","Chevron","Енергетика",158.90,-0.6,-15,"M",0],
+["COP","ConocoPhillips","Енергетика",98.40,-0.9,-25,"L",-1],["SLB","Schlumberger","Енергетика",38.60,-0.4,5,"L",0],
+["CAT","Caterpillar","Промисловість",401.60,1.4,55,"M",1],["BA","Boeing","Промисловість",228.10,0.7,-35,"M",-1],
+["GE","GE Aerospace","Промисловість",268.40,1.1,60,"H",1],["HON","Honeywell","Промисловість",232.50,0.2,20,"M",0],
+["UPS","UPS","Промисловість",98.30,-0.5,-30,"M",-1],["DE","Deere & Co","Промисловість",498.70,0.8,40,"M",1],
+["LMT","Lockheed Martin","Промисловість",478.20,0.3,25,"M",0],["PG","Procter & Gamble","Спож. товари",169.20,0.1,20,"H",0],
+["KO","Coca-Cola","Спож. товари",71.40,0.2,15,"M",0],["PEP","PepsiCo","Спож. товари",148.60,-0.2,-10,"M",0],
+["WMT","Walmart","Спож. товари",108.90,0.4,35,"M",1],["COST","Costco","Спож. товари",968.30,0.5,30,"M",1],
+["MCD","McDonald's","Спож. послуги",302.10,0.1,10,"L",0],["NKE","Nike","Спож. послуги",78.40,-0.8,-25,"M",-1],
+["HD","Home Depot","Спож. послуги",418.60,0.3,25,"M",1],["DIS","Disney","Комунікації",118.20,0.6,20,"L",0],
+["NFLX","Netflix","Комунікації",1242.00,1.3,45,"M",1],["VZ","Verizon","Комунікації",44.80,-0.1,-5,"L",0],
+["LIN","Linde","Матеріали",478.30,0.2,15,"M",0],["NEM","Newmont","Матеріали",62.40,1.8,35,"L",1],
+["PLD","Prologis","Нерухомість",128.70,0.4,10,"L",0],["NEE","NextEra Energy","Комунальні",78.90,0.3,20,"M",0]
+].map(r=>({t:r[0],n:r[1],sec:r[2],price:r[3],day:r[4],view:r[5],conf:r[6],sent:r[7]}));
+const inPf=t=>ASSETS.some(a=>a.t===t);
+const sent5=s=>({"2":'<span class="badge b-green">+2 дуже позит.</span>',"1":'<span class="badge b-teal">+1 позитивний</span>',
+"0":'<span class="badge b-gray">0 нейтральний</span>',"-1":'<span class="badge b-orange">−1 негативний</span>',
+"-2":'<span class="badge b-red">−2 дуже негат.</span>'})[String(s)];
+
+const scSel=new Set();
+let scFlt={q:"",sec:"",v:"",conf:"",pf:false},scSrt={k:"view",d:-1};
+document.getElementById("scSec").insertAdjacentHTML("beforeend",[...new Set(U52.map(a=>a.sec))].sort().map(s=>'<option>'+s+'</option>').join(""));
+function scData(){
+  let r=U52.filter(a=>{
+    if(scFlt.q&&!(a.t.toLowerCase().includes(scFlt.q)||a.n.toLowerCase().includes(scFlt.q)))return false;
+    if(scFlt.sec&&a.sec!==scFlt.sec)return false;
+    if(scFlt.v==="pos"&&a.view<=0)return false;
+    if(scFlt.v==="neg"&&a.view>=0)return false;
+    if(scFlt.conf&&a.conf!==scFlt.conf)return false;
+    if(scFlt.pf&&!inPf(a.t))return false;
+    return true;
+  });
+  const cv={H:3,M:2,L:1},k=scSrt.k,d=scSrt.d;
+  r.sort((a,b)=>{let x=a[k],y=b[k];if(k==="conf"){x=cv[x];y=cv[y];}
+    return typeof x==="string"?d*x.localeCompare(y):d*(x-y);});
+  return r;
+}
+function renderScreener(){
+  const rows=scData();
+  document.querySelector("#scTable tbody").innerHTML=rows.length?rows.map(a=>
+    '<tr class="rowlink" data-goto="company"><td><input type="checkbox" class="scChk" data-t="'+a.t+'" '+(scSel.has(a.t)?"checked":"")+' aria-label="Вибрати '+a.t+'"></td>'+
+    '<td><span class="tick">'+a.t+(inPf(a.t)?' <span class="badge b-azure" style="font-size:10.5px;padding:0 6px">у портфелі</span>':"")+'<small>'+a.n+'</small></span></td>'+
+    '<td class="sm">'+a.sec+'</td><td class="num">'+money(a.price)+'</td>'+
+    '<td class="num"><span class="trend '+(a.day>=0?"up":"down")+'">'+(a.day>=0?"+":"")+fmt(a.day)+'%</span></td>'+
+    '<td>'+sent5(a.sent)+'</td><td class="num"><b>'+viewBadge(a)+'</b></td>'+
+    '<td><button class="btn btn-sm buyBtn" data-t="'+a.t+'" data-p="'+a.price+'">Купити</button></td></tr>'
+  ).join(""):'<tr><td colspan="8"><div class="empty">Нічого не знайдено — послабте фільтри.</div></td></tr>';
+  document.getElementById("scFound").textContent="Знайдено: "+rows.length+" з "+U52.length;
+  document.querySelectorAll("#scTable th.sortable .arr").forEach(s=>s.textContent="");
+  const th=document.querySelector('#scTable th[data-k="'+scSrt.k+'"] .arr');
+  if(th)th.textContent=scSrt.d>0?"▲":"▼";
+  document.getElementById("scAll").checked=rows.length>0&&rows.every(a=>scSel.has(a.t));
+  scBar();
+}
+function scBar(){
+  document.getElementById("scCount").textContent=scSel.size;
+  document.getElementById("scSelbar").classList.toggle("on",scSel.size>0&&document.getElementById("view-screener").classList.contains("active"));
+}
+document.getElementById("scF").addEventListener("input",e=>{scFlt.q=e.target.value.trim().toLowerCase();renderScreener();});
+document.getElementById("scSec").addEventListener("change",e=>{scFlt.sec=e.target.value;renderScreener();});
+document.getElementById("scConf").addEventListener("change",e=>{scFlt.conf=e.target.value;renderScreener();});
+document.getElementById("scPf").addEventListener("change",e=>{scFlt.pf=e.target.checked;renderScreener();});
+document.querySelectorAll("#scView button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#scView button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");scFlt.v=b.dataset.v;renderScreener();
+}));
+document.getElementById("scReset").addEventListener("click",()=>{
+  scFlt={q:"",sec:"",v:"",conf:"",pf:false};
+  document.getElementById("scF").value="";document.getElementById("scSec").value="";
+  document.getElementById("scConf").value="";document.getElementById("scPf").checked=false;
+  document.querySelectorAll("#scView button").forEach((x,i)=>x.classList.toggle("on",i===0));
+  renderScreener();
+});
+document.querySelectorAll("#scTable th.sortable").forEach(th=>th.addEventListener("click",()=>{
+  const k=th.dataset.k;scSrt=scSrt.k===k?{k,d:-scSrt.d}:{k,d:k==="t"?1:-1};renderScreener();
+}));
+document.getElementById("scAll").addEventListener("click",e=>{
+  const rows=scData();
+  if(e.target.checked)rows.forEach(a=>scSel.add(a.t));else rows.forEach(a=>scSel.delete(a.t));
+  renderScreener();
+});
+document.getElementById("scClear").addEventListener("click",()=>{scSel.clear();renderScreener();});
+document.addEventListener("change",e=>{
+  if(e.target.classList&&e.target.classList.contains("scChk")){
+    e.target.checked?scSel.add(e.target.dataset.t):scSel.delete(e.target.dataset.t);
+    scBar();
+  }
+});
+document.addEventListener("click",e=>{if(e.target.closest(".scChk"))e.stopPropagation();},true);
+
+/* ===== Інтеграція з оптимізацією: власний універсум ===== */
+function optList(){
+  if(scSel.size>0)return U52.filter(a=>scSel.has(a.t));
+  return ASSETS;
+}
+function tilt(gamma){
+  const list=optList();
+  const inStrat=a=>a.view>0&&(a.conf==="M"||a.conf==="H");
+  const wEq=100/list.length;
+  let w=list.map(a=>Math.min(10,Math.max(0.5,wEq*(1+gamma*(inStrat(a)?a.view/100:0)))));
+  const s=w.reduce((p,c)=>p+c,0);w=w.map(x=>x*100/s);
+  return{list,w,wEq,inStrat};
+}
+function renderWeights(gamma){
+  const{list,w,wEq,inStrat}=tilt(gamma);
+  document.querySelector("#weightsTable tbody").innerHTML=list.map((a,i)=>{
+    const d=w[i]-wEq,dCls=Math.abs(d)<0.05?"flat":d>0?"up":"down";
+    const st=inStrat(a)?'<span class="badge b-green">враховано</span>'
+      :a.view>0?'<span class="badge b-gray">слабкий сигнал — без змін</span>'
+      :'<span class="badge b-gray">негативний сигнал — без змін</span>';
+    return '<tr><td><span class="tick">'+a.t+'</span></td><td>'+viewBadge(a)+'</td><td>'+st+
+      '</td><td class="num mut">'+fmt(wEq,2)+'%</td><td class="num"><b>'+fmt(w[i],2)+'%</b></td>'+
+      '<td class="num"><span class="trend '+dCls+'">'+(d>0?"+":"")+fmt(d,2)+' п.п.</span></td></tr>';
+  }).join("");
+  const active=w.reduce((p,c)=>p+Math.abs(c-wEq),0)/2;
+  document.getElementById("effActive").textContent=fmt(active)+"%";
+  document.getElementById("effSharpe").textContent=fmt(0.52+0.06*Math.min(1,gamma),2);
+  document.getElementById("wtTitle").textContent=scSel.size>0
+    ?"Як зміняться частки — вибрані у скринері ("+list.length+")":"Як зміняться частки";
+}
+document.getElementById("scGo").addEventListener("click",()=>{
+  goSection("optimize");
+  renderWeights(document.getElementById("gammaRange").value/10);
+  scBar();
+});
+const GWORD=g=>g===0?"вимкнено":g<0.7?"обережно":g<1.4?"помірно":"рішуче";
+const gr=document.getElementById("gammaRange"),gv=document.getElementById("gammaVal");
+function gWord(){const g=gr.value/10;gv.textContent=GWORD(g);}
+gr.addEventListener("input",gWord);gWord();
+const _goView=goView;
+goView=function(n){_goView(n);if(n==="screener")renderScreener();scBar();};
+renderScreener();
+/* ===== Купівля/продаж: реальна зміна портфеля ===== */
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3000);}
+let PF_TOTAL=48250;
+const VALS={};ASSETS.forEach(a=>VALS[a.t]=a.share*PF_TOTAL/100);
+const SENT_TXT={"2":"дуже позитивний","1":"позитивний","0":"нейтральний","-1":"негативний","-2":"дуже негативний"};
+function ensureAsset(t){
+  if(ASSETS.some(a=>a.t===t))return true;
+  const u=U52.find(a=>a.t===t);
+  if(!u)return false;
+  ASSETS.push({t:u.t,n:u.n,sec:u.sec,share:0,price:u.price,day:u.day,sent:u.sent,
+    sentTxt:SENT_TXT[String(u.sent)],view:u.view,conf:u.conf,
+    ret:+(6+u.view/10).toFixed(1),vol:+(16+Math.abs(u.view)/8).toFixed(1)});
+  return true;
+}
+function refreshPortfolioUI(){
+  ASSETS.forEach(a=>a.share=100*(VALS[a.t]||0)/PF_TOTAL);
+  renderAssets();
+  document.getElementById("kpiPfVal").textContent="$"+Math.round(PF_TOTAL).toLocaleString("uk-UA");
+  document.getElementById("viewsCards").innerHTML=ASSETS.map(a=>
+    '<div class="card"><div class="card-b">'+
+    '<div class="row-sb"><span class="tick">'+a.t+'</span>'+viewBadge(a)+'</div>'+
+    '<div class="sm mut mt8">'+(REASON[a.t]||"Оцінка за останнім квартальним звітом компанії.")+'</div>'+
+    '<div class="xs mut mt8">Джерело: останній квартальний звіт компанії</div>'+
+    '</div></div>').join("");
+  if(charts.donut){charts.donut.destroy();charts.donut=null;}
+  if(charts.scatter){charts.scatter.destroy();charts.scatter=null;}
+  const active=document.querySelector("#view-dashboard .section.active");
+  if(active&&active.id==="sec-overview")drawDonut();
+  if(active&&active.id==="sec-analysis")drawScatter();
+  if(typeof scSel!=="undefined"&&scSel.size===0)renderWeights(document.getElementById("gammaRange").value/10);
+  if(typeof renderScreener==="function")renderScreener();
+}
+function applyTrade(t,type,q,p){
+  const amount=q*p;
+  if(type==="Купівля"){
+    if(!ensureAsset(t))return{ok:false,msg:"Невідомий тікер: "+t};
+    VALS[t]=(VALS[t]||0)+amount;PF_TOTAL+=amount;
+  }else{
+    const have=VALS[t]||0;
+    if(amount>have+0.01)return{ok:false,msg:"У портфелі "+t+" лише на "+money(have)+" — продати більше неможливо."};
+    VALS[t]=have-amount;PF_TOTAL-=amount;
+    if(VALS[t]<1){delete VALS[t];const i=ASSETS.findIndex(a=>a.t===t);if(i>=0)ASSETS.splice(i,1);}
+  }
+  refreshPortfolioUI();
+  return{ok:true};
+}
+/* модал: тікери з усього універсуму, передзаповнення */
+document.getElementById("opTicker").innerHTML=U52.map(a=>'<option>'+a.t+'</option>').join("")+'<option>—</option>';
+function openTrade(t,p,type){
+  document.getElementById("opType").value=type;
+  document.getElementById("opTicker").value=t;
+  document.getElementById("opPrice").value=p;
+  document.getElementById("opQty").value=1;
+  document.getElementById("opSum").textContent=money(p);
+  document.getElementById("opModal").classList.add("on");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".buyBtn,.sellBtn");
+  if(!b)return;
+  e.stopPropagation();
+  openTrade(b.dataset.t,parseFloat(b.dataset.p),b.classList.contains("buyBtn")?"Купівля":"Продаж");
+});
+
+/* ===== Рекомендації: топ-5 кандидатів ===== */
+const RECO_WHY={LLY:"розширення виробництва й сильний прогноз по ключових препаратах",
+META:"зростання рекламної виручки та контроль витрат",
+AVGO:"високий попит на спеціалізовані чипи для ШІ",
+GE:"рекордний портфель замовлень в авіадвигунах",
+AMZN:"прискорення хмарного сегмента і зростання маржі",
+GOOGL:"стійке зростання пошуку та хмари"};
+const RECO_AN={LLY:"купувати · 82%",META:"купувати · 78%",AVGO:"купувати · 85%",GE:"купувати · 74%",AMZN:"купувати · 88%",GOOGL:"купувати · 80%"};
+function renderReco(){
+  const top=U52.filter(a=>!inPf(a.t)&&a.view>0&&(a.conf==="M"||a.conf==="H"))
+    .sort((a,b)=>b.view-a.view).slice(0,5);
+  document.querySelector("#recoTable tbody").innerHTML=top.map(a=>
+    '<tr><td><span class="tick">'+a.t+'<small>'+a.n+'</small></span></td>'+
+    '<td class="sm">'+a.sec+'</td>'+
+    '<td>'+viewBadge(a)+'<div class="xs mut mt4">'+(RECO_WHY[a.t]||"позитивні зміни в останньому звіті")+'</div></td>'+
+    '<td class="sm">'+(RECO_AN[a.t]||"купувати")+'</td>'+
+    '<td><button class="btn btn-sm recoAdd" data-t="'+a.t+'">Додати у вибір</button></td></tr>').join("");
+  document.querySelectorAll(".recoAdd").forEach(b=>b.addEventListener("click",()=>{
+    scSel.add(b.dataset.t);scBar();renderWeights(document.getElementById("gammaRange").value/10);
+    b.textContent="Додано ✓";b.disabled=true;
+  }));
+}
+renderReco();
+/* ===== Позиції: кількість, середня ціна, P&L ===== */
+const PNL0={NVDA:64.2,MSFT:28.4,AAPL:12.1,JPM:19.7,JNJ:6.3,XOM:-4.2,PG:9.8,CAT:22.5};
+const YIELD={JNJ:3.0,PG:2.4,XOM:3.3,JPM:2.2,MSFT:0.7,AAPL:0.4,NVDA:0.02,CAT:1.3,KO:3.1,PEP:3.4,VZ:6.2,V:0.7,MA:0.5};
+const POS={};
+ASSETS.forEach(a=>{
+  const val=VALS[a.t],pnl=PNL0[a.t]||0;
+  const qty=val/a.price,avg=a.price/(1+pnl/100);
+  POS[a.t]={qty:qty,cost:qty*avg};
+});
+function renderPositions(){
+  const tb=document.querySelector("#posTable tbody"),tf=document.querySelector("#posTable tfoot");
+  let sInv=0,sVal=0,sDay=0;
+  tb.innerHTML=ASSETS.map(a=>{
+    const p=POS[a.t]||{qty:0,cost:0};
+    const val=VALS[a.t]||0,avg=p.qty>0?p.cost/p.qty:a.price;
+    const pnl=val-p.cost,pnlPct=p.cost>0?100*pnl/p.cost:0;
+    const dayD=val*a.day/100;
+    sInv+=p.cost;sVal+=val;sDay+=dayD;
+    const cls=v=>v>0.005?"up":v<-0.005?"down":"flat";
+    return '<tr class="rowlink" data-goto="company"><td><span class="tick">'+a.t+'<small>'+a.n+'</small></span></td>'+
+    '<td class="num">'+p.qty.toFixed(2)+'</td><td class="num">'+fmt(avg,2)+'</td><td class="num">'+fmt(a.price,2)+'</td>'+
+    '<td class="num"><span class="trend '+cls(a.day)+'">'+(a.day>=0?"+":"")+fmt(a.day)+'%</span></td>'+
+    '<td class="num mut">'+Math.round(p.cost).toLocaleString("uk-UA")+'</td>'+
+    '<td class="num"><b>'+Math.round(val).toLocaleString("uk-UA")+'</b></td>'+
+    '<td class="num">'+fmt(a.share)+'%</td>'+
+    '<td class="num"><span class="trend '+cls(dayD)+'">'+(dayD>=0?"+":"−")+Math.abs(dayD).toFixed(0)+'</span></td>'+
+    '<td class="num"><span class="trend '+cls(pnl)+'">'+(pnl>=0?"+":"−")+Math.abs(pnl).toLocaleString("uk-UA",{maximumFractionDigits:0})+'</span></td>'+
+    '<td class="num"><span class="trend '+cls(pnl)+'">'+(pnlPct>=0?"+":"")+fmt(pnlPct)+'%</span></td>'+
+    '<td class="num" style="white-space:nowrap"><button class="btn btn-sm buyBtn" data-t="'+a.t+'" data-p="'+a.price+'">Купити</button> <button class="btn btn-sm sellBtn" data-t="'+a.t+'" data-p="'+a.price+'">Продати</button></td></tr>';
+  }).join("");
+  const tPnl=sVal-sInv,tPct=sInv>0?100*tPnl/sInv:0;
+  tf.innerHTML='<tr style="background:#fbfcfd;font-weight:600"><td>Разом</td><td></td><td></td><td></td><td></td>'+
+    '<td class="num">'+Math.round(sInv).toLocaleString("uk-UA")+'</td>'+
+    '<td class="num">'+Math.round(sVal).toLocaleString("uk-UA")+'</td><td class="num">100%</td>'+
+    '<td class="num"><span class="trend '+(sDay>=0?"up":"down")+'">'+(sDay>=0?"+":"−")+Math.abs(sDay).toFixed(0)+'</span></td>'+
+    '<td class="num"><span class="trend '+(tPnl>=0?"up":"down")+'">'+(tPnl>=0?"+":"−")+Math.abs(tPnl).toLocaleString("uk-UA",{maximumFractionDigits:0})+'</span></td>'+
+    '<td class="num"><span class="trend '+(tPnl>=0?"up":"down")+'">'+(tPct>=0?"+":"")+fmt(tPct)+'%</span></td><td></td></tr>';
+  document.querySelectorAll("#posTable [data-goto]").forEach(el=>el.addEventListener("click",e=>{if(!e.target.closest("button"))goView("company");}));
+}
+/* торгівля оновлює кількість і середню ціну */
+const applyTradeOrig=applyTrade;
+applyTrade=function(t,type,q,p){
+  const r=applyTradeOrig(t,type,q,p);
+  if(r.ok){
+    if(type==="Купівля"){POS[t]=POS[t]||{qty:0,cost:0};POS[t].qty+=q;POS[t].cost+=q*p;}
+    else if(POS[t]){const avg=POS[t].qty>0?POS[t].cost/POS[t].qty:p;POS[t].qty-=q;POS[t].cost-=avg*q;
+      if(!VALS[t]||POS[t].qty<=0.0001)delete POS[t];}
+    renderPositions();
+  }
+  return r;
+};
+const refreshOrig=refreshPortfolioUI;
+refreshPortfolioUI=function(){refreshOrig();renderPositions();};
+renderPositions();
+
+/* ===== Компанія: вкладки, звіти, фінанси ===== */
+document.querySelectorAll("#coTabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#coTabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["co-over","co-reports","co-fin","co-news","co-an"].forEach(id=>document.getElementById(id).classList.toggle("active",b.dataset.ct===id));
+  if(b.dataset.ct==="co-fin")drawFin();
+  if(b.dataset.ct==="co-reports")drawSent();
+}));
+
+/* усі звіти NVDA з вилученими фактами */
+const REPORTS=[
+{f:"10-Q",p:"Q2 FY2027",d:"27.08.2026",sent:1,sig:85,facts:[
+ ["прогноз","Прогноз виручки на наступний квартал підвищено","We expect revenue for the third quarter of fiscal 2027 to be <mark>$62.0 billion, plus or minus 2%</mark>."],
+ ["ризик","Продажі в Китаї — під експортними обмеженнями","Our ability to sell certain products in China remains subject to <mark>export control regulations</mark>."],
+ ["подія","Законтрактовано додаткові виробничі потужності","We have entered into <mark>additional long-term supply agreements</mark> through fiscal 2028."]]},
+{f:"10-Q",p:"Q1 FY2027",d:"28.05.2026",sent:1,sig:80,facts:[
+ ["прогноз","Попит на дата-центри перевищує пропозицію","Demand for our data center products <mark>continues to exceed supply</mark>."],
+ ["подія","Початок постачань нової платформи","We began initial shipments of our <mark>next-generation platform</mark> during the quarter."]]},
+{f:"10-K",p:"FY 2026",d:"26.02.2026",sent:1,sig:75,facts:[
+ ["прогноз","Рекордна річна виручка, позитивний прогноз","Fiscal 2026 revenue was <mark>a record $148.5 billion</mark>, up 62% from a year ago."],
+ ["ризик","Концентрація виручки на великих клієнтах","A limited number of customers represented <mark>a significant portion of our revenue</mark>."],
+ ["подія","Розширення партнерств у хмарному сегменті","We expanded partnerships with <mark>major cloud service providers</mark>."]]},
+{f:"10-Q",p:"Q3 FY2026",d:"19.11.2025",sent:1,sig:60,facts:[
+ ["прогноз","Прогноз підтверджено попри логістичні обмеження","We reaffirm our outlook <mark>despite ongoing supply constraints</mark>."],
+ ["ризик","Зростання конкуренції у сегменті прискорювачів","We face <mark>increasing competition</mark> in accelerated computing."]]},
+{f:"10-Q",p:"Q2 FY2026",d:"27.08.2025",sent:0,sig:40,facts:[
+ ["подія","Перехід на нове покоління продуктів","Transition to our new architecture is <mark>proceeding as planned</mark>."]]},
+{f:"10-Q",p:"Q1 FY2026",d:"28.05.2025",sent:1,sig:70,facts:[
+ ["прогноз","Сильний старт фінансового року","First quarter revenue <mark>exceeded the high end of our outlook</mark>."]]},
+{f:"10-K",p:"FY 2025",d:"26.02.2025",sent:2,sig:95,facts:[
+ ["прогноз","Подвоєння річної виручки","Fiscal 2025 revenue <mark>more than doubled</mark> year over year."],
+ ["подія","Запуск нової лінійки для ШІ-обчислень","We launched our <mark>new AI computing platform</mark> to strong demand."]]},
+{f:"10-Q",p:"Q3 FY2025",d:"20.11.2024",sent:2,sig:120,facts:[
+ ["прогноз","Різке підвищення прогнозу виручки","We expect fourth quarter revenue to be <mark>significantly above prior guidance</mark>."]]}
+];
+const fBadge=t=>({"прогноз":"b-green","ризик":"b-orange","подія":"b-azure"})[t]||"b-gray";
+function renderReports(){
+  document.querySelector("#repTable tbody").innerHTML=REPORTS.map((r,i)=>
+    '<tr class="rowlink repRow" data-i="'+i+'"><td><span class="xs mut">▸</span></td><td><b>'+r.f+'</b></td><td>'+r.p+'</td><td>'+r.d+'</td>'+
+    '<td>'+sent5(r.sent)+'</td><td><span class="trend up">↑ +'+r.sig+'</span></td><td>'+r.facts.length+'</td></tr>'+
+    '<tr class="repDet" data-i="'+i+'" style="display:none"><td></td><td colspan="6" style="padding-top:0">'+
+    r.facts.map(f=>'<div class="mt8"><div class="row"><span class="badge '+fBadge(f[0])+'">'+f[0]+'</span><span class="sm"><b>'+f[1]+'</b></span></div>'+
+    '<div class="quote mt4">“'+f[2]+'”</div></div>').join("")+'</td></tr>'
+  ).join("");
+  document.querySelectorAll(".repRow").forEach(row=>row.addEventListener("click",()=>{
+    const det=document.querySelector('.repDet[data-i="'+row.dataset.i+'"]');
+    const open=det.style.display!=="none";
+    det.style.display=open?"none":"";
+    row.querySelector("td .xs").textContent=open?"▸":"▾";
+  }));
+}
+renderReports();
+
+/* фінанси: 8 кварталів */
+const FIN=[["Q3'25",26.0,0.60,78.4],["Q4'25",30.0,0.68,78.9],["Q1'26",35.1,0.81,75.0],["Q2'26",39.3,0.89,73.5],
+["Q3'26",44.1,0.96,72.0],["Q4'26",46.7,1.08,75.1],["Q1'27",52.2,1.25,73.4],["Q2'27",57.4,1.42,72.9]];
+document.querySelector("#finTable tbody").innerHTML=FIN.slice().reverse().map(r=>
+  '<tr><td>'+r[0]+'</td><td class="num">'+fmt(r[1])+'</td><td class="num">'+fmt(r[2],2)+'</td><td class="num">'+fmt(r[3])+'</td></tr>').join("");
+let finChart=null;
+/* ===== Новини компанії з оцінкою тональності ===== */
+const NEWS=[
+{t:"NVIDIA підтверджує графік постачань платформи наступного покоління",src:"Прес-реліз компанії",ago:"2 год тому",s:1,why:"підтвердження графіка знімає ризик затримок"},
+{t:"Аналітики масово підвищують цільові ціни після квартального звіту",src:"Ринкові новини",ago:"5 год тому",s:1,why:"консенсус зміщується вгору слідом за прогнозом виручки"},
+{t:"Нові експортні правила можуть обмежити частину продажів у Китаї",src:"Регуляторні новини",ago:"вчора",s:-1,why:"розширення обмежень — прямий ризик для сегмента"},
+{t:"CEO на галузевій конференції: попит на ШІ-обчислення «безпрецедентний»",src:"Ринкові новини",ago:"вчора",s:1,why:"публічне підтвердження попиту від першої особи"},
+{t:"Конкурент анонсував новий прискорювач для дата-центрів",src:"Галузеві новини",ago:"2 дні тому",s:-1,why:"потенційний тиск на частку ринку і ціни"},
+{t:"Подано квартальний звіт 10-Q за Q2 FY2027",src:"SEC EDGAR",ago:"15 днів тому",s:0,why:"факт подання нейтральний; зміст оцінено у вкладці «Звіти й аналіз»"},
+{t:"Оголошено розширення партнерства з великим хмарним провайдером",src:"Прес-реліз компанії",ago:"18 днів тому",s:1,why:"нові довгострокові зобов'язання з боку клієнта"}
+];
+const nBadge=s=>s>0?'<span class="badge b-teal">↑ позитивна</span>':s<0?'<span class="badge b-orange">↓ негативна</span>':'<span class="badge b-gray">→ нейтральна</span>';
+let newsF="";
+function renderNews(){
+  const rows=NEWS.filter(n=>newsF===""||String(Math.sign(n.s))===newsF);
+  document.getElementById("newsList").innerHTML=rows.length?rows.map(n=>
+    '<div class="newsitem"><div style="flex:1"><div class="nt">'+n.t+'</div>'+
+    '<div class="nm">'+n.src+' · '+n.ago+' · <span class="mut">'+n.why+'</span></div></div>'+
+    '<div>'+nBadge(n.s)+'</div></div>').join("")
+   :'<div class="empty">Немає новин за цим фільтром.</div>';
+  const pos=NEWS.filter(n=>n.s>0).length,neg=NEWS.filter(n=>n.s<0).length;
+  document.getElementById("newsAgg").textContent="за 30 днів: "+pos+" позитивних · "+neg+" негативні";
+}
+document.querySelectorAll("#newsSeg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#newsSeg button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");newsF=b.dataset.n;renderNews();
+}));
+renderNews();
+
+function drawFin(){
+  if(finChart)return;
+  finChart=new ApexCharts(document.getElementById("chFin"),{
+    chart:{fontFamily:"Inter,system-ui,sans-serif",toolbar:{show:false},animations:{enabled:false},height:300,parentHeightOffset:0},
+    series:[{name:"Виручка, $ млрд",type:"column",data:FIN.map(r=>r[1])},{name:"EPS, $",type:"line",data:FIN.map(r=>r[2])}],
+    colors:["#206bc4","#f59f00"],
+    stroke:{width:[0,2.4]},
+    plotOptions:{bar:{columnWidth:"48%",borderRadius:3}},
+    dataLabels:{enabled:false},
+    grid:{borderColor:"#e6e7e9",strokeDashArray:3},
+    xaxis:{categories:FIN.map(r=>r[0]),labels:{style:{colors:"#667382",fontSize:"11px"}}},
+    yaxis:[{labels:{formatter:v=>v.toFixed(0),style:{colors:"#667382"}}},
+           {opposite:true,labels:{formatter:v=>v.toFixed(2),style:{colors:"#667382"}}}],
+    legend:{position:"top",horizontalAlign:"left",markers:{radius:2}},
+    tooltip:{theme:"light"}
+  });
+  finChart.render();
+}
+
+</script>
+</body>
+</html>

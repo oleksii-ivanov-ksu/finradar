@@ -1,0 +1,35 @@
+# Secrets / local notes
+.env
+.env.*
+!.env.example
+notes.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+backend/staticfiles/
+backend/media/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Docker volumes / local data
+.docker-data/
+.no-research/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Claude local
+.claude/settings.local.json

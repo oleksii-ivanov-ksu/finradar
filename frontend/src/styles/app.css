@@ -1,0 +1,15 @@
+/* Project-level overrides on top of Tabler. Keep this file small: prefer Tabler utilities. */
+:root {
+  --tblr-font-sans-serif: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sofia side panel */
+.sofia-panel {
+  width: 400px;
+  max-width: 100vw;
+}
