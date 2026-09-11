@@ -31,16 +31,30 @@ def compute_prior(cov: np.ndarray, w_prior: np.ndarray, delta: float = DEFAULT_D
 
 
 def build_view_matrices(
-    views: list[ViewData], ticker_to_idx: dict[str, int], n_assets: int
+    views: list[ViewData],
+    ticker_to_idx: dict[str, int],
+    n_assets: int,
+    *,
+    prior: np.ndarray | None = None,
+    periods_per_year: int = 1,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return ``(P, Q, omega)`` — pick matrix, view returns (decimal), view variances."""
+    """Return ``(P, Q, omega)`` — pick matrix, view returns (decimal), view variances.
+
+    By default a view is an *absolute* expected return (the research convention, raw
+    bps). With ``prior`` given, the view is read as expected out-/under-performance
+    **relative to the equilibrium return** of that asset: ``Q_i = pi_i + view``, and
+    ``periods_per_year`` annualises a quarterly view so it lives on the prior's scale.
+    """
     k = len(views)
     p = np.zeros((k, n_assets))
     q = np.zeros(k)
     omega = np.zeros(k)
     for i, view in enumerate(views):
-        p[i, ticker_to_idx[view.ticker]] = 1.0
-        q[i] = view.view_bps / 10_000.0
+        idx = ticker_to_idx[view.ticker]
+        p[i, idx] = 1.0
+        q[i] = view.view_bps / 10_000.0 * periods_per_year
+        if prior is not None:
+            q[i] += prior[idx]
         omega[i] = view.sigma**2
     return p, q, omega
 
@@ -71,8 +85,14 @@ def compute_bl_returns(
     delta: float = DEFAULT_DELTA,
     tau: float = DEFAULT_TAU,
     lookback: int = 252,
+    relative_views: bool = False,
+    periods_per_year: int = 1,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Full pipeline prices + views → ``(posterior_returns, covariance)`` in ``tickers`` order."""
+    """Full pipeline prices + views → ``(posterior_returns, covariance)`` in ``tickers`` order.
+
+    ``relative_views`` switches to the "outperformance vs equilibrium" reading of the
+    view (see :func:`build_view_matrices`).
+    """
     n = len(tickers)
     ticker_to_idx = {t: i for i, t in enumerate(tickers)}
     cov = rolling_covariance(prices[tickers], as_of, lookback=lookback)
@@ -80,5 +100,11 @@ def compute_bl_returns(
     valid = [v for v in views if v.ticker in ticker_to_idx]
     if not valid:
         return prior, cov
-    p, q, omega = build_view_matrices(valid, ticker_to_idx, n)
+    p, q, omega = build_view_matrices(
+        valid,
+        ticker_to_idx,
+        n,
+        prior=prior if relative_views else None,
+        periods_per_year=periods_per_year,
+    )
     return black_litterman_posterior(cov, prior, p, q, omega, tau=tau), cov

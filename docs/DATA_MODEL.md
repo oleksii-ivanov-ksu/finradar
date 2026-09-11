@@ -19,8 +19,8 @@
 | AnalystEstimate | `AnalystEstimate` (instrument, period_end, eps/revenue avg-high-low, num_analysts, `retrieved_at` — єдина чесна мітка доступності) | `market` | 3 ✅ |
 | Portfolio / PositionSnapshot | `Portfolio` (owner, kind demo/model/imported, currency, cash, profile_version, benchmark, target), `Position` (quantity, avg_cost — веде `TransactionService`) | `portfolios` | 4 ✅ |
 | Transaction | `Transaction` (kind buy/sell/dividend/deposit/withdrawal/fee, quantity, price, amount = вплив на готівку, fee, cash_after, executed_at, import_id) | `portfolios` | 4 ✅ |
-| ProposalVersion | `ProposalVersion` (portfolio, profile_version, run, base/target weights, reasons, status, expires_at) | `portfolios` | 5 |
-| Decision | `Decision` (proposal, action accept/reject/defer/restore, reason) | `portfolios` | 5 |
+| ProposalVersion | `ProposalVersion` (portfolio, profile_version, as_of, params, universe, base/target weights %, reasons[{ticker, status, view_id, delta_pp}], constraints report, metrics, status queued/running/ready/failed/stale, portfolio_snapshot_at, expires_at) | `portfolios` | 5 ✅ |
+| Decision | `Decision` (proposal, user, action accept/reject/defer/restore, reason); accept встановлює `Portfolio.active_proposal`, угод не створює | `portfolios` | 5 ✅ |
 | ChatSession / ChatMessage | `ChatSession` (user, portfolio, as_of), `ChatMessage` (role, text, citations JSON з ID) | `assistant` | 7 |
 | InteractionEvent | `InteractionEvent` (user/research_id, action, payload, condition_id) — лише за згодою | `research` | 8 |
 
@@ -65,3 +65,18 @@
 відновлюється з леджера по днях. Профіль ризику: 7 питань → детермінований бал →
 параметри оптимізатора (таблиця «Як профіль впливає на оптимізацію» будується з
 того самого маппера).
+
+## Пропозиції (етап 5)
+
+Методи (`params.method`): `bl_view_tilt` — продуктовий (погляд читається як квартальне
+перевищення над рівноважною дохідністю активу: `Q = π + 4·view`; нахил лише там, де
+погляди підняли очікувану дохідність: `posterior − prior`, решта активів лишаються
+рівними між собою); `bl_zscore_tilt` — репліка дослідницької «BL-Filing+» (z-score рівня posterior),
+для відтворення. Спільне: універсум = позиції ∪ обрані тікери − виключення профілю;
+коваріація (Ledoit–Wolf) за вікном профілю строго до as-of; у Блека–Літтермана входять
+лише впевнені (medium/high) позитивні погляди, доступні до as-of; рівні частки
+нахиляються на posterior (`tilt_strength` — «вплив звітності»), ліміт частки з
+профілю; якщо ліміт не дає інвестувати все — залишок стає готівкою
+(`metrics.cash_target_pct`). Після обчислення — остаточна перевірка обмежень;
+пропозицію з порушеннями прийняти неможливо. Кожен рядок `reasons` містить
+`view_id`, тож ланцюжок «частка ← погляд ← цитати» будується за ID.

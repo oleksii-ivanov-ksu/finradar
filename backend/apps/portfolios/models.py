@@ -40,6 +40,10 @@ class Portfolio(BaseModel):
     target_amount = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
     target_date = models.DateField(null=True, blank=True)
     history_incomplete = models.BooleanField(default=False)
+    # The accepted plan (target weights). Accepting never trades: positions stay as they are.
+    active_proposal = models.ForeignKey(
+        "ProposalVersion", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
 
     class Meta:
         ordering = ["created_at"]
@@ -91,3 +95,68 @@ class Transaction(BaseModel):
     class Meta:
         ordering = ["-executed_at", "-created_at"]
         indexes = [models.Index(fields=["portfolio", "executed_at"])]
+
+
+class ProposalVersion(BaseModel):
+    """A computed target allocation for a portfolio (never a trade).
+
+    Everything needed to reproduce and explain it is stored: the profile version, the
+    parameters, the base and target weights, per-ticker reasons linking to the views
+    (by ID), the final-constraint report and the ex-ante metrics.
+    """
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", "у черзі"
+        RUNNING = "running", "обчислюється"
+        READY = "ready", "готово"
+        FAILED = "failed", "помилка"
+        STALE = "stale", "застаріло"
+
+    portfolio = models.ForeignKey(Portfolio, on_delete=models.CASCADE, related_name="proposals")
+    profile_version = models.ForeignKey(
+        InvestorProfileVersion, on_delete=models.PROTECT, related_name="proposals"
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.QUEUED)
+    as_of = models.DateField()
+    params = models.JSONField(default=dict)  # tilt_strength, method, extra_tickers, lookback_days
+    universe = models.JSONField(default=list)  # tickers considered
+    base_weights = models.JSONField(default=dict)  # current market-value weights (%)
+    target_weights = models.JSONField(default=dict)  # proposed weights (%)
+    reasons = models.JSONField(
+        default=list
+    )  # per ticker: status, view_id, view_bps, confidence, delta
+    constraints = models.JSONField(default=dict)  # ConstraintReport as dict
+    metrics = models.JSONField(default=dict)  # ex-ante before/after
+    error = models.TextField(blank=True)
+    portfolio_snapshot_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"proposal {self.id} ({self.status})"
+
+
+class Decision(BaseModel):
+    class Action(models.TextChoices):
+        ACCEPT = "accept", "прийнято"
+        REJECT = "reject", "відхилено"
+        DEFER = "defer", "відкладено"
+        RESTORE = "restore", "відновлено"
+
+    proposal = models.ForeignKey(
+        ProposalVersion, on_delete=models.CASCADE, related_name="decisions"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="decisions"
+    )
+    action = models.CharField(max_length=12, choices=Action.choices)
+    reason = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]

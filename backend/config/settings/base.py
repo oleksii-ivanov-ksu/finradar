@@ -153,6 +153,19 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_TIME_LIMIT = 60 * 30
 CELERY_TASK_SOFT_TIME_LIMIT = 60 * 25
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+# Bulk ingest (downloads, LLM runs) never blocks user-facing computations (proposals).
+CELERY_TASK_DEFAULT_QUEUE = "default"
+CELERY_TASK_ROUTES = {
+    "market.sync_instrument_list": {"queue": "ingest"},
+    "market.sync_universe": {"queue": "ingest"},
+    "market.sync_prices": {"queue": "ingest"},
+    "market.sync_fundamentals": {"queue": "ingest"},
+    "market.sync_instrument_profile": {"queue": "ingest"},
+    "market.discover_filings": {"queue": "ingest"},
+    "market.download_filing": {"queue": "ingest"},
+    "analysis.generate_view_for_filing": {"queue": "ingest"},
+    "analysis.backfill_views": {"queue": "ingest"},
+}
 
 # --- External services (server-side only) ------------------------------------
 FMP_API_KEY = env("FMP_API_KEY", default="")

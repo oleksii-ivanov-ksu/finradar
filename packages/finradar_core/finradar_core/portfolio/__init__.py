@@ -14,7 +14,7 @@ from finradar_core.portfolio.constraints import (
     check_feasibility,
 )
 from finradar_core.portfolio.covariance import estimate_covariance, rolling_covariance
-from finradar_core.portfolio.optimizer import optimize_portfolio, tilt_weights
+from finradar_core.portfolio.optimizer import optimize_portfolio, tilt_weights, view_tilt_weights
 
 __all__ = [
     "ConstraintReport",
@@ -30,4 +30,5 @@ __all__ = [
     "optimize_portfolio",
     "rolling_covariance",
     "tilt_weights",
+    "view_tilt_weights",
 ]

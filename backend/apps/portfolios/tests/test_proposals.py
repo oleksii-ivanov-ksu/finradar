@@ -1,0 +1,208 @@
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
+
+import numpy as np
+import pytest
+from django.urls import reverse
+
+from apps.analysis.tests.factories import InvestmentViewFactory
+from apps.market.models import PriceBar
+from apps.market.tests.factories import InstrumentFactory
+from apps.portfolios.models import Decision, ProposalVersion
+from apps.portfolios.services import ProposalService, TransactionService
+from apps.portfolios.tests.factories import PortfolioFactory
+from apps.users.services import ProfileService
+from apps.users.use_cases.create_demo_user import DEMO_ANSWERS
+
+pytestmark = pytest.mark.django_db
+AS_OF = date(2026, 9, 1)
+TICKERS = ["AAA", "BBB", "CCC", "DDD", "EEE", "FFF"]
+
+
+def _seed_prices(instruments, days=320):
+    rng = np.random.default_rng(1)
+    start = AS_OF - timedelta(days=int(days * 1.5))
+    rows = []
+    for k, instrument in enumerate(instruments):
+        level = 100.0
+        d = start
+        while d <= AS_OF:
+            if d.weekday() < 5:
+                level *= 1 + rng.normal(0.0003 + 0.0002 * k, 0.012)
+                rows.append(
+                    PriceBar(
+                        instrument=instrument,
+                        date=d,
+                        close=Decimal(f"{level:.4f}"),
+                        source="fmp",
+                        retrieved_at=datetime.now(UTC),
+                    )
+                )
+            d += timedelta(days=1)
+    PriceBar.objects.bulk_create(rows)
+
+
+@pytest.fixture
+def portfolio_with_views():
+    portfolio = PortfolioFactory()
+    profile = ProfileService().create_version(
+        portfolio.owner, {**DEMO_ANSWERS, "excluded_sectors": ["Tobacco"], "max_position": "0.25"}
+    )
+    portfolio.profile_version = profile
+    portfolio.save()
+    instruments = [
+        InstrumentFactory(ticker=t, sector="Tobacco" if t == "FFF" else "Tech") for t in TICKERS
+    ]
+    _seed_prices(instruments)
+    ledger = TransactionService()
+    at = datetime(2026, 8, 1, tzinfo=UTC)
+    ledger.record(portfolio, kind="deposit", executed_at=at, amount=Decimal("10000"))
+    for instrument in instruments:
+        ledger.record(
+            portfolio,
+            kind="buy",
+            executed_at=at,
+            instrument=instrument,
+            quantity=Decimal("10"),
+            price=Decimal("100"),
+        )
+    available = datetime(2026, 8, 20, tzinfo=UTC)
+    InvestmentViewFactory(
+        instrument=instruments[0],
+        filing_date=date(2026, 8, 19),
+        view_date=date(2026, 8, 20),
+        view_bps=200,
+        confidence="high",
+        available_at=available,
+    )
+    InvestmentViewFactory(
+        instrument=instruments[1],
+        filing_date=date(2026, 8, 19),
+        view_date=date(2026, 8, 20),
+        view_bps=-80,
+        confidence="high",
+        available_at=available,
+    )
+    InvestmentViewFactory(
+        instrument=instruments[2],
+        filing_date=date(2026, 8, 19),
+        view_date=date(2026, 8, 20),
+        view_bps=150,
+        confidence="low",
+        available_at=available,
+    )
+    portfolio.refresh_from_db()
+    return portfolio
+
+
+def test_proposal_tilts_toward_confident_positive_view_and_excludes_sector(portfolio_with_views):
+    portfolio = portfolio_with_views
+    service = ProposalService()
+    proposal, error = service.create(portfolio, portfolio.owner, tilt_strength=1.0, as_of=AS_OF)
+    assert error == ""
+    ok, error = service.compute(proposal)
+    assert ok, error
+    proposal.refresh_from_db()
+    assert proposal.status == ProposalVersion.Status.READY
+    weights = proposal.target_weights
+    assert (
+        weights["FFF"] == 0.0
+        and weights["AAA"] > weights["BBB"]
+        and weights["AAA"] > weights["CCC"]
+    )
+    assert abs(sum(weights.values()) - 100) <= 0.05  # display rounding to 2 dp
+    by_ticker = {r["ticker"]: r for r in proposal.reasons}
+    assert by_ticker["AAA"]["status"] == "used" and by_ticker["BBB"]["status"] == "negative"
+    assert by_ticker["CCC"]["status"] == "weak" and by_ticker["FFF"]["status"] == "excluded"
+    assert by_ticker["AAA"]["view_id"]
+    assert proposal.constraints["feasible"] is True
+    assert proposal.metrics["views_used"] == 1 and proposal.metrics["active_share_pct"] > 0
+    assert max(weights.values()) <= 25.0 + 1e-6 and proposal.metrics["cash_target_pct"] == 0.0
+
+
+def test_zero_tilt_returns_equal_weights_and_pit_ignores_future_views(portfolio_with_views):
+    portfolio = portfolio_with_views
+    service = ProposalService()
+    proposal, _ = service.create(portfolio, portfolio.owner, tilt_strength=0.0, as_of=AS_OF)
+    service.compute(proposal)
+    proposal.refresh_from_db()
+    assert {round(v, 2) for t, v in proposal.target_weights.items() if t != "FFF"} == {20.0}
+
+    historical, _ = service.create(
+        portfolio, portfolio.owner, tilt_strength=1.0, as_of=date(2026, 8, 10)
+    )
+    service.compute(historical)
+    historical.refresh_from_db()
+    assert {r["status"] for r in historical.reasons if r["ticker"] != "FFF"} == {"no_view"}
+
+
+def test_decisions_and_staleness(portfolio_with_views):
+    portfolio = portfolio_with_views
+    service = ProposalService()
+    proposal, _ = service.create(portfolio, portfolio.owner, as_of=AS_OF)
+    service.compute(proposal)
+    proposal.refresh_from_db()
+    decision, error = service.decide(proposal, portfolio.owner, "accept")
+    assert decision is not None and error == ""
+    portfolio.refresh_from_db()
+    assert portfolio.active_proposal_id == proposal.id
+    assert portfolio.positions.count() == 6  # accepting never trades
+
+    ProfileService().create_version(portfolio.owner, DEMO_ANSWERS)
+    assert ProposalService.is_stale(proposal)
+    again, error = service.decide(proposal, portfolio.owner, "accept")
+    assert again is None and "застаріла" in error
+    assert Decision.objects.count() == 1
+
+
+def test_proposal_api_flow(api_client, portfolio_with_views, monkeypatch):
+    portfolio = portfolio_with_views
+    api_client.force_authenticate(portfolio.owner)
+    from apps.portfolios import tasks
+
+    computed = []
+    monkeypatch.setattr(tasks.compute_proposal, "delay", lambda pid: computed.append(pid))
+    url = reverse("portfolios:proposal-list", args=[portfolio.id])
+    with_key = {"HTTP_IDEMPOTENCY_KEY": "k1"}
+    first = api_client.post(
+        url, {"tilt_strength": 1.0, "as_of": AS_OF.isoformat()}, format="json", **with_key
+    )
+    second = api_client.post(
+        url, {"tilt_strength": 1.0, "as_of": AS_OF.isoformat()}, format="json", **with_key
+    )
+    assert (
+        first.status_code == 202 and first.data == second.data and len(computed) == 0
+    )  # on_commit not fired in test transaction
+
+    proposal = ProposalVersion.objects.get(id=first.data["id"])
+    ProposalService().compute(proposal)
+    detail = api_client.get(
+        reverse("portfolios:proposal-detail", args=[portfolio.id, proposal.id])
+    ).data
+    assert (
+        detail["status"] == "ready"
+        and detail["target_weights"]["FFF"] == 0.0
+        and detail["profile_version_number"] == 1
+    )
+    decided = api_client.post(
+        reverse("portfolios:proposal-decide", args=[portfolio.id, proposal.id]),
+        {"action": "accept"},
+        format="json",
+    )
+    assert (
+        decided.status_code == 201
+        and decided.data["is_active"] is True
+        and decided.data["decisions"][0]["action"] == "accept"
+    )
+    assert api_client.get(reverse("portfolios:portfolio-detail", args=[portfolio.id])).data[
+        "active_proposal_id"
+    ] == str(proposal.id)
+
+
+def test_proposal_requires_profile_and_two_positions(api_client):
+    portfolio = PortfolioFactory()
+    api_client.force_authenticate(portfolio.owner)
+    response = api_client.post(
+        reverse("portfolios:proposal-list", args=[portfolio.id]), {}, format="json"
+    )
+    assert response.status_code == 400 and "профіль" in response.data["error"]

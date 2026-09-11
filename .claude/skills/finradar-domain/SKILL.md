@@ -53,11 +53,23 @@ Show three verification states separately: «цитату знайдено», «
 1. Covariance: rolling window on daily prices strictly before as-of (default 252 days;
    horizon from the profile can change it).
 2. Prior: equal weights, `π = δ Σ w`, `δ = 2.5`, `τ = 0.05`.
-3. Views: `Q = view_bps / 10 000`, `Ω = diag(σ²)` with `σ` from confidence
-   (high 0.01, medium 0.03, low 0.05) × profile scale, × 1.5 if analyst dispersion > 30 %.
-4. Posterior `E[R]`; then either **tilt** (equal weights × (1 + γ·z-score), the
-   "BL-Filing+" strategy: only confident positive views tilt; γ is the user's «вплив
-   звітності на частки») or mean-variance with bounds.
+3. Views: `Ω = diag(σ²)` with `σ` from confidence (high 0.01, medium 0.03, low 0.05)
+   × profile scale, × 1.5 if analyst dispersion > 30 %. Two readings of `Q`:
+   - product (`bl_view_tilt`): the view is quarterly **out-performance vs the asset's
+     equilibrium return** → `Q_i = π_i + 4·view_bps/10 000` (annualised);
+   - research replica (`bl_zscore_tilt`): absolute `Q = view_bps / 10 000` as in the
+     backtest code. Never mix the two when comparing numbers.
+4. Posterior `E[R]`; then the tilt. Two methods exist and are stored on the proposal:
+   - `bl_view_tilt` (**product default**): only assets whose expected return the views
+     *lifted* (`posterior − prior > 0`) get a multiplier `1 + γ·lift/max(lift)`; all other
+     assets keep equal weight relative to each other. This is what the UI promises:
+     «частка зростає лише за впевненого позитивного сигналу; в інших випадках лишається
+     рівною». γ is the user's «вплив звітності на частки» (0…2).
+   - `bl_zscore_tilt` (research replica "BL-Filing+"): equal weights × (1 + γ·z-score of
+     the posterior *level*). Validated on the 100-asset backtest; on a 5–10 stock portfolio
+     the equilibrium returns dominate the z-scores, so it is kept for reproduction only.
+   Only confident (medium/high) positive views enter BL in both methods; the research
+   backtest used medium only (cross-validated) — say so when quoting its numbers.
 5. **Final-constraint check after rounding**: per-asset cap, sector cap, excluded
    tickers/sectors = 0, long-only, cash, `sum + cash = 1 ± 1e-6`. Infeasible → explain,
    never silently relax.

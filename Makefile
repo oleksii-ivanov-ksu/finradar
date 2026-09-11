@@ -10,7 +10,7 @@ down:          ## Stop the stack (keeps volumes)
 	$(COMPOSE) down
 
 restart:
-	$(COMPOSE) restart backend worker beat frontend
+	$(COMPOSE) restart backend worker worker-ingest beat frontend
 
 build:
 	$(COMPOSE) build

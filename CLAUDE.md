@@ -52,7 +52,7 @@ Health: `curl localhost:8000/api/health/`. API docs: `localhost:8000/api/docs/`.
 | Views, evidence, portfolios, proposals, Софія, anything user-facing about the method | `finradar-domain` — read **before** designing |
 
 Celery workers do not autoreload: after adding or renaming a task run
-`docker compose restart worker beat`.
+`docker compose restart worker worker-ingest beat`. Queues: `default` (user-facing: proposals, activation) and `ingest` (downloads, LLM runs, syncs) — route new tasks in `CELERY_TASK_ROUTES`.
 
 ## Domain invariants (details in `finradar-domain`)
 

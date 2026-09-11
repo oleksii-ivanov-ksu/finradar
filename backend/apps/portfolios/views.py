@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.request import Request
@@ -11,13 +12,24 @@ from apps.market.services import PriceService
 from apps.market.tasks import activate_instrument
 from apps.portfolios.models import Portfolio
 from apps.portfolios.serializers import (
+    DecisionSerializer,
     PortfolioSerializer,
+    ProposalCreateSerializer,
+    ProposalSerializer,
     TransactionCreateSerializer,
     TransactionSerializer,
     ValuationSerializer,
+    proposal_payload,
 )
-from apps.portfolios.services import PortfolioService, TransactionService, ValuationService
+from apps.portfolios.services import (
+    PortfolioService,
+    ProposalService,
+    TransactionService,
+    ValuationService,
+)
+from apps.portfolios.tasks import compute_proposal
 from apps.users.services import ProfileService
+from core import idempotency
 
 
 def _portfolio(request: Request, pk) -> Portfolio:
@@ -124,3 +136,60 @@ def _normalise(series: list[dict], key: str) -> list[dict]:
         {"date": row["date"], "value": row[key], "pct": round((row[key] / base - 1) * 100, 2)}
         for row in series
     ]
+
+
+class ProposalListCreateView(APIView):
+    """``POST`` queues a computation (Idempotency-Key honoured); ``GET`` lists proposals."""
+
+    def get(self, request: Request, pk) -> Response:
+        portfolio = _portfolio(request, pk)
+        rows = ProposalService.for_portfolio(portfolio).prefetch_related("decisions")
+        return Response([ProposalSerializer(proposal_payload(p)).data for p in rows])
+
+    def post(self, request: Request, pk) -> Response:
+        portfolio = _portfolio(request, pk)
+        key = request.headers.get("Idempotency-Key")
+        cached = idempotency.get(request.user.id, key)
+        if cached is not None:
+            return Response(cached, status=status.HTTP_202_ACCEPTED)
+        serializer = ProposalCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        proposal, error = ProposalService().create(
+            portfolio, request.user, **serializer.validated_data
+        )
+        if proposal is None:
+            return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
+        transaction.on_commit(lambda: compute_proposal.delay(str(proposal.id)))
+        payload = {"id": str(proposal.id), "status": proposal.status}
+        idempotency.store(request.user.id, key, payload)
+        return Response(payload, status=status.HTTP_202_ACCEPTED)
+
+
+class ProposalDetailView(APIView):
+    def get(self, request: Request, pk, proposal_id) -> Response:
+        proposal = ProposalService.get(_portfolio(request, pk), proposal_id)
+        if proposal is None:
+            return Response({"error": "Пропозицію не знайдено."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(ProposalSerializer(proposal_payload(proposal)).data)
+
+
+class ProposalDecisionView(APIView):
+    def post(self, request: Request, pk, proposal_id) -> Response:
+        proposal = ProposalService.get(_portfolio(request, pk), proposal_id)
+        if proposal is None:
+            return Response({"error": "Пропозицію не знайдено."}, status=status.HTTP_404_NOT_FOUND)
+        serializer = DecisionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        key = request.headers.get("Idempotency-Key")
+        cached = idempotency.get(request.user.id, key)
+        if cached is not None:
+            return Response(cached)
+        decision, error = ProposalService().decide(
+            proposal, request.user, **serializer.validated_data
+        )
+        if decision is None:
+            return Response({"error": error}, status=status.HTTP_409_CONFLICT)
+        proposal.refresh_from_db()
+        payload = ProposalSerializer(proposal_payload(proposal)).data
+        idempotency.store(request.user.id, key, payload)
+        return Response(payload, status=status.HTTP_201_CREATED)

@@ -13,6 +13,7 @@ from finradar_core.portfolio import (
     optimize_portfolio,
     rolling_covariance,
     tilt_weights,
+    view_tilt_weights,
 )
 
 TICKERS = ["AAA", "BBB", "CCC", "DDD"]
@@ -62,7 +63,15 @@ def test_tilt_weights_respect_bounds_and_sum():
     assert np.isclose(w.sum(), 1.0)
     assert w.max() <= 0.4 + 1e-9 and w.min() >= 0.05 - 1e-9
     assert w[1] == w.max()
-    assert np.allclose(tilt_weights(mu, tilt_strength=0.0), 0.25)
+    assert np.allclose(tilt_weights(mu, tilt_strength=0.0, max_weight=0.4), 0.25)
+
+
+def test_tilt_weights_leave_cash_when_caps_prevent_full_investment():
+    mu = np.array([0.02, 0.10, 0.05])
+    with pytest.raises(ValueError):
+        tilt_weights(mu, max_weight=0.15)
+    w = tilt_weights(mu, max_weight=0.15, allow_cash=True)
+    assert np.allclose(w, 0.15) and w.sum() < 1
 
 
 def test_mean_variance_weights_sum_to_one_within_bounds():
@@ -98,3 +107,46 @@ def test_infeasible_constraint_set_is_explained():
     message = check_feasibility(constraints, ["A", "B", "C"], {})
     assert message is not None and "30%" in message
     assert check_feasibility(PortfolioConstraints(), ["A"], {}) is None
+
+
+def test_bounded_normalisation_keeps_ranking_under_caps():
+    from finradar_core.portfolio.optimizer import normalize_with_bounds
+
+    raw = np.array([0.25, 0.248, 0.20, 0.15, 0.125])
+    w = normalize_with_bounds(raw, 0.005, 0.20)
+    assert np.isclose(w.sum(), 1.0) and w.max() <= 0.20 + 1e-9
+    assert w[0] == w[1] == w[2] == pytest.approx(0.20)  # capped
+    assert w[3] > w[4]  # ranking among uncapped preserved
+
+
+def test_view_tilt_ignores_spillover_on_ineligible_assets():
+    prior = np.array([0.05, 0.04, 0.06])
+    posterior = prior + np.array([0.02, 0.015, 0.0])
+    _, m = view_tilt_weights(
+        posterior, prior, max_weight=0.6, eligible=np.array([True, False, False])
+    )
+    assert m[0] == 2.0 and m[1] == 1.0 and m[2] == 1.0
+
+
+def test_view_tilt_only_raises_assets_the_views_lifted():
+    prior = np.array([0.05, 0.04, 0.06, 0.03])
+    posterior = prior + np.array(
+        [0.02, 0.0005, 0.0, -0.01]
+    )  # views lifted asset 0; tiny spillover on 1
+    weights, multipliers = view_tilt_weights(posterior, prior, tilt_strength=1.0, max_weight=0.5)
+    assert multipliers[0] == 2.0 and np.allclose(multipliers[1:], 1.0)
+    assert weights[0] == weights.max() and np.allclose(weights[1:], weights[1])
+    assert np.isclose(weights.sum(), 1.0)
+    flat, m = view_tilt_weights(prior, prior, max_weight=0.5)
+    assert np.allclose(flat, 0.25) and np.allclose(m, 1.0)
+
+
+def test_relative_views_lift_the_asset_above_its_prior(prices):
+    as_of = pd.Timestamp("2024-06-03")
+    prior, _ = compute_bl_returns(prices, [], TICKERS, as_of)
+    views = [ViewData("CCC", 50, "medium", 0.03)]  # +50 bps per quarter vs equilibrium
+    posterior, _ = compute_bl_returns(
+        prices, views, TICKERS, as_of, relative_views=True, periods_per_year=4
+    )
+    assert posterior[2] > prior[2]
+    assert posterior[2] - prior[2] > max(abs(posterior[i] - prior[i]) for i in (0, 1, 3))

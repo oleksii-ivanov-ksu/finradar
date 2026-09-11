@@ -18,29 +18,106 @@ def tilt_weights(
     tilt_strength: float = 1.0,
     max_weight: float = 0.10,
     min_weight: float = 0.005,
+    allow_cash: bool = False,
 ) -> np.ndarray:
-    """``w_i = base_i * (1 + gamma * z_i)``, clipped to ``[min, max]`` and renormalised."""
+    """``w_i = base_i * (1 + gamma * z_i)``, clipped to ``[min, max]`` and renormalised.
+
+    With ``allow_cash`` a cap that prevents full investment leaves the remainder in cash
+    instead of raising (see :func:`normalize_with_bounds`).
+    """
     n = len(expected_returns)
     base = np.full(n, 1.0 / n) if base_weights is None else np.asarray(base_weights, dtype=float)
     spread = expected_returns.std()
     if spread < 1e-10 or tilt_strength == 0:
-        return base / base.sum()
+        return normalize_with_bounds(base, min_weight, max_weight, allow_cash=allow_cash)
     z = (expected_returns - expected_returns.mean()) / spread
-    return normalize_with_bounds(base * (1.0 + tilt_strength * z), min_weight, max_weight)
+    return normalize_with_bounds(
+        base * (1.0 + tilt_strength * z), min_weight, max_weight, allow_cash=allow_cash
+    )
+
+
+def view_tilt_weights(
+    posterior: np.ndarray,
+    prior: np.ndarray,
+    base_weights: np.ndarray | None = None,
+    *,
+    tilt_strength: float = 1.0,
+    max_weight: float = 0.10,
+    min_weight: float = 0.005,
+    allow_cash: bool = False,
+    dead_zone: float = 0.05,
+    eligible: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Tilt only where the views moved expected returns *up*; everything else stays equal.
+
+    ``lift_i = max(posterior_i - prior_i, 0)`` is the information the views added
+    (confidence-weighted through Omega, spilling over via the covariance). The multiplier
+    is ``1 + gamma * lift_i / max(lift)``; lifts below ``dead_zone`` of the maximum count
+    as zero, so assets without a usable view keep the base weight relative to each other.
+    ``eligible`` (boolean mask) restricts the tilt to assets that actually carry a usable
+    view, so covariance spill-over never moves an asset the UI labels «без змін».
+    Returns ``(weights, multipliers)``; multipliers are what the UI explains.
+    """
+    n = len(posterior)
+    base = np.full(n, 1.0 / n) if base_weights is None else np.asarray(base_weights, dtype=float)
+    lift = np.maximum(np.asarray(posterior, dtype=float) - np.asarray(prior, dtype=float), 0.0)
+    if eligible is not None:
+        lift = np.where(np.asarray(eligible, dtype=bool), lift, 0.0)
+    top = lift.max()
+    if top <= 1e-12 or tilt_strength == 0:
+        return normalize_with_bounds(base, min_weight, max_weight, allow_cash=allow_cash), np.ones(
+            n
+        )
+    scaled = np.where(lift >= dead_zone * top, lift / top, 0.0)
+    multipliers = 1.0 + tilt_strength * scaled
+    weights = normalize_with_bounds(
+        base * multipliers, min_weight, max_weight, allow_cash=allow_cash
+    )
+    return weights, multipliers
 
 
 def normalize_with_bounds(
-    weights: np.ndarray, min_weight: float, max_weight: float, max_iter: int = 100
+    weights: np.ndarray,
+    min_weight: float,
+    max_weight: float,
+    max_iter: int = 100,
+    allow_cash: bool = False,
 ) -> np.ndarray:
-    """Scale to sum one *and* respect ``[min, max]`` (clip-then-normalise alone breaks caps)."""
+    """Scale to sum one while respecting ``[min, max]`` without flattening the ranking.
+
+    Capped assets are pinned at ``max_weight`` and their excess is redistributed
+    *proportionally among the uncapped assets* (water-filling), so an asset the views
+    lifted more never ends up equal to one lifted less unless both hit the cap.
+    Clip-then-renormalise would re-inflate capped names and erase the ranking.
+
+    When ``n * max_weight < 1`` the portfolio cannot be fully invested; with
+    ``allow_cash`` every asset gets at most ``max_weight`` and the remainder is cash
+    (``1 - sum``); otherwise a ``ValueError`` is raised.
+    """
     n = len(weights)
-    if n * min_weight > 1.0 + 1e-12 or n * max_weight < 1.0 - 1e-12:
+    if n * min_weight > 1.0 + 1e-12:
         raise ValueError("bounds make the fully-invested constraint infeasible")
-    w = np.clip(np.asarray(weights, dtype=float), min_weight, max_weight)
+    if n * max_weight < 1.0 - 1e-12:
+        if not allow_cash:
+            raise ValueError("bounds make the fully-invested constraint infeasible")
+        return np.full(n, max_weight)
+    w = np.maximum(np.asarray(weights, dtype=float), 0.0)
+    w = w / w.sum() if w.sum() > 0 else np.full(n, 1.0 / n)
+    fixed = np.zeros(n, dtype=bool)
     for _ in range(max_iter):
-        w = np.clip(w / w.sum(), min_weight, max_weight)
-        if abs(w.sum() - 1.0) < 1e-12:
+        over = (w > max_weight + 1e-12) & ~fixed
+        under = (w < min_weight - 1e-12) & ~fixed
+        if not over.any() and not under.any():
             break
+        w[over] = max_weight
+        w[under] = min_weight
+        fixed |= over | under
+        free = ~fixed
+        remaining = 1.0 - w[fixed].sum()
+        if not free.any() or remaining <= 0:
+            break
+        free_sum = w[free].sum()
+        w[free] = w[free] / free_sum * remaining if free_sum > 0 else remaining / free.sum()
     return w / w.sum()
 
 

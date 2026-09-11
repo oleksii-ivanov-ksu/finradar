@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from apps.portfolios.models import Portfolio, Position, Transaction
+from apps.portfolios.models import Decision, Portfolio, Position, ProposalVersion, Transaction
 
 
 class PositionInline(admin.TabularInline):
@@ -32,3 +32,32 @@ class TransactionAdmin(admin.ModelAdmin):
     list_filter = ["kind"]
     search_fields = ["portfolio__name", "instrument__ticker"]
     list_select_related = ["portfolio", "instrument"]
+
+
+@admin.register(ProposalVersion)
+class ProposalVersionAdmin(admin.ModelAdmin):
+    list_display = [
+        "id",
+        "portfolio",
+        "status",
+        "as_of",
+        "profile_version",
+        "created_at",
+        "finished_at",
+    ]
+    list_filter = ["status"]
+    readonly_fields = [
+        "universe",
+        "base_weights",
+        "target_weights",
+        "reasons",
+        "constraints",
+        "metrics",
+        "error",
+    ]
+
+
+@admin.register(Decision)
+class DecisionAdmin(admin.ModelAdmin):
+    list_display = ["proposal", "user", "action", "created_at"]
+    list_filter = ["action"]

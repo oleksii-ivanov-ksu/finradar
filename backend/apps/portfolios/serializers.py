@@ -6,6 +6,7 @@ from apps.portfolios.models import Portfolio, Transaction
 
 class PortfolioSerializer(serializers.ModelSerializer):
     profile_version_id = serializers.UUIDField(read_only=True)
+    active_proposal_id = serializers.UUIDField(read_only=True, allow_null=True)
     profile_label = serializers.SerializerMethodField()
 
     class Meta:
@@ -23,6 +24,7 @@ class PortfolioSerializer(serializers.ModelSerializer):
             "history_incomplete",
             "profile_version_id",
             "profile_label",
+            "active_proposal_id",
             "created_at",
             "updated_at",
         ]
@@ -34,6 +36,7 @@ class PortfolioSerializer(serializers.ModelSerializer):
             "updated_at",
             "profile_version_id",
             "profile_label",
+            "active_proposal_id",
         ]
 
     def get_profile_label(self, obj) -> str | None:
@@ -118,3 +121,71 @@ class TransactionCreateSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"ticker": "Невідомий тікер."})
             attrs["instrument"] = instrument
         return attrs
+
+
+class ProposalCreateSerializer(serializers.Serializer):
+    tilt_strength = serializers.FloatField(
+        required=False, default=1.0, min_value=0.0, max_value=2.0
+    )
+    extra_tickers = serializers.ListField(
+        child=serializers.CharField(), required=False, default=list
+    )
+    as_of = serializers.DateField(required=False, allow_null=True, default=None)
+    method = serializers.ChoiceField(
+        choices=["bl_view_tilt", "bl_zscore_tilt"], required=False, default="bl_view_tilt"
+    )
+
+
+class ProposalSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    status = serializers.CharField()
+    as_of = serializers.DateField()
+    params = serializers.DictField()
+    profile_version_id = serializers.UUIDField()
+    profile_version_number = serializers.IntegerField(source="profile_version.version")
+    universe = serializers.ListField(child=serializers.CharField())
+    base_weights = serializers.DictField()
+    target_weights = serializers.DictField()
+    reasons = serializers.ListField()
+    constraints = serializers.DictField()
+    metrics = serializers.DictField()
+    error = serializers.CharField()
+    is_stale = serializers.BooleanField()
+    is_active = serializers.BooleanField()
+    decisions = serializers.ListField()
+    created_at = serializers.DateTimeField()
+    finished_at = serializers.DateTimeField(allow_null=True)
+
+
+def proposal_payload(proposal) -> dict:
+    from apps.portfolios.services import ProposalService
+
+    stale = ProposalService.is_stale(proposal)
+    return {
+        "id": proposal.id,
+        "status": "stale" if stale else proposal.status,
+        "as_of": proposal.as_of,
+        "params": proposal.params,
+        "profile_version_id": proposal.profile_version_id,
+        "profile_version": proposal.profile_version,
+        "universe": proposal.universe,
+        "base_weights": proposal.base_weights,
+        "target_weights": proposal.target_weights,
+        "reasons": proposal.reasons,
+        "constraints": proposal.constraints,
+        "metrics": proposal.metrics,
+        "error": proposal.error,
+        "is_stale": stale,
+        "is_active": proposal.portfolio.active_proposal_id == proposal.id,
+        "decisions": [
+            {"action": d.action, "reason": d.reason, "created_at": d.created_at.isoformat()}
+            for d in proposal.decisions.all()
+        ],
+        "created_at": proposal.created_at,
+        "finished_at": proposal.finished_at,
+    }
+
+
+class DecisionSerializer(serializers.Serializer):
+    action = serializers.ChoiceField(choices=["accept", "reject", "defer", "restore"])
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")

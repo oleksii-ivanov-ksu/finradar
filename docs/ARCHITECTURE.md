@@ -35,7 +35,7 @@ FinRadar — людиноцентричний робо-едвайзер у де�
 | `frontend/` | Vue 3, TypeScript, Pinia, vue-router, Tabler, ApexCharts, TradingView widget | 7 екранів прототипу, панель Софії, `uk-UA` форматування |
 | `backend/` | Django 5, DRF, SimpleJWT, Celery, django-storages | API, домен, версії, фонові задачі, зберігання |
 | `packages/finradar_core/` | numpy/pandas/scipy, pydantic, rapidfuzz, openai SDK | парсер файлінгів, grounding, одностадійний генератор, BL/оптимізатор, FMP-клієнт |
-| Інфраструктура | PostgreSQL 16, Redis 7, MinIO (S3), Docker Compose | дані, черга/кеш, документи |
+| Інфраструктура | PostgreSQL 16, Redis 7, MinIO (S3), Docker Compose | дані, черга/кеш, документи; Celery-черги `default` (користувацькі обчислення) і `ingest` (завантаження, LLM, синки) |
 
 ## Потоки даних
 
