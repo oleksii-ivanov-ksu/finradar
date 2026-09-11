@@ -16,6 +16,7 @@ from apps.market.services import (
     PriceService,
     get_fmp_client,
 )
+from core.cache import bump
 from finradar_core.data import FMPRateLimitedError, FMPServerError
 
 logger = logging.getLogger(__name__)
@@ -157,6 +158,7 @@ def sync_calendar(self, instrument_id: str | None = None) -> str:
 def sync_universe(kind: str = "daily") -> int:
     """Beat entry point. ``daily``: prices + filings; ``weekly``: profiles + fundamentals."""
     count = 0
+    bump("market")
     for instrument in _tracked_instruments():
         if kind == "daily":
             sync_prices.delay(str(instrument.id))

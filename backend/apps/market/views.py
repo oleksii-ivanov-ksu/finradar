@@ -1,5 +1,6 @@
 """Read-only market endpoints. Views stay thin: querysets come from services."""
 
+import json
 from datetime import date, timedelta
 
 from django.shortcuts import get_object_or_404
@@ -24,6 +25,7 @@ from apps.market.services import (
     InstrumentService,
     PriceService,
 )
+from core.cache import cached, versioned_key
 
 
 def _instrument_or_404(ticker: str) -> Instrument:
@@ -52,6 +54,26 @@ class InstrumentListView(generics.ListAPIView):
             scope if scope in ("tracked", "all", "universe") else "tracked"
         )
 
+    def list(self, request, *args, **kwargs):
+        # The tracked screener list is requested on most pages: cache it for 5 minutes.
+        if (
+            request.query_params.get("scope", "tracked") == "tracked"
+            and len(request.query_params) <= 2
+        ):
+            key = versioned_key("market", "tracked", request.query_params.get("page_size", ""))
+            return Response(
+                cached(
+                    key,
+                    300,
+                    lambda: json.loads(
+                        json.dumps(
+                            super(InstrumentListView, self).list(request, *args, **kwargs).data
+                        )
+                    ),
+                )
+            )
+        return super().list(request, *args, **kwargs)
+
 
 class InstrumentDetailView(generics.RetrieveAPIView):
     serializer_class = InstrumentDetailSerializer
@@ -65,7 +87,13 @@ class InstrumentDetailView(generics.RetrieveAPIView):
 
 class SectorListView(APIView):
     def get(self, request: Request) -> Response:
-        return Response({"sectors": InstrumentService.sectors()})
+        return Response(
+            cached(
+                versioned_key("market", "sectors"),
+                3600,
+                lambda: {"sectors": InstrumentService.sectors()},
+            )
+        )
 
 
 class InstrumentPricesView(generics.ListAPIView):

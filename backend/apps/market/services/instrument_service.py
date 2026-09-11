@@ -10,6 +10,7 @@ from django.db.models import OuterRef, QuerySet, Subquery
 from django.utils import timezone
 
 from apps.market.models import Filing, Instrument, PriceBar, QualityStatus, UniverseVersion
+from core.cache import bump
 from finradar_core.data import FMPClient, FMPEmptyResponseError, FMPForbiddenError
 
 logger = logging.getLogger(__name__)
@@ -111,6 +112,7 @@ class InstrumentService:
                 },
             )
         universe.instruments.set(instruments)
+        bump("market")
         logger.info("universe %s seeded with %d instruments", universe, len(instruments))
         return universe
 
@@ -160,6 +162,7 @@ class InstrumentService:
             .exclude(is_tracked=True)
             .update(is_active=False, updated_at=now)
         )
+        bump("market")
         logger.info("instrument list synced", extra={"seen": len(seen), "deactivated": deactivated})
         return {"seen": len(seen), "deactivated": deactivated, "skipped_exchanges": len(skipped)}
 

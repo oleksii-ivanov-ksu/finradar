@@ -14,6 +14,7 @@ from apps.analysis.services.generator_factory import METHOD_VERSION
 from apps.analysis.services.quant_context import QuantContextBuilder
 from apps.market.models import DataSource, Filing, Instrument
 from apps.market.services import FilingService
+from core.cache import bump
 from finradar_core.pipeline import (
     ARCHITECTURE_ID,
     GenerationResult,
@@ -117,6 +118,7 @@ class ViewService:
             return None, self._fail(run, "no usable sections")
 
         view = self._store(filing, run, result, quant, replace=existing if force else None)
+        bump("signals")
         run.status = MethodRun.Status.READY
         run.finished_at = timezone.now()
         run.input_tokens, run.output_tokens = result.input_tokens, result.output_tokens

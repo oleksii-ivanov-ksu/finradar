@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
+import {
+  IconAlertTriangle,
+  IconCalendarEvent,
+  IconCircleCheck,
+  IconSparkles,
+} from '@tabler/icons-vue'
+
 import { analysisApi } from '@/api/analysis'
+import { calendarApi, type CalendarEvent } from '@/api/calendar'
 import { authApi } from '@/api/auth'
 import { portfoliosApi } from '@/api/portfolios'
 import type {
@@ -45,6 +53,7 @@ const ytd = useAsync<History>(() => portfoliosApi.history(props.portfolio.id, 'y
 const profile = ref<ProfileVersion | null>(null)
 const proposal = ref<Proposal | null>(null)
 const signals = ref<InvestmentView[]>([])
+const events = ref<CalendarEvent[]>([])
 
 async function loadAll() {
   await Promise.all([valuation.run(), history.run(), ytd.run()])
@@ -57,6 +66,9 @@ async function loadAll() {
     ? await portfoliosApi.proposal(props.portfolio.id, props.portfolio.active_proposal_id)
     : null
   signals.value = await analysisApi.signals(store.asOfDate)
+  const today = new Date().toISOString().slice(0, 10)
+  const tickers = (valuation.data.value?.positions ?? []).map((p) => p.ticker).join(',')
+  events.value = (await calendarApi.events({ from: today, tickers })).slice(0, 6)
 }
 onMounted(loadAll)
 watch([bench, period], () => history.run())
@@ -112,10 +124,16 @@ const chartSeries = computed(() => [
   },
 ])
 const chartOptions = {
+  colors: ['#206bc4', '#8a97ab'],
+  stroke: { width: [2, 2], dashArray: [0, 5], curve: 'straight' },
   xaxis: { type: 'datetime', labels: { datetimeUTC: false } },
   yaxis: { labels: { formatter: (x: number) => `${fmtNumber(x, 0)} %` } },
   tooltip: { y: { formatter: (x: number) => fmtPercent(x, 1, true) } },
-  fill: { type: 'gradient', gradient: { opacityFrom: 0.3, opacityTo: 0.05 } },
+  fill: {
+    type: ['gradient', 'solid'],
+    gradient: { opacityFrom: 0.25, opacityTo: 0.02 },
+    opacity: [1, 0],
+  },
   legend: { show: true, position: 'top' },
 }
 const donutSeries = computed(() => sectors.value.map(([, w]) => Math.round(w * 10) / 10))
@@ -150,7 +168,7 @@ const donutOptions = computed(() => ({
     </div>
     <div class="col-sm-6 col-lg-3">
       <KpiCard
-        label="Дохідність з початку року"
+        label="Дохідність YTD"
         :value="fmtPercent(ytdPortfolio, 1, true)"
         :badge="
           ytdPortfolio !== null && ytdBench !== null
@@ -239,45 +257,70 @@ const donutOptions = computed(() => ({
     </div>
     <div class="col-lg-4">
       <div class="card mb-3">
-        <div class="card-header"><h3 class="card-title">Стан портфеля</h3></div>
+        <div class="card-header">
+          <h3 class="card-title">Стан портфеля</h3>
+          <span
+            class="ms-auto badge"
+            :class="
+              breaches.length || (v && !v.complete)
+                ? 'bg-yellow-lt text-yellow'
+                : 'bg-green-lt text-green'
+            "
+            >{{ breaches.length || (v && !v.complete) ? 'потребує уваги' : 'добре' }}</span
+          >
+        </div>
         <div class="card-body">
           <div class="mb-3">
-            <div class="d-flex justify-content-between">
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
               <span>Диверсифікація</span
-              ><span class="text-secondary"
+              ><span class="badge bg-green-lt text-green"
                 >{{ v?.positions.length ?? 0 }} активів · {{ sectors.length }} секторів</span
               >
             </div>
             <div class="progress progress-sm">
               <div
-                class="progress-bar"
+                class="progress-bar bg-green"
                 :style="{ width: `${Math.min(100, (v?.positions.length ?? 0) * 10)}%` }"
               />
             </div>
           </div>
           <div class="mb-3">
-            <div class="d-flex justify-content-between">
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
               <span>Концентрація (топ-3)</span
-              ><span class="text-secondary num">{{ fmtPercent(top3, 1) }}</span>
+              ><span
+                class="badge num"
+                :class="top3 > 50 ? 'bg-yellow-lt text-yellow' : 'bg-green-lt text-green'"
+                >{{ fmtPercent(top3, 1) }}</span
+              >
             </div>
             <div class="progress progress-sm">
               <div
                 class="progress-bar"
-                :class="top3 > 50 ? 'bg-yellow' : 'bg-green'"
+                :class="top3 > 50 ? 'bg-yellow' : 'bg-orange'"
                 :style="{ width: `${Math.min(100, top3)}%` }"
               />
             </div>
           </div>
           <div>
-            <div class="d-flex justify-content-between">
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
               <span>Відповідність профілю</span
-              ><span class="text-secondary">{{
-                maxWeight === null
-                  ? 'профіль не заповнено'
-                  : breaches.length
-                    ? `ліміт ${fmtPercent(maxWeight, 0)} перевищено`
-                    : `${profile?.label} ✓`
-              }}</span>
+              ><span
+                class="badge"
+                :class="
+                  maxWeight === null
+                    ? 'bg-secondary-lt text-secondary'
+                    : breaches.length
+                      ? 'bg-red-lt text-red'
+                      : 'bg-green-lt text-green'
+                "
+                >{{
+                  maxWeight === null
+                    ? 'профіль не заповнено'
+                    : breaches.length
+                      ? `ліміт ${fmtPercent(maxWeight, 0)} перевищено`
+                      : `${profile?.label} ✓`
+                }}</span
+              >
             </div>
             <div class="progress progress-sm">
               <div
@@ -291,37 +334,42 @@ const donutOptions = computed(() => ({
       </div>
       <div class="card">
         <div class="card-header"><h3 class="card-title">Потребує уваги</h3></div>
-        <div class="list-group list-group-flush">
-          <div v-if="v && !v.complete" class="list-group-item">
-            <span class="badge bg-yellow me-2">&nbsp;</span>Немає свіжої ціни для:
-            {{ v.missing.join(', ') }} — оцінка неповна.
+        <div class="card-body d-flex flex-column gap-2">
+          <div v-if="v && !v.complete" class="alert-row warn">
+            <IconAlertTriangle :size="18" class="text-orange flex-shrink-0" />
+            <div>Немає свіжої ціни для: {{ v.missing.join(', ') }} — оцінка неповна.</div>
           </div>
-          <div v-for="p in breaches" :key="p.ticker" class="list-group-item">
-            <span class="badge bg-red me-2">&nbsp;</span>
-            Софія: вага {{ p.ticker }} сягнула {{ fmtPercent(p.weight, 1) }} — це вище ліміту
-            {{ fmtPercent(maxWeight, 0) }} для вашого профілю.
-            <button
-              type="button"
-              class="btn btn-link btn-sm p-0"
-              @click="ui.openSofia(`Чому ${p.ticker} має таку вагу?`)"
-            >
-              Чому? →
-            </button>
+          <div v-for="p in breaches" :key="p.ticker" class="alert-row sofia">
+            <IconSparkles :size="18" class="text-purple flex-shrink-0" />
+            <div>
+              <strong>Софія:</strong> вага {{ p.ticker }} сягнула {{ fmtPercent(p.weight, 1) }} — це
+              вище ліміту {{ fmtPercent(maxWeight, 0) }} для вашого профілю.
+              <button
+                type="button"
+                class="btn btn-link btn-sm p-0 align-baseline"
+                @click="ui.openSofia(`Чому ${p.ticker} має таку вагу?`)"
+              >
+                Чому? →
+              </button>
+            </div>
           </div>
-          <div v-if="recentSignals.length" class="list-group-item">
-            <span class="badge bg-azure me-2">&nbsp;</span>
-            Нові звіти по {{ recentSignals.length }} компаніях ({{
-              recentSignals.map((s) => s.ticker).join(', ')
-            }}) — погляди оновлено.
-            <RouterLink :to="{ name: 'portfolio', params: { tab: 'optimize' } }"
-              >Переглянути →</RouterLink
-            >
+          <div v-if="recentSignals.length" class="alert-row info">
+            <IconAlertTriangle :size="18" class="text-primary flex-shrink-0" />
+            <div>
+              <strong>Нові звіти по {{ recentSignals.length }} компаніях.</strong>
+              {{ recentSignals.map((s) => s.ticker).join(', ') }} — погляди оновлено, є пропозиція
+              змін.
+              <RouterLink :to="{ name: 'portfolio', params: { tab: 'optimize' } }"
+                >Переглянути →</RouterLink
+              >
+            </div>
           </div>
           <div
             v-if="v?.complete && !breaches.length && !recentSignals.length"
-            class="list-group-item text-secondary"
+            class="alert-row good"
           >
-            Наразі все гаразд: ціни свіжі, ліміти дотримано, нових звітів немає.
+            <IconCircleCheck :size="18" class="text-green flex-shrink-0" />
+            <div>Наразі все гаразд: ціни свіжі, ліміти дотримано, нових звітів немає.</div>
           </div>
         </div>
       </div>
@@ -374,43 +422,54 @@ const donutOptions = computed(() => ({
     </div>
     <div class="col-lg-4">
       <div class="card h-100">
-        <div class="card-header"><h3 class="card-title">Останні сигнали зі звітності</h3></div>
+        <div class="card-header">
+          <h3 class="card-title">Найближчі події</h3>
+          <RouterLink :to="{ name: 'calendar' }" class="ms-auto small">Календар →</RouterLink>
+        </div>
         <div class="table-responsive">
           <table class="table table-sm table-vcenter mb-0">
-            <thead>
-              <tr>
-                <th>Дата</th>
-                <th>Компанія</th>
-                <th>Звіт</th>
-                <th class="text-end">Погляд</th>
-              </tr>
-            </thead>
             <tbody>
-              <tr
-                v-for="s in signals.filter((x) => heldTickers.has(x.ticker)).slice(0, 8)"
-                :key="s.id"
-              >
-                <td class="text-secondary">{{ fmtDate(s.filing_date) }}</td>
+              <tr v-for="e in events" :key="e.id">
+                <td class="text-secondary text-nowrap">{{ fmtDate(e.date) }}</td>
                 <td>
-                  <RouterLink :to="{ name: 'company', params: { ticker: s.ticker } }">{{
-                    s.ticker
-                  }}</RouterLink>
+                  <RouterLink
+                    v-if="e.ticker"
+                    :to="{ name: 'company', params: { ticker: e.ticker } }"
+                    ><strong>{{ e.ticker }}</strong></RouterLink
+                  >
+                  <span v-if="e.ticker"> · </span
+                  >{{
+                    e.kind === 'earnings'
+                      ? 'звіт про прибутки'
+                      : e.kind === 'dividend'
+                        ? 'екс-дивідендна дата'
+                        : e.title
+                  }}
                 </td>
-                <td>{{ s.filing_type }}</td>
-                <td
-                  class="text-end num"
-                  :class="s.view_bps > 0 ? 'text-green' : s.view_bps < 0 ? 'text-red' : ''"
-                >
-                  {{ s.view_bps > 0 ? '+' : '' }}{{ s.view_bps }} бп
+                <td class="text-end">
+                  <span
+                    class="badge"
+                    :class="
+                      e.kind === 'macro'
+                        ? e.impact === 'High'
+                          ? 'bg-orange-lt text-orange'
+                          : 'bg-secondary-lt text-secondary'
+                        : 'bg-primary-lt text-primary'
+                    "
+                    >{{
+                      e.kind === 'macro' ? (e.impact === 'High' ? 'важливо' : 'макро') : 'портфель'
+                    }}</span
+                  >
                 </td>
               </tr>
-              <tr v-if="!signals.length">
-                <td colspan="4" class="text-secondary">немає даних</td>
+              <tr v-if="!events.length">
+                <td colspan="3" class="text-secondary">
+                  <IconCalendarEvent :size="16" class="me-1" />подій найближчим часом немає
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div class="card-footer"><RouterLink :to="{ name: 'screener' }">Скринер →</RouterLink></div>
       </div>
     </div>
   </div>

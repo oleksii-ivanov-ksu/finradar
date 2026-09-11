@@ -16,6 +16,7 @@ from apps.analysis.tasks import generate_view_for_filing
 from apps.market.models import Filing, Instrument
 from apps.market.services import InstrumentService
 from core import idempotency
+from core.cache import cached, versioned_key
 
 
 def _as_of(request: Request) -> datetime | None:
@@ -25,17 +26,23 @@ def _as_of(request: Request) -> datetime | None:
     return datetime.combine(date.fromisoformat(raw), datetime.min.time(), tzinfo=UTC)
 
 
-class SignalListView(generics.ListAPIView):
-    """Latest view per tracked instrument, optionally as of a past date (point-in-time)."""
+class SignalListView(APIView):
+    """Latest view per tracked instrument, optionally as of a past date (point-in-time).
 
-    serializer_class = ViewListSerializer
-    pagination_class = None
+    Cached in Redis (5 min, invalidated when a new view is stored)."""
 
-    def get_queryset(self):
-        instruments = InstrumentService.list_with_latest("tracked")
-        return ViewService.latest_per_instrument(instruments, as_of=_as_of(self.request)).order_by(
-            "instrument__ticker"
-        )
+    def get(self, request: Request) -> Response:
+        as_of = _as_of(request)
+        key = versioned_key("signals", as_of.date().isoformat() if as_of else "latest")
+
+        def produce():
+            instruments = InstrumentService.list_with_latest("tracked")
+            rows = ViewService.latest_per_instrument(instruments, as_of=as_of).order_by(
+                "instrument__ticker"
+            )
+            return ViewListSerializer(rows, many=True).data
+
+        return Response(cached(key, 300, produce))
 
 
 class InstrumentViewsView(generics.ListAPIView):

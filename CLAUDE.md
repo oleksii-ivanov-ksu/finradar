@@ -54,6 +54,11 @@ Health: `curl localhost:8000/api/health/`. API docs: `localhost:8000/api/docs/`.
 Celery workers do not autoreload: after adding or renaming a task run
 `docker compose restart worker worker-ingest beat`. Queues: `default` (user-facing: proposals, activation) and `ingest` (downloads, LLM runs, syncs) — route new tasks in `CELERY_TASK_ROUTES`.
 
+Caching: `core.cache` (Redis). Read-heavy endpoints (signals, tracked instruments,
+sectors, valuation, history) are cached with `versioned_key(namespace, ...)`; invalidate with
+`bump(namespace)` when the underlying data changes (new view → `signals`, syncs → `market`,
+transactions → `portfolio:<id>`). Tests use LocMem and clear the cache per test.
+
 ## Domain invariants (details in `finradar-domain`)
 
 - Point-in-time: models with temporal meaning use `core.models.PointInTimeModel`

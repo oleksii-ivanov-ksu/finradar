@@ -1,0 +1,139 @@
+---
+name: finradar-domain
+description: Domain knowledge for FinRadar - the one-stage LLM filing pipeline contract (view_bps, confidence, grounded quotes), the explanation chain weight <- view <- facts <- quotes, point-in-time rules, risk profile -> optimiser mapping, Black-Litterman parameters, the Ukrainian/English glossary and the anti-patterns the dissertation forbids. Read BEFORE designing anything that touches views, evidence, filings, portfolios, proposals, or the assistant Sofia.
+---
+
+# FinRadar domain
+
+The system is the practical part of a PhD in software engineering. Its scientific claim is
+**traceability**: every recommendation can be followed back to verbatim text in a public
+filing. Everything below protects that claim. Sources: `references/sources.md`.
+
+## 1. The one-stage pipeline (the analytical core)
+
+One LLM call per filing: parsed sections (Risk Factors, MD&A, Liquidity, Business) +
+point-in-time quantitative context → strict JSON. Full prompts and parameters:
+`references/one_stage_pipeline.md`.
+
+```json
+{
+  "view_bps": 85,                      // int, clamped to [-300, 300]; expected next-quarter excess return
+  "confidence": "medium",              // "high" | "medium" | "low" (model self-assessment)
+  "reasoning": "2-3 sentences naming the drivers",
+  "supporting_quotes": ["<=160 chars, verbatim from the filing", "..."]
+}
+```
+
+Grounding: each quote is searched in the normalised filing text (exact match for short
+quotes, fuzzy `partial_ratio >= 90` otherwise). **Not grounded → does not exist**: the
+quote is dropped and an incident is logged; if no quote survives, confidence is
+downgraded and the UI says so. Stored per view: `grounding = {total, grounded, dropped,
+threshold}`.
+
+Why one-stage: on the research corpus (100 S&P 500 companies, 2006–2025) it matched the
+two-stage pipeline on Sharpe, produced significant cross-sectional alpha in 9/10 splits vs
+0/10, was better calibrated, and cost about half. The two-stage variant's only advantage
+is an auditable intermediate fact layer. `architecture_id = "one_stage"` is stored on every
+view; never present facts from a two-stage run as intermediate steps of a one-stage view
+(call such data «контекст зі звітності»).
+
+## 2. Explanation chain
+
+```
+частка 4,2 %  ←  погляд +85 бп (впевненість: середня)  ←  факти/reasoning  ←  дослівні цитати (10-Q від 05.11.2024)  ←  EDGAR
+```
+
+Implementation rules: links are **IDs** (`ProposalVersion → InvestmentView → Evidence →
+Filing`), never text search. A saved proposal reproduces without re-calling the LLM.
+Show three verification states separately: «цитату знайдено», «зміст перевірено / не
+перевірено», «оцінка моделі».
+
+## 3. From views to weights (Black-Litterman)
+
+1. Covariance: rolling window on daily prices strictly before as-of (default 252 days;
+   horizon from the profile can change it).
+2. Prior: equal weights, `π = δ Σ w`, `δ = 2.5`, `τ = 0.05`.
+3. Views: `Ω = diag(σ²)` with `σ` from confidence (high 0.01, medium 0.03, low 0.05)
+   × profile scale, × 1.5 if analyst dispersion > 30 %. Two readings of `Q`:
+   - product (`bl_view_tilt`): the view is quarterly **out-performance vs the asset's
+     equilibrium return** → `Q_i = π_i + 4·view_bps/10 000` (annualised);
+   - research replica (`bl_zscore_tilt`): absolute `Q = view_bps / 10 000` as in the
+     backtest code. Never mix the two when comparing numbers.
+4. Posterior `E[R]`; then the tilt. Two methods exist and are stored on the proposal:
+   - `bl_view_tilt` (**product default**): only assets whose expected return the views
+     *lifted* (`posterior − prior > 0`) get a multiplier `1 + γ·lift/max(lift)`; all other
+     assets keep equal weight relative to each other. This is what the UI promises:
+     «частка зростає лише за впевненого позитивного сигналу; в інших випадках лишається
+     рівною». γ is the user's «вплив звітності на частки» (0…2).
+   - `bl_zscore_tilt` (research replica "BL-Filing+"): equal weights × (1 + γ·z-score of
+     the posterior *level*). Validated on the 100-asset backtest; on a 5–10 stock portfolio
+     the equilibrium returns dominate the z-scores, so it is kept for reproduction only.
+   Only confident (medium/high) positive views enter BL in both methods; the research
+   backtest used medium only (cross-validated) — say so when quoting its numbers.
+5. **Final-constraint check after rounding**: per-asset cap, sector cap, excluded
+   tickers/sectors = 0, long-only, cash, `sum + cash = 1 ± 1e-6`. Infeasible → explain,
+   never silently relax.
+6. Attribution of a weight change must isolate causes: new document / model change /
+   market move / other assets / user limits.
+
+## 4. Risk profile → optimiser
+
+| Profile field | Optimiser parameter |
+|---|---|
+| Risk tolerance (низька / помірна / висока) | position cap (e.g. 10 / 15 / 25 %), σ scale (×1.5 / ×1.0 / ×0.7) |
+| Horizon | covariance window (12 / 36 / 60 months), rebalance cadence |
+| Excluded sectors / tickers | hard constraint weight = 0 |
+| Max position weight | upper bound |
+| Drawdown reaction (−20 %) | stress-test card + alert when a cap is breached |
+
+The profile is **versioned** (`InvestorProfileVersion`); changing it marks open
+proposals `stale`. The user always sees and can edit what the system understood.
+
+## 5. Point-in-time (PIT)
+
+Store separately `period_end`, `published_at`, `available_at`, `retrieved_at`, `as_of`,
+`generated_at`. As-of queries use `available_at < as_of`. Analyst estimates without a
+confirmed publication history are excluded from historical runs, visibly. Two modes,
+never mixed: **current portfolio** vs **historical snapshot**; the research corpus is
+never labelled as today's analysis.
+
+## 6. Софія
+
+Contextual assistant: input = selected portfolio, its proposal, views and evidence (by
+ID), the user's question. Output = plain-Ukrainian explanation + a sources line («Джерело:
+10-Q NVDA, 27.08.2026 · ланцюжок: частка ← сигнал ← факти ← цитати»). She never changes
+the portfolio, never invents quotes, and does not receive the user's name, balances or
+action log. The system must be fully usable without her (structured explanations first).
+
+## 7. Anti-patterns (from the requirements)
+
+- «Очікувана дохідність 9,8 %» next to real figures without basis → label «за звітністю»,
+  and never as a forecast guarantee.
+- «Здоров'я портфеля» as a single score → concrete messages (ліміт перевищено, немає свіжої
+  ціни, з'явився новий звіт).
+- Formulas, γ, Ledoit–Wolf, bps on main screens → «Метод і параметри» section.
+- Accept/reject only → also «Порівняти», «Змінити обмеження», «Перерахувати», «Відкласти».
+- Hard-coded universe / γ / caps → all from portfolio version + profile + method version.
+- Causal slogans («альфа народжується з…») without a matching experiment.
+- Treating clicks as understanding; «більша частка прийнятих рекомендацій сама по собі не
+  є успіхом».
+
+## 8. Glossary
+
+| uk | en | code |
+|---|---|---|
+| погляд / сигнал зі звітності | investment view | `InvestmentView.view_bps` |
+| впевненість | confidence | `confidence: high/medium/low` |
+| дослівна цитата, підстава | supporting quote, evidence | `Evidence.quote`, `grounding_status` |
+| файлінг, звіт 10-K/10-Q | filing | `Filing.form` |
+| настрій звітності | filing sentiment | derived from view sign / reasoning |
+| частка, вага | weight | `ProposalVersion.target_weights` |
+| рівні частки | equal-weight prior | `w_prior` |
+| вплив звітності на частки | tilt strength γ | `tilt_strength` |
+| пропозиція змін | rebalance proposal | `ProposalVersion` |
+| рішення | decision | `Decision.action` |
+| профіль ризику | investor profile | `InvestorProfileVersion` |
+| дані станом на | as-of (point-in-time) | `as_of`, `available_at` |
+| універсум | investable universe | `UniverseVersion` |
+| дохідність на одиницю ризику | Sharpe ratio | `sharpe` |
+| чутливість до ринку | beta | `beta` |

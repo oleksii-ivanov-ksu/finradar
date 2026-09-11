@@ -33,6 +33,7 @@ from apps.portfolios.services import (
 from apps.portfolios.tasks import compute_proposal
 from apps.users.services import ProfileService
 from core import idempotency
+from core.cache import bump, cached, versioned_key
 
 
 def _portfolio(request: Request, pk) -> Portfolio:
@@ -69,7 +70,16 @@ class PortfolioValuationView(APIView):
             if request.query_params.get("as_of")
             else None
         )
-        return Response(ValuationSerializer(ValuationService().valuate(portfolio, as_of)).data)
+        key = versioned_key(
+            f"portfolio:{pk}", "valuation", as_of or "today", portfolio.updated_at.timestamp()
+        )
+        return Response(
+            cached(
+                key,
+                120,
+                lambda: ValuationSerializer(ValuationService().valuate(portfolio, as_of)).data,
+            )
+        )
 
 
 class PortfolioHistoryView(APIView):
@@ -80,21 +90,25 @@ class PortfolioHistoryView(APIView):
     def get(self, request: Request, pk) -> Response:
         portfolio = _portfolio(request, pk)
         period = request.query_params.get("period", "1y")
-        end = date.today()
-        if period == "ytd":
-            start = date(end.year, 1, 1) - timedelta(days=1)
-        else:
-            start = end - timedelta(days=self.PERIODS.get(period, 366))
-        series = ValuationService.value_series(portfolio, start, end)
         benchmark_ticker = request.query_params.get("benchmark", portfolio.benchmark).upper()
-        benchmark = Instrument.objects.filter(ticker=benchmark_ticker).first()
-        bench = (
-            list(PriceService.bars(benchmark, start, end).values("date", "close"))
-            if benchmark
-            else []
+        key = versioned_key(
+            f"portfolio:{pk}", "history", period, benchmark_ticker, portfolio.updated_at.timestamp()
         )
-        return Response(
-            {
+
+        def produce():
+            end = date.today()
+            if period == "ytd":
+                start = date(end.year, 1, 1) - timedelta(days=1)
+            else:
+                start = end - timedelta(days=self.PERIODS.get(period, 366))
+            series = ValuationService.value_series(portfolio, start, end)
+            benchmark = Instrument.objects.filter(ticker=benchmark_ticker).first()
+            bench = (
+                list(PriceService.bars(benchmark, start, end).values("date", "close"))
+                if benchmark
+                else []
+            )
+            return {
                 "period": request.query_params.get("period", "1y"),
                 "portfolio": _normalise(series, "value"),
                 "benchmark": {
@@ -108,7 +122,8 @@ class PortfolioHistoryView(APIView):
                     ),
                 },
             }
-        )
+
+        return Response(cached(key, 600, produce))
 
 
 class TransactionListCreateView(APIView):
@@ -127,6 +142,7 @@ class TransactionListCreateView(APIView):
         row, error = TransactionService().record(portfolio, **serializer.validated_data)
         if row is None:
             return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
+        bump(f"portfolio:{pk}")
         if row.instrument_id and not row.instrument.is_tracked:
             activate_instrument.delay(str(row.instrument_id))
         return Response(TransactionSerializer(row).data, status=status.HTTP_201_CREATED)

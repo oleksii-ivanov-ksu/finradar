@@ -17,6 +17,7 @@ from django.utils import timezone
 from apps.analysis.models import Evidence, InvestmentView
 from apps.market.models import DataSource, Filing, Instrument
 from apps.market.services import FilingService
+from core.cache import bump
 from finradar_core.filings import GroundingValidator
 from finradar_core.pipeline import ARCHITECTURE_ID
 
@@ -36,6 +37,8 @@ class CorpusViewImporter:
             payload = json.loads(path.read_text(encoding="utf-8"))
             if self._import_one(instrument, payload, reground=reground):
                 count += 1
+        if count:
+            bump("signals")
         return count
 
     @transaction.atomic
