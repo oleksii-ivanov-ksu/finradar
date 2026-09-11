@@ -1,5 +1,10 @@
+from django.urls import path
+
+from apps.assistant import views
+
 app_name = "assistant"
 
-urlpatterns: list = [
-    # Populated in later roadmap phases (see docs/ROADMAP.md).
+urlpatterns = [
+    path("sessions/", views.SessionView.as_view(), name="session"),
+    path("sessions/<uuid:session_id>/messages/", views.MessagesView.as_view(), name="messages"),
 ]

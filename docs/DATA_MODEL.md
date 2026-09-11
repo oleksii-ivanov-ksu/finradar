@@ -21,7 +21,7 @@
 | Transaction | `Transaction` (kind buy/sell/dividend/deposit/withdrawal/fee, quantity, price, amount = вплив на готівку, fee, cash_after, executed_at, import_id) | `portfolios` | 4 ✅ |
 | ProposalVersion | `ProposalVersion` (portfolio, profile_version, as_of, params, universe, base/target weights %, reasons[{ticker, status, view_id, delta_pp}], constraints report, metrics, status queued/running/ready/failed/stale, portfolio_snapshot_at, expires_at) | `portfolios` | 5 ✅ |
 | Decision | `Decision` (proposal, user, action accept/reject/defer/restore, reason); accept встановлює `Portfolio.active_proposal`, угод не створює | `portfolios` | 5 ✅ |
-| ChatSession / ChatMessage | `ChatSession` (user, portfolio, as_of), `ChatMessage` (role, text, citations JSON з ID) | `assistant` | 7 |
+| ChatSession / ChatMessage | `ChatSession` (user, portfolio, as_of, title), `ChatMessage` (role, text, citations [{view_id, ticker, filing, quote, position}], model, tokens, context_digest) | `assistant` | 7 ✅ |
 | InteractionEvent | `InteractionEvent` (user/research_id, action, payload, condition_id) — лише за згодою | `research` | 8 |
 
 ## Інваріанти
@@ -80,3 +80,12 @@
 (`metrics.cash_target_pct`). Після обчислення — остаточна перевірка обмежень;
 пропозицію з порушеннями прийняти неможливо. Кожен рядок `reasons` містить
 `view_id`, тож ланцюжок «частка ← погляд ← цитати» будується за ID.
+
+## Софія (етап 7)
+
+Контекст будує `ContextBuilder`: профіль (ярлик, ліміти), позиції (частки та результат у
+%, без абсолютних сум), активна/остання пропозиція з причинами, останні погляди по
+позиціях і згаданих тікерах з обґрунтуванням та лише підтвердженими цитатами. Імені,
+email, балансів і журналу дій у контексті немає. Модель цитує маркерами `[view:ID]` /
+`[quote:ID#n]`; сервіс перетворює їх на нумеровані посилання й структуровані `citations`
+(перевірені за ID; невідомі маркери видаляються). Відповідь не змінює портфель.
