@@ -25,4 +25,5 @@ urlpatterns = [
         name="instrument-fundamentals",
     ),
     path("sectors/", views.SectorListView.as_view(), name="sector-list"),
+    path("events/", views.EventListView.as_view(), name="event-list"),
 ]

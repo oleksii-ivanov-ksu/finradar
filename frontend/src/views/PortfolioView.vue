@@ -44,6 +44,7 @@ watch(
   >
     <template #actions>
       <div class="btn-list">
+        <RouterLink :to="{ name: 'report' }" class="btn">Звіт</RouterLink>
         <RouterLink :to="{ name: 'operations' }" class="btn">Додати операцію</RouterLink>
         <button type="button" class="btn btn-primary" @click="tab = 'optimize'">
           Оптимізувати

@@ -6,12 +6,22 @@ import { errorMessage } from '@/api/errors'
 import type { ProfileVersion, Question } from '@/api/types'
 import AppModal from '@/components/AppModal.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import { useAuthStore } from '@/stores/auth'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate } from '@/utils/format'
 
 const ui = useUiStore()
 const store = usePortfolioStore()
+const auth = useAuthStore()
+async function setConsent(event: Event) {
+  const value = (event.target as HTMLInputElement).checked
+  auth.user = await authApi.updateMe({ research_consent: value })
+  ui.toast(
+    value ? 'Дякуємо! Взаємодії записуються знеособлено.' : 'Запис взаємодій вимкнено.',
+    'info',
+  )
+}
 const profile = ref<ProfileVersion | null>(null)
 const versions = ref<ProfileVersion[]>([])
 const questions = ref<Question[]>([])
@@ -161,6 +171,25 @@ const drawdownLabel: Record<string, string> = {
           змінити відповіді.
         </div>
       </div>
+    </div>
+  </div>
+  <div class="card mt-3">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+      <label class="form-check form-switch mb-0">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          :checked="auth.user?.research_consent ?? false"
+          @change="setConsent"
+        />
+        <span class="form-check-label"
+          >Дозволити знеособлений запис моїх дій для дослідження зручності системи</span
+        >
+      </label>
+      <span class="text-secondary small"
+        >Записуються лише дії в інтерфейсі (без імені, email і сум). Можна вимкнути будь-коли; на
+        роботу системи це не впливає.</span
+      >
     </div>
   </div>
 

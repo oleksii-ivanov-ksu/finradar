@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.market.models import Instrument
-from apps.portfolios.models import Portfolio, Transaction
+from apps.portfolios.models import Notification, Portfolio, Transaction
 
 
 class PortfolioSerializer(serializers.ModelSerializer):
@@ -189,3 +189,12 @@ def proposal_payload(proposal) -> dict:
 class DecisionSerializer(serializers.Serializer):
     action = serializers.ChoiceField(choices=["accept", "reject", "defer", "restore"])
     reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    portfolio_id = serializers.UUIDField(read_only=True, allow_null=True)
+
+    class Meta:
+        model = Notification
+        fields = ["id", "portfolio_id", "kind", "title", "text", "payload", "read_at", "created_at"]
+        read_only_fields = fields

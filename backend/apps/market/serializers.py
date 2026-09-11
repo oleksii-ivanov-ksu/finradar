@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.market.models import Filing, FundamentalRecord, Instrument, PriceBar
+from apps.market.models import CorporateEvent, Filing, FundamentalRecord, Instrument, PriceBar
 
 
 class InstrumentListSerializer(serializers.ModelSerializer):
@@ -96,4 +96,13 @@ class FundamentalRecordSerializer(serializers.ModelSerializer):
             "quality_status",
             "source",
         ]
+        read_only_fields = fields
+
+
+class CorporateEventSerializer(serializers.ModelSerializer):
+    ticker = serializers.CharField(source="instrument.ticker", read_only=True, default=None)
+
+    class Meta:
+        model = CorporateEvent
+        fields = ["id", "ticker", "kind", "date", "title", "country", "impact", "payload"]
         read_only_fields = fields

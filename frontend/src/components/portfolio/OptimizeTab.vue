@@ -5,6 +5,7 @@ import { analysisApi } from '@/api/analysis'
 import { authApi } from '@/api/auth'
 import { errorMessage } from '@/api/errors'
 import { portfoliosApi } from '@/api/portfolios'
+import { track } from '@/api/research'
 import type {
   InvestmentView,
   InvestmentViewDetail,
@@ -66,6 +67,7 @@ watch(() => props.portfolio.id, load)
 onBeforeUnmount(() => window.clearInterval(timer))
 
 async function compute() {
+  track('proposal.requested', { tilt: tiltValue.value, extra: extraTickers.value.length })
   busy.value = true
   error.value = null
   try {
@@ -93,6 +95,7 @@ async function compute() {
 
 async function accept() {
   if (!current.value) return
+  track('proposal.accepted', { proposal_id: current.value.id })
   try {
     current.value = await portfoliosApi.decide(props.portfolio.id, current.value.id, 'accept')
     await store.load(true)
@@ -103,12 +106,15 @@ async function accept() {
 }
 async function reject() {
   if (!current.value) return
+  track('proposal.rejected', { proposal_id: current.value.id })
   current.value = await portfoliosApi.decide(props.portfolio.id, current.value.id, 'reject')
   ui.toast('Пропозицію відхилено.', 'info')
 }
 
 async function toggle(ticker: string, viewId?: string) {
   expanded.value = expanded.value === ticker ? null : ticker
+  if (expanded.value)
+    track('evidence.opened', { ticker, view_id: viewId ?? null, place: 'optimize' })
   if (viewId && !viewDetails.value[viewId])
     viewDetails.value[viewId] = await analysisApi.view(viewId)
 }

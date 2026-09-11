@@ -13,6 +13,7 @@ import {
 import { onMounted } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 
+import NotificationsMenu from '@/components/NotificationsMenu.vue'
 import SofiaPanel from '@/components/SofiaPanel.vue'
 import ToastStack from '@/components/ToastStack.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -91,6 +92,7 @@ function logout() {
             Софія
           </button>
 
+          <NotificationsMenu />
           <span class="avatar avatar-sm" :title="auth.user?.email">{{ auth.initials }}</span>
           <button
             type="button"

@@ -6,6 +6,7 @@ import type {
   Transaction,
   TransactionKind,
   Valuation,
+  PortfolioReport,
 } from '@/api/types'
 
 export interface NewTransaction {
@@ -33,6 +34,10 @@ export const portfoliosApi = {
   history: (id: string, period = '1y', benchmark?: string) =>
     api
       .get<History>(`/portfolios/${id}/history/`, { params: { period, benchmark } })
+      .then((r) => r.data),
+  report: (id: string, asOf?: string | null) =>
+    api
+      .get<PortfolioReport>(`/portfolios/${id}/report/`, { params: { as_of: asOf ?? undefined } })
       .then((r) => r.data),
   transactions: (id: string) =>
     api.get<Transaction[]>(`/portfolios/${id}/transactions/`).then((r) => r.data),

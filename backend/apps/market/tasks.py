@@ -8,6 +8,7 @@ from django.dispatch import Signal
 
 from apps.market.models import Filing, Instrument, QualityStatus
 from apps.market.services import (
+    CalendarService,
     EstimateService,
     FilingService,
     FundamentalService,
@@ -50,6 +51,7 @@ def activate_instrument(instrument_id: str) -> str:
     sync_prices.delay(instrument_id)
     discover_filings.delay(instrument_id, lookback_days=400)
     sync_fundamentals.delay(instrument_id)
+    sync_calendar.delay(instrument_id)
     return "queued"
 
 
@@ -128,6 +130,27 @@ def download_filing(self, filing_id: str) -> str:
 def _notify_filing_parsed(filing: Filing) -> None:
     """Hook for the analysis pipeline (connected in phase 3)."""
     filing_parsed.send(sender=Filing, filing=filing)
+
+
+@shared_task(
+    name="market.sync_calendar",
+    bind=True,
+    max_retries=2,
+    autoretry_for=RETRYABLE,
+    retry_backoff=300,
+)
+def sync_calendar(self, instrument_id: str | None = None) -> str:
+    """Earnings + dividend dates per tracked instrument, and US macro events."""
+    client = get_fmp_client()
+    if instrument_id:
+        ok, error = CalendarService().sync_instrument(
+            Instrument.objects.get(id=instrument_id), client
+        )
+        return "ok" if ok else error
+    for instrument in _tracked_instruments():
+        sync_calendar.delay(str(instrument.id))
+    CalendarService().sync_macro(client)
+    return "queued"
 
 
 @shared_task(name="market.sync_universe")

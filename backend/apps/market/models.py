@@ -194,3 +194,28 @@ class AnalystEstimate(BaseModel):
     class Meta:
         unique_together = [("instrument", "period_end", "period_type")]
         ordering = ["instrument", "-period_end"]
+
+
+class CorporateEvent(BaseModel):
+    """Calendar rows: earnings dates, ex-dividend dates, macro releases."""
+
+    class Kind(models.TextChoices):
+        EARNINGS = "earnings", "Звіт про прибутки"
+        DIVIDEND = "dividend", "Дивіденд"
+        MACRO = "macro", "Макроподія"
+
+    instrument = models.ForeignKey(
+        Instrument, on_delete=models.CASCADE, related_name="events", null=True, blank=True
+    )
+    kind = models.CharField(max_length=12, choices=Kind.choices, db_index=True)
+    date = models.DateField(db_index=True)
+    title = models.CharField(max_length=200)
+    country = models.CharField(max_length=4, blank=True)
+    impact = models.CharField(max_length=8, blank=True)  # macro: Low / Medium / High
+    payload = models.JSONField(default=dict, blank=True)
+    source = models.CharField(max_length=16, choices=DataSource.choices, default=DataSource.FMP)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [("instrument", "kind", "date", "title")]
+        ordering = ["date"]

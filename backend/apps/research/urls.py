@@ -1,5 +1,9 @@
+from django.urls import path
+
+from apps.research import views
+
 app_name = "research"
 
-urlpatterns: list = [
-    # Populated in later roadmap phases (see docs/ROADMAP.md).
+urlpatterns = [
+    path("events/", views.EventBatchView.as_view(), name="events"),
 ]

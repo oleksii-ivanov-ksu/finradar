@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from apps.market.models import (
     AnalystEstimate,
+    CorporateEvent,
     Filing,
     FundamentalRecord,
     Instrument,
@@ -71,3 +72,11 @@ class AnalystEstimateAdmin(admin.ModelAdmin):
     ]
     search_fields = ["instrument__ticker"]
     list_select_related = ["instrument"]
+
+
+@admin.register(CorporateEvent)
+class CorporateEventAdmin(admin.ModelAdmin):
+    list_display = ["date", "kind", "instrument", "title", "country", "impact"]
+    list_filter = ["kind", "impact", "country"]
+    search_fields = ["title", "instrument__ticker"]
+    date_hierarchy = "date"

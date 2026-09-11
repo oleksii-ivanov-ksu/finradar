@@ -1,6 +1,6 @@
 """Read-only market endpoints. Views stay thin: querysets come from services."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
@@ -10,13 +10,20 @@ from rest_framework.views import APIView
 
 from apps.market.models import Instrument
 from apps.market.serializers import (
+    CorporateEventSerializer,
     FilingSerializer,
     FundamentalRecordSerializer,
     InstrumentDetailSerializer,
     InstrumentListSerializer,
     PriceBarSerializer,
 )
-from apps.market.services import FilingService, FundamentalService, InstrumentService, PriceService
+from apps.market.services import (
+    CalendarService,
+    FilingService,
+    FundamentalService,
+    InstrumentService,
+    PriceService,
+)
 
 
 def _instrument_or_404(ticker: str) -> Instrument:
@@ -90,4 +97,24 @@ class InstrumentFundamentalsView(generics.ListAPIView):
             _instrument_or_404(self.kwargs["ticker"]),
             params.get("statement"),
             params.get("period_type"),
+        )
+
+
+class EventListView(generics.ListAPIView):
+    """``?from&to&tickers=A,B&macro=1`` — calendar rows for the given companies (and macro)."""
+
+    serializer_class = CorporateEventSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        params = self.request.query_params
+        today = date.today()
+        start = (
+            date.fromisoformat(params["from"]) if params.get("from") else today - timedelta(days=30)
+        )
+        end = date.fromisoformat(params["to"]) if params.get("to") else today + timedelta(days=60)
+        tickers = [t.strip().upper() for t in params.get("tickers", "").split(",") if t.strip()]
+        instruments = list(Instrument.objects.filter(ticker__in=tickers)) if tickers else None
+        return CalendarService.events(
+            start, end, instruments, include_macro=params.get("macro", "1") != "0"
         )

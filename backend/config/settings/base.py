@@ -162,6 +162,7 @@ CELERY_TASK_ROUTES = {
     "market.sync_fundamentals": {"queue": "ingest"},
     "market.sync_instrument_profile": {"queue": "ingest"},
     "market.discover_filings": {"queue": "ingest"},
+    "market.sync_calendar": {"queue": "ingest"},
     "market.download_filing": {"queue": "ingest"},
     "analysis.generate_view_for_filing": {"queue": "ingest"},
     "analysis.backfill_views": {"queue": "ingest"},

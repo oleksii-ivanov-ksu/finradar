@@ -160,3 +160,31 @@ class Decision(BaseModel):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class Notification(BaseModel):
+    """In-app notification (new filing signal for a held company, proposal ready/stale)."""
+
+    class Kind(models.TextChoices):
+        NEW_SIGNAL = "new_signal", "Новий сигнал зі звітності"
+        PROPOSAL_READY = "proposal_ready", "Пропозицію обчислено"
+        PROPOSAL_STALE = "proposal_stale", "Пропозиція застаріла"
+        LIMIT_BREACH = "limit_breach", "Перевищено ліміт частки"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
+    )
+    portfolio = models.ForeignKey(
+        Portfolio, on_delete=models.CASCADE, related_name="notifications", null=True, blank=True
+    )
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    title = models.CharField(max_length=200)
+    text = models.CharField(max_length=500, blank=True)
+    payload = models.JSONField(default=dict, blank=True)
+    dedupe_key = models.CharField(max_length=120, blank=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "read_at"])]
+        unique_together = [("user", "dedupe_key")]

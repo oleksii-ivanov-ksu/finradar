@@ -100,6 +100,16 @@ def test_ask_resolves_citations_and_stores_messages(portfolio):
     assert chat.prompts[0]["system"].startswith("Ти — Софія")
 
 
+def test_trailing_sources_list_is_stripped(portfolio):
+    portfolio, view = portfolio
+    chat = FakeChat(
+        f"Відповідь [view:{view.id}].\n\nДжерела:\n- [view:{view.id}]\n- [quote:{view.id}#0]"
+    )
+    session = ChatService.get_or_create_session(portfolio.owner, portfolio)
+    message, _ = ChatService(client=chat, model="fake").ask(session, "?")
+    assert message.text == "Відповідь [1]." and len(message.citations) == 2
+
+
 def test_ask_reports_provider_failure(portfolio):
     portfolio, _ = portfolio
 

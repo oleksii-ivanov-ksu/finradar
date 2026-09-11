@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from apps.portfolios.models import Decision, Portfolio, Position, ProposalVersion, Transaction
+from apps.portfolios.models import (
+    Decision,
+    Notification,
+    Portfolio,
+    Position,
+    ProposalVersion,
+    Transaction,
+)
 
 
 class PositionInline(admin.TabularInline):
@@ -61,3 +68,9 @@ class ProposalVersionAdmin(admin.ModelAdmin):
 class DecisionAdmin(admin.ModelAdmin):
     list_display = ["proposal", "user", "action", "created_at"]
     list_filter = ["action"]
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ["created_at", "user", "kind", "title", "read_at"]
+    list_filter = ["kind"]

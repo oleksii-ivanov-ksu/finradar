@@ -4,6 +4,7 @@ import { nextTick, ref, watch } from 'vue'
 
 import { assistantApi, type ChatMessage } from '@/api/assistant'
 import { errorMessage } from '@/api/errors'
+import { track } from '@/api/research'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate } from '@/utils/format'
@@ -45,6 +46,7 @@ async function send(text = input.value.trim()) {
   input.value = ''
   error.value = null
   busy.value = true
+  track('sofia.asked', { length: text.length })
   messages.value.push({
     id: `local-${Date.now()}`,
     role: 'user',

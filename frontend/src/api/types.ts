@@ -301,3 +301,54 @@ export interface Proposal {
   created_at: string
   finished_at: string | null
 }
+
+// ---- report --------------------------------------------------------------------------
+
+export interface ReportPosition {
+  ticker: string
+  name: string
+  sector: string
+  weight: number | null
+  pnl_pct: number | null
+  target_weight: number | null
+  reason: string | null
+  view: null | {
+    id: string
+    filing_type: string
+    filing_date: string
+    view_bps: number
+    confidence: Confidence
+    reasoning: string
+    edgar_url: string
+    grounding: Grounding
+    source: string
+    model: string
+    evidence: { position: number; quote: string; grounded: boolean; method: Evidence['method'] }[]
+  }
+}
+export interface PortfolioReport {
+  generated_at: string
+  as_of: string
+  portfolio: { name: string; kind: string; benchmark: string }
+  valuation: {
+    total_value: string
+    invested: string
+    pnl_pct: number | null
+    cash: string
+    complete: boolean
+    missing: string[]
+    by_sector: Record<string, number>
+  }
+  profile: null | { label: string; version: number; explanation: ProfileExplanationRow[] }
+  proposal: null | {
+    id: string
+    status: string
+    as_of: string
+    metrics: ProposalMetrics
+    constraints: Proposal['constraints']
+    params: Proposal['params']
+    profile_version: number
+  }
+  positions: ReportPosition[]
+  method: { architecture: string; note: string }
+}

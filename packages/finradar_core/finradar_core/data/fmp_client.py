@@ -264,6 +264,17 @@ class FMPClient:
             self.get("/analyst-estimates", {"symbol": symbol, "period": period, "limit": limit})
         )
 
+    def earnings(self, symbol: str, limit: int = 12) -> list[dict[str, Any]]:
+        """Past and upcoming earnings dates with EPS/revenue estimates and actuals."""
+        return list(self.get("/earnings", {"symbol": symbol, "limit": limit}))
+
+    def economic_calendar(self, start: str, end: str) -> list[dict[str, Any]]:
+        """Macro events (CPI, FOMC, GDP, ...) between two dates, all countries."""
+        try:
+            return list(self.get("/economic-calendar", {"from": start, "to": end}))
+        except FMPEmptyResponseError:
+            return []
+
     def dividends(self, symbol: str) -> list[dict[str, Any]]:
         return list(self.get("/dividends", {"symbol": symbol}))
 

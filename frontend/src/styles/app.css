@@ -13,3 +13,23 @@
   width: 400px;
   max-width: 100vw;
 }
+
+/* Print: only the report content */
+@media print {
+  .navbar,
+  .navbar-expand-md,
+  .offcanvas,
+  .toast-container,
+  .d-print-none {
+    display: none !important;
+  }
+  .page-body,
+  .container-xl {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  a[href]::after {
+    content: '';
+  }
+}

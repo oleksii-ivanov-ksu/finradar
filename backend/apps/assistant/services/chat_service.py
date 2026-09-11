@@ -15,6 +15,10 @@ logger = logging.getLogger(__name__)
 
 HISTORY_TURNS = 6
 _CITATION_RE = re.compile(r"\[(view|quote):([0-9a-f-]{36})(?:#(\d+))?\]")
+# A trailing "Джерела:" list made only of markers, e.g. "Джерела:\n- [1]\n- [2]"
+_SOURCES_BLOCK_RE = re.compile(
+    r"\n+\**Джерела\**:?\**\s*(?:\n?\s*[-*•]?\s*\[\d*\]\s*[.,;]?)*\s*$", re.IGNORECASE
+)
 
 SYSTEM_PROMPT = """Ти — Софія, помічниця сервісу ФінРадар. Ти пояснюєш рішення системи \
 простою українською мовою і ЗАВЖДИ спираєшся лише на наданий контекст.
@@ -148,5 +152,6 @@ class ChatService:
             return f"[{n}]"
 
         cleaned = _CITATION_RE.sub(replace, answer)
+        cleaned = _SOURCES_BLOCK_RE.sub("", cleaned)  # the UI renders sources itself
         cleaned = re.sub(r"[ \t]+\n", "\n", cleaned).strip()
         return cleaned, citations

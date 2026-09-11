@@ -4,13 +4,18 @@ import logging
 
 from celery import shared_task
 from django.db import transaction
-from django.dispatch import receiver
+from django.dispatch import Signal, receiver
 
 from apps.analysis.services import ViewService, get_generator
 from apps.market.models import Filing
 from apps.market.tasks import filing_parsed
 
 logger = logging.getLogger(__name__)
+view_generated = Signal()  # sent with ``view=<InvestmentView>`` after a live view is stored
+
+
+class InvestmentViewSender:
+    """Sender marker for ``view_generated``."""
 
 
 @shared_task(name="analysis.generate_view_for_filing", bind=True, max_retries=2, retry_backoff=300)
@@ -19,6 +24,8 @@ def generate_view_for_filing(self, filing_id: str, force: bool = False) -> str:
     if filing is None:
         return "missing"
     view, error = ViewService().generate_for_filing(filing, get_generator(), force=force)
+    if view is not None and error == "":
+        view_generated.send(sender=InvestmentViewSender, view=view)
     transient = (
         "RateLimitError",
         "APIConnectionError",

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { analysisApi } from '@/api/analysis'
 import { marketApi } from '@/api/market'
+import { track } from '@/api/research'
 import type {
   Filing,
   FundamentalRecord,
@@ -127,6 +128,8 @@ const finOptions = computed(() => ({
 
 async function toggle(v: InvestmentView) {
   expanded.value = expanded.value === v.id ? null : v.id
+  if (expanded.value)
+    track('evidence.opened', { ticker: ticker.value, view_id: v.id, place: 'company' })
   if (!details.value[v.id]) details.value[v.id] = await analysisApi.view(v.id)
 }
 async function generate() {

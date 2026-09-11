@@ -13,6 +13,7 @@ from apps.market.tasks import activate_instrument
 from apps.portfolios.models import Portfolio
 from apps.portfolios.serializers import (
     DecisionSerializer,
+    NotificationSerializer,
     PortfolioSerializer,
     ProposalCreateSerializer,
     ProposalSerializer,
@@ -22,8 +23,10 @@ from apps.portfolios.serializers import (
     proposal_payload,
 )
 from apps.portfolios.services import (
+    NotificationService,
     PortfolioService,
     ProposalService,
+    ReportService,
     TransactionService,
     ValuationService,
 )
@@ -196,3 +199,29 @@ class ProposalDecisionView(APIView):
         payload = ProposalSerializer(proposal_payload(proposal)).data
         idempotency.store(request.user.id, key, payload)
         return Response(payload, status=status.HTTP_201_CREATED)
+
+
+class NotificationListView(APIView):
+    """``GET`` latest notifications (+ unread count); ``POST {ids?}`` marks read."""
+
+    def get(self, request: Request) -> Response:
+        rows = NotificationService.for_user(request.user)[:30]
+        unread = NotificationService.for_user(request.user, unread_only=True).count()
+        return Response({"unread": unread, "results": NotificationSerializer(rows, many=True).data})
+
+    def post(self, request: Request) -> Response:
+        marked = NotificationService.mark_read(request.user, request.data.get("ids"))
+        return Response({"marked": marked})
+
+
+class PortfolioReportView(APIView):
+    """Structured report (positions → views → grounded quotes) for the printable page."""
+
+    def get(self, request: Request, pk) -> Response:
+        portfolio = _portfolio(request, pk)
+        as_of = (
+            date.fromisoformat(request.query_params["as_of"])
+            if request.query_params.get("as_of")
+            else None
+        )
+        return Response(ReportService().build(portfolio, as_of))

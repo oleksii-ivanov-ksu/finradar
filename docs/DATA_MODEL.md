@@ -22,7 +22,9 @@
 | ProposalVersion | `ProposalVersion` (portfolio, profile_version, as_of, params, universe, base/target weights %, reasons[{ticker, status, view_id, delta_pp}], constraints report, metrics, status queued/running/ready/failed/stale, portfolio_snapshot_at, expires_at) | `portfolios` | 5 ✅ |
 | Decision | `Decision` (proposal, user, action accept/reject/defer/restore, reason); accept встановлює `Portfolio.active_proposal`, угод не створює | `portfolios` | 5 ✅ |
 | ChatSession / ChatMessage | `ChatSession` (user, portfolio, as_of, title), `ChatMessage` (role, text, citations [{view_id, ticker, filing, quote, position}], model, tokens, context_digest) | `assistant` | 7 ✅ |
-| InteractionEvent | `InteractionEvent` (user/research_id, action, payload, condition_id) — лише за згодою | `research` | 8 |
+| InteractionEvent | `InteractionEvent` (research_id = хеш, action, payload без PII, experiment/condition/scenario, ui_version, client_time) — зберігається лише за `research_consent` | `research` | 8 ✅ |
+| CorporateEvent | `CorporateEvent` (instrument?, kind earnings/dividend/macro, date, title, impact, payload) | `market` | 8 ✅ |
+| Notification | `Notification` (user, portfolio, kind new_signal/proposal_ready/…, title, text, payload, dedupe_key, read_at) | `portfolios` | 8 ✅ |
 
 ## Інваріанти
 

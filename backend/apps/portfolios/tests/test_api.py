@@ -97,3 +97,15 @@ def test_transactions_valuation_and_history(user_client, monkeypatch):
     ).data
     assert history["portfolio"][-1]["value"] == 1010.0 and history["benchmark"]["ticker"] == "SPY"
     assert len(client.get(url).data) == 2
+
+
+def test_report_endpoint(user_client):
+    client, user = user_client
+    portfolio = PortfolioFactory(owner=user)
+    data = client.get(reverse("portfolios:portfolio-report", args=[portfolio.id])).data
+    assert (
+        data["portfolio"]["name"] == portfolio.name
+        and data["positions"] == []
+        and data["proposal"] is None
+    )
+    assert data["method"]["architecture"] == "one_stage"
