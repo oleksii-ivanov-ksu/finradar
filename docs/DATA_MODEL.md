@@ -13,9 +13,10 @@
 | Instrument / UniverseVersion | `Instrument` (усі акції FMP: ticker, CIK, sector, industry, exchange, country, market_cap, `is_tracked`, `fmp_coverage`), `UniverseVersion` (M2M) | `market` | 2 ✅ |
 | MarketSnapshot / FundamentalRecord | `PriceBar` (date, OHLCV, source, retrieved_at), `FundamentalRecord` (PIT, unit, period, quality_status, source) | `market` | 2 ✅ |
 | Filing / Evidence | `Filing` (accession, CIK, form, url, hash, parser_version, storage_key, sections_found, status, PIT) | `market` | 2 ✅ |
-| InvestmentView | `InvestmentView` (instrument, filing, `architecture_id="one_stage"`, run, view_bps, confidence, reasoning, view_date) | `analysis` | 3 |
-| Evidence | `Evidence` (view, quote, grounding_status, score, locator) | `analysis` | 3 |
-| MethodRun | `MethodRun` (method_version, model, prompt_hash, config_hash, cost, status, started/finished) | `analysis` | 3 |
+| InvestmentView | `InvestmentView` (instrument, filing, run, `architecture_id`, `source` fmp/research_corpus, filing_type/date, view_date, view_bps, confidence, reasoning, quant, grounding; PIT: `available_at` = дата доступності файлінгу) | `analysis` | 3 ✅ |
+| Evidence | `Evidence` (view, position, quote, grounded, score, method exact/fuzzy/none/unverified) | `analysis` | 3 ✅ |
+| MethodRun | `MethodRun` (filing, method_version, model, prompt_version, prompt_hash, config, status queued/running/ready/failed, tokens, error) | `analysis` | 3 ✅ |
+| AnalystEstimate | `AnalystEstimate` (instrument, period_end, eps/revenue avg-high-low, num_analysts, `retrieved_at` — єдина чесна мітка доступності) | `market` | 3 ✅ |
 | Portfolio / PositionSnapshot | `Portfolio` (owner, type demo/model/imported, currency, cash), `Position` | `portfolios` | 4 |
 | Transaction | `Transaction` (type buy/sell/dividend/deposit/fee, qty, price, fee, at) | `portfolios` | 4 |
 | ProposalVersion | `ProposalVersion` (portfolio, profile_version, run, base/target weights, reasons, status, expires_at) | `portfolios` | 5 |
@@ -44,3 +45,13 @@
   активовано через `market.activate_instrument` (перший перегляд/додавання у портфель).
 - **Гібрид**: `manage.py import_research_corpus` завантажує ціни, звітність і файлінги
   (HTML → MinIO) з корпусу дослідження з `source=research_corpus`.
+
+## Конвеєр аналізу (етап 3)
+
+`market.download_filing` → сигнал `filing_parsed` → `analysis.generate_view_for_filing`
+(ідемпотентно за (instrument, form, filing_date, architecture, source)). Quant-контекст
+будується лише з даних, опублікованих до `view_date = filing_date + 1`: EPS/виручка
+проти консенсусу за той самий період (±5 днів), |сюрприз| > 200 % → «немає даних»,
+1М/3М дохідність і 60-денна волатильність. Кожна цитата зберігається як `Evidence`
+з результатом grounding; корпусні views перевіряються повторно проти збереженого
+файлінгу, інакше позначаються `unverified`.

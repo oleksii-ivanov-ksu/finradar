@@ -10,7 +10,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.market.models import Instrument
-from apps.market.services import FilingService, FundamentalService, PriceService
+from apps.market.services import EstimateService, FilingService, FundamentalService, PriceService
 
 
 class Command(BaseCommand):
@@ -25,6 +25,11 @@ class Command(BaseCommand):
         parser.add_argument("--no-filings", action="store_true")
         parser.add_argument(
             "--no-html", action="store_true", help="Register filings without uploading HTML"
+        )
+        parser.add_argument(
+            "--refresh-html",
+            action="store_true",
+            help="Re-store HTML of known filings when it differs",
         )
         parser.add_argument("--root", default=str(settings.RESEARCH_DATA_DIR))
 
@@ -55,9 +60,20 @@ class Command(BaseCommand):
                 parts.append(
                     f"fundamentals={fundamentals.import_from_research(instrument, raw_dir)}"
                 )
+                parts.append(
+                    f"estimates={EstimateService().import_from_research(instrument, raw_dir)}"
+                )
             if not options["no_filings"]:
                 parts.append(
-                    f"filings={filings.import_from_research(instrument, raw_dir, with_html=not options['no_html'])}"
+                    "filings="
+                    + str(
+                        filings.import_from_research(
+                            instrument,
+                            raw_dir,
+                            with_html=not options["no_html"],
+                            refresh_existing=options["refresh_html"],
+                        )
+                    )
                 )
             self.stdout.write(f"{ticker}: " + ", ".join(parts))
         self.stdout.write(self.style.SUCCESS("done"))

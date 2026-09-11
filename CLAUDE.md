@@ -86,7 +86,9 @@ Celery workers do not autoreload: after adding or renaming a task run
 
 - Work phase by phase along `docs/ROADMAP.md`; update the status table when a phase (or a
   meaningful slice) is done. Update `docs/DATA_MODEL.md` when models change.
-- Every phase ends with green `make test` and `make lint`.
+- Every phase ends with green `make test` and `make lint`. Tests run with
+  `config.settings.test` (forced via pytest `--ds`): in-memory storage, eager Celery. Never
+  point tests at the dev MinIO/Redis.
 - Migrations are committed. Tests live next to the app (`apps/<app>/tests/`).
 - Commit only when the user asks.
 - Secrets live only in `.env` (gitignored). Keys must never appear in logs, URLs in error

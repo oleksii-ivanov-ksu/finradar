@@ -8,6 +8,7 @@ from django.dispatch import Signal
 
 from apps.market.models import Filing, Instrument, QualityStatus
 from apps.market.services import (
+    EstimateService,
     FilingService,
     FundamentalService,
     InstrumentService,
@@ -85,7 +86,9 @@ def sync_prices(self, instrument_id: str, start: str | None = None) -> str:
 )
 def sync_fundamentals(self, instrument_id: str) -> str:
     instrument = Instrument.objects.get(id=instrument_id)
-    ok, error = FundamentalService().sync_from_fmp(instrument, get_fmp_client())
+    client = get_fmp_client()
+    ok, error = FundamentalService().sync_from_fmp(instrument, client)
+    EstimateService().sync_from_fmp(instrument, client)
     return "ok" if ok else error
 
 

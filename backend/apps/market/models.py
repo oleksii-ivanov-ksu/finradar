@@ -167,3 +167,30 @@ class Filing(PointInTimeModel, BaseModel):
     @property
     def edgar_url(self) -> str:
         return self.index_url or self.document_url
+
+
+class AnalystEstimate(BaseModel):
+    """Consensus estimate for a fiscal period (FMP ``/analyst-estimates``).
+
+    FMP does not expose when a consensus was published, so ``retrieved_at`` is the only
+    honest availability stamp; historical runs treat these as context, not as
+    point-in-time facts (see DATA_MODEL.md).
+    """
+
+    instrument = models.ForeignKey(Instrument, on_delete=models.CASCADE, related_name="estimates")
+    period_end = models.DateField()
+    period_type = models.CharField(max_length=8, default="quarter")
+    eps_avg = models.FloatField(null=True, blank=True)
+    eps_high = models.FloatField(null=True, blank=True)
+    eps_low = models.FloatField(null=True, blank=True)
+    revenue_avg = models.FloatField(null=True, blank=True)
+    revenue_high = models.FloatField(null=True, blank=True)
+    revenue_low = models.FloatField(null=True, blank=True)
+    num_analysts_eps = models.PositiveSmallIntegerField(null=True, blank=True)
+    num_analysts_revenue = models.PositiveSmallIntegerField(null=True, blank=True)
+    source = models.CharField(max_length=16, choices=DataSource.choices)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [("instrument", "period_end", "period_type")]
+        ordering = ["instrument", "-period_end"]

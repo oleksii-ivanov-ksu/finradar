@@ -160,17 +160,44 @@ class FilingService:
     # --- research corpus -----------------------------------------------------------
 
     def import_from_research(
-        self, instrument: Instrument, raw_dir: Path, *, with_html: bool = True
+        self,
+        instrument: Instrument,
+        raw_dir: Path,
+        *,
+        with_html: bool = True,
+        refresh_existing: bool = False,
     ) -> int:
-        """Register the corpus filings (``filings.json`` + ``filings/<form>_<date>.html``)."""
+        """Register the corpus filings (``filings.json`` + ``filings/<form>_<date>.html``).
+
+        With ``refresh_existing`` the HTML of already-known corpus filings is re-stored
+        when the file on disk differs from what is in storage (by SHA-256).
+        """
         manifest = raw_dir / "filings.json"
         if not manifest.exists():
             return 0
         rows = json.loads(manifest.read_text(encoding="utf-8"))
         created = self.register_rows(instrument, rows, DataSource.RESEARCH_CORPUS)
-        if with_html:
-            for filing in created:
-                path = raw_dir / "filings" / f"{filing.form}_{filing.filing_date.isoformat()}.html"
-                if path.exists():
-                    self.store_html(filing, path.read_text(encoding="utf-8", errors="ignore"))
+        if not with_html:
+            return len(created)
+        targets = list(created)
+        if refresh_existing:
+            known = {f.id for f in created}
+            corpus = instrument.filings.filter(source=DataSource.RESEARCH_CORPUS)
+            targets += [f for f in corpus if f.id not in known]
+        for filing in targets:
+            path = raw_dir / "filings" / f"{filing.form}_{filing.filing_date.isoformat()}.html"
+            if not path.exists():
+                continue
+            html = path.read_text(encoding="utf-8", errors="ignore")
+            if self._stored_differs(filing, html):
+                self.store_html(filing, html)
         return len(created)
+
+    @staticmethod
+    def _stored_differs(filing: Filing, html: str) -> bool:
+        """True when the DB hash or the object in storage does not match ``html``."""
+        payload = html.encode("utf-8")
+        if filing.content_hash != hashlib.sha256(payload).hexdigest():
+            return True
+        key = filing.storage_key or ""
+        return not default_storage.exists(key) or default_storage.size(key) != len(payload)

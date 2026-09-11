@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from apps.market.models import Filing, FundamentalRecord, Instrument, PriceBar, UniverseVersion
+from apps.market.models import (
+    AnalystEstimate,
+    Filing,
+    FundamentalRecord,
+    Instrument,
+    PriceBar,
+    UniverseVersion,
+)
 
 
 @admin.register(Instrument)
@@ -49,3 +56,18 @@ class FilingAdmin(admin.ModelAdmin):
     date_hierarchy = "filing_date"
     list_select_related = ["instrument"]
     readonly_fields = ["content_hash", "storage_key", "sections_found"]
+
+
+@admin.register(AnalystEstimate)
+class AnalystEstimateAdmin(admin.ModelAdmin):
+    list_display = [
+        "instrument",
+        "period_end",
+        "eps_avg",
+        "eps_low",
+        "eps_high",
+        "num_analysts_eps",
+        "source",
+    ]
+    search_fields = ["instrument__ticker"]
+    list_select_related = ["instrument"]

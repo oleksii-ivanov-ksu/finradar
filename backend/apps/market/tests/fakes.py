@@ -67,6 +67,13 @@ class FakeFMP:
     def available_exchanges(self):
         return ["NASDAQ"]
 
+    def analyst_estimates(self, symbol, period="quarter", limit=200):
+        self._guard(symbol)
+        rows = self.statements.get(("estimates", symbol, period))
+        if not rows:
+            raise FMPEmptyResponseError("no data", "/analyst-estimates")
+        return rows
+
     def iter_company_screener(self, **filters):
         self.calls.append(("screener", filters.get("exchange")))
         yield from self.screener
