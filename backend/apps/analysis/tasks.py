@@ -19,9 +19,14 @@ def generate_view_for_filing(self, filing_id: str, force: bool = False) -> str:
     if filing is None:
         return "missing"
     view, error = ViewService().generate_for_filing(filing, get_generator(), force=force)
-    if view is None and error.startswith(
-        ("RateLimitError", "APIConnectionError", "APITimeoutError", "TransientLLMError")
-    ):
+    transient = (
+        "RateLimitError",
+        "APIConnectionError",
+        "APITimeoutError",
+        "TransientLLMError",
+        "JSONDecodeError",
+    )
+    if view is None and error.startswith(transient):
         raise self.retry(countdown=300 * (2**self.request.retries))
     return "ok" if view is not None else error
 

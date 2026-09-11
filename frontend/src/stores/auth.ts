@@ -2,7 +2,8 @@ import axios from 'axios'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import type { TokenPair } from '@/api/types'
+import { authApi } from '@/api/auth'
+import type { AuthPayload, TokenPair, User } from '@/api/types'
 
 const STORAGE_KEY = 'finradar.auth'
 
@@ -17,10 +18,12 @@ function load(): TokenPair | null {
 
 export const useAuthStore = defineStore('auth', () => {
   const tokens = ref<TokenPair | null>(load())
+  const user = ref<User | null>(null)
 
   const accessToken = computed(() => tokens.value?.access ?? null)
   const refreshToken = computed(() => tokens.value?.refresh ?? null)
   const isAuthenticated = computed(() => Boolean(tokens.value?.access))
+  const initials = computed(() => user.value?.initials || '··')
 
   function setTokens(pair: TokenPair | null) {
     tokens.value = pair
@@ -32,13 +35,36 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  function applyPayload(payload: AuthPayload) {
+    setTokens({ access: payload.access, refresh: payload.refresh })
+    user.value = payload.user
+  }
+
   async function login(email: string, password: string): Promise<boolean> {
     try {
       const { data } = await axios.post<TokenPair>('/api/auth/token/', { email, password })
       setTokens(data)
+      await loadUser()
       return true
     } catch {
       return false
+    }
+  }
+
+  async function register(email: string, password: string, displayName: string) {
+    applyPayload(await authApi.register(email, password, displayName))
+  }
+
+  async function demoLogin() {
+    applyPayload(await authApi.demo())
+  }
+
+  async function loadUser() {
+    if (!tokens.value) return
+    try {
+      user.value = await authApi.me()
+    } catch {
+      user.value = null
     }
   }
 
@@ -57,7 +83,20 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     setTokens(null)
+    user.value = null
   }
 
-  return { accessToken, refreshToken, isAuthenticated, login, refresh, logout }
+  return {
+    accessToken,
+    refreshToken,
+    isAuthenticated,
+    user,
+    initials,
+    login,
+    register,
+    demoLogin,
+    loadUser,
+    refresh,
+    logout,
+  }
 })

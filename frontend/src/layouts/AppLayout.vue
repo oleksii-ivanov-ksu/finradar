@@ -1,24 +1,29 @@
 <script setup lang="ts">
 import {
-  IconBell,
   IconBriefcase,
   IconBuilding,
   IconCalendar,
   IconHome,
   IconList,
+  IconLogout,
   IconSearch,
   IconShield,
   IconSparkles,
 } from '@tabler/icons-vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { onMounted } from 'vue'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
 
 import SofiaPanel from '@/components/SofiaPanel.vue'
+import ToastStack from '@/components/ToastStack.vue'
+import { useAuthStore } from '@/stores/auth'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate } from '@/utils/format'
 
 const ui = useUiStore()
+const auth = useAuthStore()
 const portfolio = usePortfolioStore()
+const router = useRouter()
 
 const nav = [
   { name: 'portfolio', label: 'Портфель', icon: IconHome },
@@ -29,6 +34,20 @@ const nav = [
   { name: 'company', label: 'Компанія', icon: IconBuilding },
   { name: 'risk-profile', label: 'Профіль ризику', icon: IconShield },
 ]
+
+onMounted(async () => {
+  await Promise.all([auth.loadUser(), portfolio.load()])
+})
+
+function onSelect(event: Event) {
+  portfolio.select((event.target as HTMLSelectElement).value || null)
+}
+
+function logout() {
+  auth.logout()
+  portfolio.invalidate()
+  router.push({ name: 'login' })
+}
 </script>
 
 <template>
@@ -44,8 +63,16 @@ const nav = [
         </RouterLink>
 
         <div class="navbar-nav flex-row order-md-last align-items-center gap-2">
-          <select class="form-select form-select-sm w-auto" aria-label="Портфель">
-            <option>Основний портфель</option>
+          <select
+            class="form-select form-select-sm w-auto"
+            aria-label="Портфель"
+            :value="portfolio.selected?.id ?? ''"
+            @change="onSelect"
+          >
+            <option v-if="!portfolio.portfolios.length" value="">Немає портфелів</option>
+            <option v-for="p in portfolio.portfolios" :key="p.id" :value="p.id">
+              {{ p.name }}
+            </option>
           </select>
 
           <span
@@ -64,11 +91,15 @@ const nav = [
             Софія
           </button>
 
-          <button type="button" class="btn btn-icon btn-ghost-secondary" aria-label="Сповіщення">
-            <IconBell :size="18" />
+          <span class="avatar avatar-sm" :title="auth.user?.email">{{ auth.initials }}</span>
+          <button
+            type="button"
+            class="btn btn-icon btn-ghost-secondary"
+            aria-label="Вийти"
+            @click="logout"
+          >
+            <IconLogout :size="18" />
           </button>
-
-          <span class="avatar avatar-sm" aria-label="Користувач">ОІ</span>
         </div>
       </div>
     </header>
@@ -99,5 +130,6 @@ const nav = [
     </div>
 
     <SofiaPanel />
+    <ToastStack />
   </div>
 </template>

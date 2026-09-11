@@ -1,0 +1,40 @@
+import { api } from '@/api/client'
+import type {
+  Filing,
+  FundamentalRecord,
+  Instrument,
+  InstrumentDetail,
+  Page,
+  PriceBar,
+} from '@/api/types'
+
+export interface InstrumentQuery {
+  scope?: 'tracked' | 'all' | 'universe'
+  search?: string
+  sector?: string
+  ordering?: string
+  page?: number
+  page_size?: number
+}
+
+export const marketApi = {
+  instruments: (params: InstrumentQuery = {}) =>
+    api
+      .get<Page<Instrument>>('/market/instruments/', { params: { page_size: 500, ...params } })
+      .then((r) => r.data),
+  instrument: (ticker: string) =>
+    api.get<InstrumentDetail>(`/market/instruments/${ticker}/`).then((r) => r.data),
+  prices: (ticker: string, from?: string, to?: string) =>
+    api
+      .get<PriceBar[]>(`/market/instruments/${ticker}/prices/`, { params: { from, to } })
+      .then((r) => r.data),
+  filings: (ticker: string) =>
+    api.get<Page<Filing>>(`/market/instruments/${ticker}/filings/`).then((r) => r.data.results),
+  fundamentals: (ticker: string, statement = 'income', period_type = 'quarter') =>
+    api
+      .get<
+        Page<FundamentalRecord>
+      >(`/market/instruments/${ticker}/fundamentals/`, { params: { statement, period_type, page_size: 12 } })
+      .then((r) => r.data.results),
+  sectors: () => api.get<{ sectors: string[] }>('/market/sectors/').then((r) => r.data.sectors),
+}

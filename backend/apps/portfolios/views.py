@@ -76,9 +76,12 @@ class PortfolioHistoryView(APIView):
 
     def get(self, request: Request, pk) -> Response:
         portfolio = _portfolio(request, pk)
-        days = self.PERIODS.get(request.query_params.get("period", "1y"), 366)
+        period = request.query_params.get("period", "1y")
         end = date.today()
-        start = end - timedelta(days=days)
+        if period == "ytd":
+            start = date(end.year, 1, 1) - timedelta(days=1)
+        else:
+            start = end - timedelta(days=self.PERIODS.get(period, 366))
         series = ValuationService.value_series(portfolio, start, end)
         benchmark_ticker = request.query_params.get("benchmark", portfolio.benchmark).upper()
         benchmark = Instrument.objects.filter(ticker=benchmark_ticker).first()

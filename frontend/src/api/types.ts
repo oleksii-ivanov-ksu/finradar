@@ -2,6 +2,13 @@
 
 export type Confidence = 'high' | 'medium' | 'low'
 
+export interface Page<T> {
+  count: number
+  next: string | null
+  previous: string | null
+  results: T[]
+}
+
 export interface HealthResponse {
   status: 'ok' | 'degraded'
   db: boolean
@@ -14,14 +21,283 @@ export interface TokenPair {
   refresh: string
 }
 
+export interface User {
+  id: string
+  email: string
+  display_name: string
+  initials: string
+  is_demo: boolean
+  research_consent: boolean
+  date_joined: string
+}
+
+export interface AuthPayload extends TokenPair {
+  user: User
+}
+
+// ---- users / profile ----------------------------------------------------------
+
+export interface QuestionOption {
+  value: string
+  label: string
+  points?: number
+}
+export interface Question {
+  key: string
+  question: string
+  multiple?: boolean
+  options: QuestionOption[]
+}
+export interface ProfileExplanationRow {
+  field: string
+  value: string
+  effect: string
+}
+export interface ProfileVersion {
+  id: string
+  version: number
+  answers: Record<string, unknown>
+  score: number
+  risk_tolerance: 'low' | 'moderate' | 'high'
+  label: string
+  goal: string
+  horizon_years: number
+  drawdown_reaction: string
+  excluded_sectors: string[]
+  excluded_tickers: string[]
+  max_position_weight: string
+  sigma_scale: string
+  covariance_window_months: number
+  rebalance_frequency: string
+  explanation: ProfileExplanationRow[]
+  created_at: string
+}
+
+// ---- market ----------------------------------------------------------------------
+
+export interface Instrument {
+  id: string
+  ticker: string
+  name: string
+  sector: string
+  industry: string
+  sub_industry: string
+  exchange: string
+  country: string
+  market_cap: number | null
+  is_tracked: boolean
+  fmp_coverage: string
+  tags: string[]
+  last_price: { date: string; close: string } | null
+  last_filing: { form: string; filing_date: string } | null
+}
+export interface InstrumentDetail extends Instrument {
+  cik: string
+  currency: string
+  profile: Record<string, unknown>
+  profile_synced_at: string | null
+}
+export interface PriceBar {
+  date: string
+  open: string | null
+  high: string | null
+  low: string | null
+  close: string
+  volume: number | null
+  source: string
+}
+export interface Filing {
+  id: string
+  ticker: string
+  form: string
+  filing_date: string
+  published_at: string | null
+  available_at: string | null
+  edgar_url: string
+  document_url: string
+  status: string
+  sections_found: string[]
+  source: string
+}
+export interface FundamentalRecord {
+  id: string
+  statement: 'income' | 'balance' | 'cash_flow'
+  period_type: string
+  fiscal_year: number
+  fiscal_period: string
+  period_end: string | null
+  published_at: string | null
+  available_at: string | null
+  currency: string
+  unit: string
+  values: Record<string, number | string | null>
+  quality_status: string
+  source: string
+}
+
+// ---- analysis ------------------------------------------------------------------
+
+export interface Evidence {
+  position: number
+  quote: string
+  grounded: boolean
+  score: number
+  method: 'exact' | 'fuzzy' | 'none' | 'empty' | 'unverified'
+}
+export interface Grounding {
+  total_quotes?: number
+  grounded?: number
+  dropped?: number
+  threshold?: number
+  regrounded?: boolean
+}
 /** One-stage pipeline output: the contract is frozen (finradar_core.pipeline.singlestage). */
 export interface InvestmentView {
   id: string
   ticker: string
+  filing_id: string | null
+  filing_type: string
+  filing_date: string
+  fiscal_period: string
+  view_date: string
+  available_at: string | null
   view_bps: number
   confidence: Confidence
+  architecture_id: string
+  source: string
+  grounding: Grounding
+  edgar_url: string
+}
+export interface InvestmentViewDetail extends InvestmentView {
   reasoning: string
-  filing_type: '10-K' | '10-Q'
-  filing_date: string
-  view_date: string
+  quant: Record<string, number | string | null>
+  model: string
+  published_at: string | null
+  evidence: Evidence[]
+}
+
+// ---- portfolios ---------------------------------------------------------------------
+
+export interface Portfolio {
+  id: string
+  name: string
+  kind: 'demo' | 'model' | 'imported'
+  currency: string
+  cash: string
+  benchmark: string
+  description: string
+  target_amount: string | null
+  target_date: string | null
+  history_incomplete: boolean
+  profile_version_id: string | null
+  profile_label: string | null
+  active_proposal_id: string | null
+  created_at: string
+  updated_at: string
+}
+export interface PositionValue {
+  instrument_id: string
+  ticker: string
+  name: string
+  sector: string
+  quantity: string
+  avg_cost: string
+  price: string | null
+  price_date: string | null
+  invested: string
+  value: string | null
+  weight: number | null
+  day_change_pct: number | null
+  day_pnl: string | null
+  pnl: string | null
+  pnl_pct: number | null
+}
+export interface Valuation {
+  as_of: string
+  cash: string
+  invested: string
+  market_value: string
+  total_value: string
+  pnl: string
+  pnl_pct: number | null
+  day_pnl: string
+  complete: boolean
+  missing: string[]
+  positions: PositionValue[]
+  by_sector: Record<string, number>
+}
+export interface SeriesPoint {
+  date: string
+  value: number
+  pct?: number
+}
+export interface History {
+  period: string
+  portfolio: SeriesPoint[]
+  benchmark: { ticker: string; series: SeriesPoint[] }
+}
+export type TransactionKind = 'buy' | 'sell' | 'dividend' | 'deposit' | 'withdrawal' | 'fee'
+export interface Transaction {
+  id: string
+  kind: TransactionKind
+  ticker: string | null
+  quantity: string
+  price: string
+  amount: string
+  fee: string
+  cash_after: string
+  executed_at: string
+  note: string
+}
+export interface ProposalReason {
+  ticker: string
+  base: number
+  equal: number
+  target: number
+  delta_pp: number
+  status?: 'used' | 'weak' | 'negative' | 'no_view' | 'excluded' | 'no_prices'
+  label?: string
+  view_id?: string
+  view_bps?: number
+  confidence?: Confidence
+  filing_type?: string
+  filing_date?: string
+  multiplier?: number
+  sigma?: number
+}
+export interface ProposalMetrics {
+  tilt_strength?: number
+  tilt_label?: string
+  views_used?: number
+  return_per_risk_equal?: number | null
+  return_per_risk_target?: number | null
+  expected_return_equal_pct?: number
+  expected_return_target_pct?: number
+  volatility_target_pct?: number
+  active_share_pct?: number
+  cash_target_pct?: number
+  basis?: string
+}
+export interface Proposal {
+  id: string
+  status: 'queued' | 'running' | 'ready' | 'failed' | 'stale'
+  as_of: string
+  params: { tilt_strength: number; extra_tickers: string[]; method: string }
+  profile_version_id: string
+  profile_version_number: number
+  universe: string[]
+  base_weights: Record<string, number>
+  target_weights: Record<string, number>
+  reasons: ProposalReason[]
+  constraints: {
+    feasible?: boolean
+    violations?: { code: string; subject: string; message: string }[]
+  }
+  metrics: ProposalMetrics
+  error: string
+  is_stale: boolean
+  is_active: boolean
+  decisions: { action: string; reason: string; created_at: string }[]
+  created_at: string
+  finished_at: string | null
 }

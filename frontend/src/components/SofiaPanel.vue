@@ -2,6 +2,7 @@
 import { IconSend } from '@tabler/icons-vue'
 import { ref, watch } from 'vue'
 
+import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 
 interface Message {
@@ -11,6 +12,7 @@ interface Message {
 }
 
 const ui = useUiStore()
+const portfolio = usePortfolioStore()
 const input = ref('')
 const messages = ref<Message[]>([
   {
@@ -60,7 +62,9 @@ watch(
         <span class="avatar bg-purple-lt text-purple">С</span>
         <div>
           <h2 id="sofia-title" class="offcanvas-title mb-0">Софія</h2>
-          <div class="text-secondary small">радник у контексті: Основний портфель</div>
+          <div class="text-secondary small">
+            радник у контексті: {{ portfolio.selected?.name ?? 'портфель не обрано' }}
+          </div>
         </div>
       </div>
       <button type="button" class="btn-close" aria-label="Закрити" @click="ui.closeSofia()" />
