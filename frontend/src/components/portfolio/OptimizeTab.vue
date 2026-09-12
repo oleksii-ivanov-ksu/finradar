@@ -145,6 +145,11 @@ const trades = computed(() => {
     turnover: current.value?.metrics.turnover_pct ?? 0,
   }
 })
+/** Class for the proposed value: green when it beats the current one, red when worse. */
+function better(a?: number | null, b?: number | null): string {
+  if (a == null || b == null) return ''
+  return a - b > 0.005 ? 'up' : b - a > 0.005 ? 'down' : ''
+}
 const changes = computed(() => {
   const rows = current.value?.reasons ?? []
   const changed = rows.filter(isChanged)
@@ -254,22 +259,83 @@ const changes = computed(() => {
           >
         </div>
         <div v-if="ready && current" class="card-b">
-          <div class="row-sb sm">
-            <span class="mut">{{ t('optimize.rprEqual') }}</span
-            ><b>{{ fmtNumber(current.metrics.return_per_risk_equal, 2) }}</b>
-          </div>
+          <table class="tbl cmp">
+            <thead>
+              <tr>
+                <th></th>
+                <th class="num">{{ t('optimize.colCurrent') }}</th>
+                <th class="num mut">{{ t('optimize.colEqual') }}</th>
+                <th class="num">{{ t('optimize.colProposed') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mut">{{ t('optimize.expReturn') }}</td>
+                <td class="num">
+                  {{ fmtPercent(current.metrics.expected_return_current_pct, 1) }}
+                </td>
+                <td class="num mut">
+                  {{ fmtPercent(current.metrics.expected_return_equal_pct, 1) }}
+                </td>
+                <td class="num">
+                  <b
+                    :class="
+                      better(
+                        current.metrics.expected_return_target_pct,
+                        current.metrics.expected_return_current_pct,
+                      )
+                    "
+                    >{{ fmtPercent(current.metrics.expected_return_target_pct, 1) }}</b
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td class="mut">{{ t('optimize.volatility') }}</td>
+                <td class="num">{{ fmtPercent(current.metrics.volatility_current_pct, 1) }}</td>
+                <td class="num mut">{{ fmtPercent(current.metrics.volatility_equal_pct, 1) }}</td>
+                <td class="num">
+                  <b
+                    :class="
+                      better(
+                        current.metrics.volatility_current_pct,
+                        current.metrics.volatility_target_pct,
+                      )
+                    "
+                    >{{ fmtPercent(current.metrics.volatility_target_pct, 1) }}</b
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td class="mut">{{ t('optimize.rpr') }}</td>
+                <td class="num">{{ fmtNumber(current.metrics.return_per_risk_current, 2) }}</td>
+                <td class="num mut">{{ fmtNumber(current.metrics.return_per_risk_equal, 2) }}</td>
+                <td class="num">
+                  <b
+                    :class="
+                      better(
+                        current.metrics.return_per_risk_target,
+                        current.metrics.return_per_risk_current,
+                      )
+                    "
+                    >{{ fmtNumber(current.metrics.return_per_risk_target, 2) }}</b
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
           <div class="row-sb sm mt8">
-            <span class="mut">{{ t('optimize.rprSignals') }}</span
-            ><b class="up">{{ fmtNumber(current.metrics.return_per_risk_target, 2) }}</b>
+            <span class="mut">{{ t('optimize.activeVsCurrent') }}</span
+            ><b>{{ fmtPercent(current.metrics.active_share_vs_current_pct, 1) }}</b>
           </div>
-          <div class="row-sb sm mt8">
+          <div class="row-sb sm mt4">
             <span class="mut">{{ t('optimize.activeShare') }}</span
             ><b>{{ fmtPercent(current.metrics.active_share_pct, 1) }}</b>
           </div>
-          <div class="row-sb sm mt8">
-            <span class="mut">{{ t('optimize.cashTarget') }}</span
+          <div v-if="(current.metrics.cash_target_pct ?? 0) >= 0.1" class="row-sb sm mt4">
+            <span class="mut">{{ t('optimize.unallocated') }}</span
             ><b>{{ fmtPercent(current.metrics.cash_target_pct, 1) }}</b>
           </div>
+          <div class="xs mut mt8">{{ t('optimize.rprNote') }}</div>
           <div class="sm mut mt8">
             {{ t('common.modelEstimate') }} · {{ t('optimize.viewsUsed') }}:
             {{ current.metrics.views_used }} ·

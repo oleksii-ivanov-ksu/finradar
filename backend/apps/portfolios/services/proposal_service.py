@@ -250,6 +250,10 @@ class ProposalService:
         )
         n = len(usable)
         equal = np.full(n, 1.0 / n)
+        # Current invested shares over the same assets (renormalised so excluded or
+        # unpriced positions do not distort the comparison).
+        current = np.array([base.get(t, 0.0) / 100 for t in usable])
+        current = current / current.sum() if current.sum() > 0 else equal.copy()
         if method == "bl_zscore_tilt":  # research replica: z-score of the posterior level
             target = tilt_weights(
                 posterior,
@@ -318,7 +322,7 @@ class ProposalService:
             "violations": [asdict(v) for v in report.violations],
         }
         proposal.metrics = {
-            **self._metrics(equal, target, posterior, cov, tilt, len(view_inputs)),
+            **self._metrics(equal, target, posterior, cov, tilt, len(view_inputs), current),
             "cash_target_pct": cash_pct,  # left unallocated inside the invested part (caps)
             "invested_value": round(invested_value, 2),
             "cash_value": round(float(portfolio.cash), 2),
@@ -348,12 +352,30 @@ class ProposalService:
         cov: np.ndarray,
         tilt: float,
         views_used: int,
+        current: np.ndarray | None = None,
     ) -> dict:
         def ratio(w: np.ndarray) -> float | None:
             risk = float(np.sqrt(w @ cov @ w))
             return round(float(w @ mu) / risk, 3) if risk > 0 else None
 
+        def vol(w: np.ndarray) -> float:
+            return round(float(np.sqrt(w @ cov @ w)) * 100, 2)
+
+        current_metrics = (
+            {
+                "expected_return_current_pct": round(float(current @ mu) * 100, 2),
+                "volatility_current_pct": vol(current),
+                "return_per_risk_current": ratio(current),
+                "active_share_vs_current_pct": round(
+                    float(0.5 * np.abs(target - current).sum()) * 100, 2
+                ),
+            }
+            if current is not None
+            else {}
+        )
         return {
+            **current_metrics,
+            "volatility_equal_pct": vol(equal),
             "tilt_strength": tilt,
             "tilt_label": _(TILT_WORDS.get(tilt, "cautious" if tilt < 1 else "decisive")),
             "views_used": views_used,

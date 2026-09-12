@@ -309,7 +309,15 @@
     "buysSummary": "buy {n}: ≈{total}",
     "turnover": "turnover",
     "tradesNote": "indicative amounts, no trades are created",
-    "vsEqual": "vs equal"
+    "vsEqual": "vs equal",
+    "colCurrent": "Current",
+    "colEqual": "Equal",
+    "colProposed": "Proposed",
+    "expReturn": "Expected return, annual",
+    "volatility": "Volatility, annual",
+    "rpr": "Return per unit of risk",
+    "activeVsCurrent": "Deviation from current shares",
+    "rprNote": "Return per unit of risk = expected return ÷ volatility (a Sharpe ratio with zero risk-free rate). Expected returns come from the Black-Litterman posterior, volatility from the price covariance — a model estimate, not a forecast."
   },
   "screener": {
     "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",

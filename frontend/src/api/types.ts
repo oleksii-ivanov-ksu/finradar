@@ -290,6 +290,11 @@ export interface ProposalMetrics {
   return_per_risk_equal?: number | null
   return_per_risk_target?: number | null
   expected_return_equal_pct?: number
+  expected_return_current_pct?: number
+  volatility_current_pct?: number
+  volatility_equal_pct?: number
+  return_per_risk_current?: number | null
+  active_share_vs_current_pct?: number
   expected_return_target_pct?: number
   volatility_target_pct?: number
   active_share_pct?: number
