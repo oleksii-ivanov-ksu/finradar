@@ -70,7 +70,7 @@ async function load() {
     tilt.value = Math.round(current.value.params.tilt_strength * 10)
 }
 onMounted(load)
-watch(() => props.portfolio.id, load)
+watch(() => [props.portfolio.id, locale.value], load)
 onBeforeUnmount(() => window.clearInterval(timer))
 
 async function compute() {

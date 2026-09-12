@@ -58,6 +58,7 @@ async function switchLocale(next: Locale) {
   }
   portfolio.invalidate()
   await portfolio.load(true)
+  if (portfolio.selected) await portfolio.loadValuation(true)
 }
 function logout() {
   auth.logout()

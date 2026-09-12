@@ -63,7 +63,7 @@ async function load() {
   await store.loadValuation()
 }
 onMounted(load)
-watch(ticker, load)
+watch([ticker, locale], load)
 const held = computed(() =>
   (store.valuation?.positions ?? []).find((p) => p.ticker === ticker.value),
 )

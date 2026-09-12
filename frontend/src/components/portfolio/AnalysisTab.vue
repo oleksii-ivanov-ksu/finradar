@@ -15,7 +15,7 @@ import { fmtDate, fmtMoney, fmtPercent, noData } from '@/utils/format'
 
 const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const valuation = useAsync<Valuation>(() => store.loadValuation(true) as Promise<Valuation>)
 const signals = ref<Record<string, InvestmentView>>({})
 const stats = ref<Record<string, { ret: number; vol: number }>>({})
@@ -47,7 +47,7 @@ async function load() {
   )
 }
 onMounted(load)
-watch(() => props.portfolio.id, load)
+watch(() => [props.portfolio.id, locale.value], load)
 const v = computed(() => valuation.data.value)
 const scatter = computed(() => [
   {
