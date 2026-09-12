@@ -764,3 +764,18 @@ export interface NewsFeed {
   latest_at: string | null
   results: NewsItem[]
 }
+
+// ---- ticker tape --------------------------------------------------------------------
+
+export interface TapeItem {
+  ticker: string
+  name: string
+  price: string
+  change_pct: number | null
+  is_etf: boolean
+  quote_at: string | null
+}
+export interface Tape {
+  items: TapeItem[]
+  quote_at: string | null
+}

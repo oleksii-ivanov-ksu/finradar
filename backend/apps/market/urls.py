@@ -56,6 +56,7 @@ urlpatterns = [
     ),
     path("news/", views.NewsFeedView.as_view(), name="news-feed"),
     path("markets/overview/", views.MarketsOverviewView.as_view(), name="markets-overview"),
+    path("markets/tape/", views.TapeView.as_view(), name="markets-tape"),
     path("sectors/", views.SectorListView.as_view(), name="sector-list"),
     path("exchanges/status/", views.ExchangeStatusView.as_view(), name="exchange-status"),
     path("rates/treasury/", views.TreasuryRatesView.as_view(), name="treasury-rates"),

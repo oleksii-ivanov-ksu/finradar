@@ -1,5 +1,6 @@
 import { api } from '@/api/client'
 import type {
+  Tape,
   Filing,
   FundamentalRecord,
   Instrument,
@@ -103,5 +104,6 @@ export const marketApi = {
     limit?: number
   }) => api.get<NewsFeed>('/market/news/', { params }).then((r) => r.data),
   marketsOverview: () => api.get<MarketsOverview>('/market/markets/overview/').then((r) => r.data),
+  tape: () => api.get<Tape>('/market/markets/tape/').then((r) => r.data),
   sectors: () => api.get<{ sectors: string[] }>('/market/sectors/').then((r) => r.data.sectors),
 }

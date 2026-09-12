@@ -19,6 +19,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
 import AddOperationModal from '@/components/AddOperationModal.vue'
 import GlobalSearch from '@/components/GlobalSearch.vue'
+import TickerTape from '@/components/TickerTape.vue'
 import MarketChip from '@/components/MarketChip.vue'
 import NotificationsMenu from '@/components/NotificationsMenu.vue'
 import ToastStack from '@/components/ToastStack.vue'
@@ -114,6 +115,7 @@ function logout() {
       </button>
     </div>
   </header>
+  <TickerTape />
 
   <nav class="mainnav">
     <div class="mainnav-in">

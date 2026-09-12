@@ -401,6 +401,36 @@ class NewsFeedView(APIView):
         )
 
 
+class TapeView(APIView):
+    """Quotes of the benchmarks and the tracked universe for the ticker tape (delayed
+    provider quotes with their own timestamp — the UI shows that time, never «live»)."""
+
+    def get(self, request: Request) -> Response:
+        def build():
+            rows = (
+                InstrumentQuote.objects.select_related("instrument")
+                .filter(price__isnull=False)
+                .filter(Q(instrument__is_tracked=True) | Q(instrument__ticker__in=("SPY", "QQQ")))
+                .order_by("instrument__ticker")
+            )
+            items = [
+                {
+                    "ticker": q.instrument.ticker,
+                    "name": q.instrument.name,
+                    "price": str(q.price),
+                    "change_pct": q.change_pct,
+                    "is_etf": q.instrument.is_etf or q.instrument.ticker in ("SPY", "QQQ"),
+                    "quote_at": q.quote_at.isoformat() if q.quote_at else None,
+                }
+                for q in rows
+            ]
+            items.sort(key=lambda x: (not x["is_etf"], x["ticker"]))
+            latest = max((i["quote_at"] for i in items if i["quote_at"]), default=None)
+            return {"items": items, "quote_at": latest}
+
+        return Response(cached(versioned_key("market", "tape"), 60, build))
+
+
 class MarketsOverviewView(APIView):
     """One payload for the Markets page: benchmark quotes, universe movers, latest 8-K,
     benchmark sector mixes and S&P 500 membership changes touching the universe."""

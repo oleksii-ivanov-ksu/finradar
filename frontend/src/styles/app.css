@@ -1452,3 +1452,87 @@ button.lnk:hover {
   font-size: 12px;
   margin-top: 6px;
 }
+
+/* ---- ticker tape ------------------------------------------------------------------- */
+.tape {
+  display: flex;
+  align-items: stretch;
+  height: 30px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-bottom: 1px solid #1e293b;
+  font-size: 12px;
+  overflow: hidden;
+}
+.tape-label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  background: #111c33;
+  color: #94a3b8;
+  white-space: nowrap;
+  border-right: 1px solid #1e293b;
+  z-index: 1;
+}
+.tape-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f59f00;
+}
+.tape-viewport {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+.tape-track {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  white-space: nowrap;
+  animation: tape-scroll linear infinite;
+  will-change: transform;
+}
+.tape-viewport:hover .tape-track {
+  animation-play-state: paused;
+}
+.tape-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 16px;
+  color: #e2e8f0;
+  text-decoration: none;
+  border-right: 1px solid #1e293b;
+}
+.tape-item:hover {
+  background: #1e293b;
+}
+.tape-item.etf b {
+  color: #93c5fd;
+}
+.tape-item span {
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+.tape-chg.up {
+  color: #4ade80;
+}
+.tape-chg.down {
+  color: #f87171;
+}
+@keyframes tape-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape-track {
+    animation: none;
+  }
+}
