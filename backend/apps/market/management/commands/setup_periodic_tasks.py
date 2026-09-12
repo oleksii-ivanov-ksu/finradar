@@ -25,6 +25,8 @@ SCHEDULE = [
     ("market: macro full refresh", "market.sync_macro", '{"full": true}', ("45", "3", "sun")),
     ("market: calendar feeds", "market.sync_calendar_feeds", "{}", ("0", "5", "*")),
     ("market: universe hygiene", "market.universe_hygiene", "{}", ("30", "4", "mon")),
+    ("market: news feed", "market.sync_news_latest", "{}", ("*/15", "*", "*")),
+    ("market: prune news", "market.prune_news", "{}", ("0", "1", "sun")),
     (
         "market: company news",
         "market.sync_company_data_all",
