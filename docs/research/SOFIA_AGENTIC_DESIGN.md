@@ -1,6 +1,29 @@
 # Sofia v2 — enablement assistant (design document)
 
-Status: **design only, nothing implemented**. Author: architecture research, 2026-09-12.
+Status: **phases 1–2 implemented (2026-09-12)** — see the implementation notes below.
+Author: architecture research, 2026-09-12.
+
+> **Implementation notes (2026-09-12).** Phases 1 and 2 are in the codebase
+> (`backend/apps/assistant/{tools,blocks.py,services/{chat_service,action_service,interpreter}.py,tasks.py}`,
+> `frontend/src/components/sofia/*`). Deviations from this document, all deliberate:
+> * The degraded mode is the phase-7 single-call explainer (`LLM_ASSISTANT_TOOLS_ENABLED=false`),
+>   not the JSON plan mode of §3.6 — the old path was already tested and needs no new prompt.
+> * `block_builder` lives in `apps/assistant/blocks.py` (import-cycle-free); a `profile_card`
+>   block replaces the `metrics_compare` «profile» variant.
+> * The action's language is captured at prepare time so the asynchronous narration follows the
+>   request language, not only `User.language`.
+> * After a computed proposal Sofia offers «Прийняти / Відхилити / Порівняти» chips instead of
+>   auto-creating a second pending action (one in-flight action per session).
+> * The §3.5 action item was wrong: `google/gemini-2.5-flash` **does** support tools on
+>   OpenRouter. The assistant default was first pinned to `google/gemini-3.8-flash`, then (same
+>   day, owner's choice) to **`openai/gpt-5.6-luna`** — $0.20 / $1.20 per 1M tokens, tools +
+>   tool_choice, noticeably better at multi-tool turns and at asking the sell-vs-drop question
+>   in Ukrainian. Env-overridable; the pipeline model is untouched. `manage.py check_llm_tools`
+>   verifies the pin at deploy time.
+> * Open questions (§10) were resolved as: 1 — scoped money accepted, with `percent_only`
+>   switch; 2 — always ask, drop offered first; 3 — confirmation required for recomputation;
+>   4 — assistant model re-pinned (`openai/gpt-5.6-luna`), pipeline model not; 5 — phase 3 (A/B, W6/W7, SSE) not built;
+>   6 — ledger stays append-only.
 Scope: `backend/apps/assistant`, `packages/finradar_core/pipeline/llm.py`,
 `frontend/src/views/SofiaView.vue` + new `components/sofia/*`, `backend/apps/research`.
 

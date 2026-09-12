@@ -115,7 +115,8 @@ taxonomy (`GICS_TO_FMP`). Beat schedule lives in `setup_periodic_tasks.py`.
   with **English msgids**; the Ukrainian catalog is `backend/locale/uk/LC_MESSAGES/django.po`
   (run `makemessages -l uk` after adding strings, translate, then `compilemessages`; the
   `.mo` is committed). Requests carry `Accept-Language`; `LocaleMiddleware` picks the
-  language; notifications render under the user's saved language.
+  language; notifications render under the user's saved language. Sofia answers in the
+  language the person writes in (uk / ru / en, detected by script); the UI language breaks ties.
 - No jargon like "Sharpe" or "bps" on user screens — use the agreed wording from the
   `finradar-domain` glossary (both languages).
 - Code, comments, docstrings, commit messages in **English**.

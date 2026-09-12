@@ -59,7 +59,9 @@ async function toggle(r: ProposalReason) {
   <div style="overflow-x: auto">
     <table class="tbl wtbl" :class="{ 'wtbl-compact': compact }">
       <caption class="visually-hidden">
-        {{ t('optimize.weights') }}
+        {{
+          t('optimize.weights')
+        }}
       </caption>
       <thead>
         <tr>
@@ -156,7 +158,8 @@ async function toggle(r: ProposalReason) {
         <tr v-if="rows.length && unallocatedPct >= 0.1 && (!compact || showAll)" class="cash-row">
           <td>
             <span class="tick"
-              >{{ t('optimize.unallocated') }}<small>{{ t('optimize.unallocatedWhy') }}</small></span
+              >{{ t('optimize.unallocated')
+              }}<small>{{ t('optimize.unallocatedWhy') }}</small></span
             >
           </td>
           <td><span class="mut sm">—</span></td>

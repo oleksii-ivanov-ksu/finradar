@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconPlus } from '@tabler/icons-vue'
-import { computed, onMounted, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
@@ -8,8 +8,9 @@ import { portfoliosApi } from '@/api/portfolios'
 import type { Transaction, TransactionKind } from '@/api/types'
 import KpiCard from '@/components/KpiCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import ScrollTable from '@/components/ScrollTable.vue'
 import StateBlock from '@/components/StateBlock.vue'
-import { useAsync } from '@/composables/useAsync'
+import { usePagedList } from '@/composables/usePagedList'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate, fmtMoney, fmtNumber } from '@/utils/format'
@@ -18,16 +19,39 @@ const store = usePortfolioStore()
 const ui = useUiStore()
 const route = useRoute()
 const { t } = useI18n()
-const list = useAsync<Transaction[]>(() => portfoliosApi.transactions(store.selected!.id))
+
+/** The ledger is paged from the server (50 rows a time); the KPIs come from a summary call. */
+const list = usePagedList<Transaction>(
+  (offset, limit) => portfoliosApi.transactions(store.selected!.id, limit, offset),
+  50,
+)
+const summary = ref<{ deposited: number; dividends: number; fees: number; count: number } | null>(
+  null,
+)
+async function loadSummary() {
+  if (!store.selected) return
+  try {
+    const s = await portfoliosApi.transactionSummary(store.selected.id)
+    summary.value = {
+      deposited: Number(s.deposited),
+      dividends: Number(s.dividends),
+      fees: Number(s.fees),
+      count: s.count_this_year,
+    }
+  } catch {
+    summary.value = null
+  }
+}
+async function reload() {
+  if (!store.selected) return
+  await Promise.all([list.reset(), loadSummary()])
+}
 onMounted(async () => {
   await store.load()
-  if (store.selected) await list.run()
+  await reload()
   if (route.query.buy) ui.openOperation({ kind: 'buy', ticker: String(route.query.buy) })
 })
-watch(
-  () => [store.selected?.id, ui.operationsVersion],
-  () => store.selected && list.run(),
-)
+watch(() => [store.selected?.id, ui.operationsVersion], reload)
 const kindCls: Record<TransactionKind, string> = {
   buy: 'b-azure',
   sell: 'b-orange',
@@ -36,21 +60,6 @@ const kindCls: Record<TransactionKind, string> = {
   withdrawal: 'b-yellow',
   fee: 'b-gray',
 }
-const rows = computed(() => list.data.value ?? [])
-const year = new Date().getFullYear()
-const kpi = computed(() => ({
-  deposited: rows.value
-    .filter((x) => x.kind === 'deposit')
-    .reduce((s, x) => s + Number(x.amount), 0),
-  dividends: rows.value
-    .filter((x) => x.kind === 'dividend')
-    .reduce((s, x) => s + Number(x.amount), 0),
-  fees: rows.value.reduce(
-    (s, x) => s + Number(x.fee) + (x.kind === 'fee' ? -Number(x.amount) : 0),
-    0,
-  ),
-  count: rows.value.filter((x) => new Date(x.executed_at).getFullYear() === year).length,
-}))
 </script>
 
 <template>
@@ -70,20 +79,33 @@ const kpi = computed(() => ({
     >
   </PageHeader>
   <div class="grid g-4" style="margin-bottom: 16px">
-    <KpiCard :label="t('operations.deposited')" :value="fmtMoney(kpi.deposited)" />
-    <KpiCard :label="t('operations.dividends')" :value="fmtMoney(kpi.dividends)" value-class="up" />
-    <KpiCard :label="t('operations.fees')" :value="fmtMoney(kpi.fees)" />
-    <KpiCard :label="t('operations.perYear')" :value="String(kpi.count)" />
+    <KpiCard :label="t('operations.deposited')" :value="fmtMoney(summary?.deposited)" />
+    <KpiCard
+      :label="t('operations.dividends')"
+      :value="fmtMoney(summary?.dividends)"
+      value-class="up"
+    />
+    <KpiCard :label="t('operations.fees')" :value="fmtMoney(summary?.fees)" />
+    <KpiCard
+      :label="t('operations.perYear')"
+      :value="summary ? String(summary.count) : fmtNumber(null)"
+    />
   </div>
   <div class="card">
     <StateBlock
       :loading="list.loading.value"
       :error="list.error.value"
-      :empty="!rows.length"
+      :empty="list.loaded.value && !list.items.value.length"
       :empty-text="t('operations.empty')"
-      @retry="list.run()"
+      @retry="reload"
     >
-      <div style="overflow-x: auto">
+      <ScrollTable
+        :shown="list.items.value.length"
+        :total="list.total.value"
+        :has-more="list.hasMore.value"
+        :loading="list.loadingMore.value"
+        @more="list.more"
+      >
         <table class="tbl">
           <thead>
             <tr>
@@ -98,7 +120,7 @@ const kpi = computed(() => ({
             </tr>
           </thead>
           <tbody>
-            <tr v-for="x in rows" :key="x.id">
+            <tr v-for="x in list.items.value" :key="x.id">
               <td>{{ fmtDate(x.executed_at) }}</td>
               <td>
                 <span class="badge" :class="kindCls[x.kind]">{{
@@ -118,7 +140,7 @@ const kpi = computed(() => ({
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
     </StateBlock>
   </div>
 </template>

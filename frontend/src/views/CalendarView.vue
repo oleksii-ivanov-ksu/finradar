@@ -5,8 +5,10 @@ import { useI18n } from 'vue-i18n'
 import { calendarApi, type CalendarEvent } from '@/api/calendar'
 import PageHeader from '@/components/PageHeader.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
+import ScrollTable from '@/components/ScrollTable.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { useAsync } from '@/composables/useAsync'
+import { useChunked } from '@/composables/usePagedList'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { fmtDate, fmtNumber } from '@/utils/format'
 
@@ -38,6 +40,9 @@ const rows = computed(() =>
     return !kinds || kinds.includes(e.kind)
   }),
 )
+/** Rows mount in chunks of 50 as the table scrolls; the filter resets the window. */
+const chunked = useChunked(() => rows.value, 50)
+watch(filter, chunked.reset)
 const today = new Date().toISOString().slice(0, 10)
 function detail(e: CalendarEvent): string {
   if (e.kind === 'earnings')
@@ -108,60 +113,67 @@ const badge = (e: CalendarEvent) =>
       :empty-text="t('calendar.empty')"
       @retry="events.run()"
     >
-      <table class="tbl">
-        <thead>
-          <tr>
-            <th>{{ t('calendar.date') }}</th>
-            <th>{{ t('calendar.event') }}</th>
-            <th>{{ t('calendar.category') }}</th>
-            <th>{{ t('calendar.details') }}</th>
-            <th></th>
+      <ScrollTable
+        :shown="chunked.items.value.length"
+        :total="chunked.total.value"
+        :has-more="chunked.hasMore.value"
+        @more="chunked.more"
+      >
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>{{ t('calendar.date') }}</th>
+              <th>{{ t('calendar.event') }}</th>
+              <th>{{ t('calendar.category') }}</th>
+              <th>{{ t('calendar.details') }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tr
+            v-for="e in chunked.items.value"
+            :key="e.id"
+            :class="{ rowlink: !!e.ticker, mut: e.date < today }"
+            @click="e.ticker && $router.push({ name: 'company', params: { ticker: e.ticker } })"
+          >
+            <td :style="e.date === today ? 'font-weight:600' : ''">{{ fmtDate(e.date) }}</td>
+            <td>
+              <b v-if="e.ticker">{{ e.ticker }}</b
+              ><span v-if="e.ticker"> · </span
+              >{{
+                e.kind === 'earnings'
+                  ? t('portfolio.events.earnings')
+                  : e.kind === 'dividend'
+                    ? t('portfolio.events.exDiv')
+                    : e.kind === 'split'
+                      ? t('calendar.split')
+                      : e.kind === 'filing_8k'
+                        ? t('calendar.filing8k')
+                        : e.title
+              }}<span v-if="e.country && e.kind === 'macro'" class="mut"> ({{ e.country }})</span>
+            </td>
+            <td>
+              <span class="badge" :class="badge(e).cls">{{ badge(e).text }}</span>
+            </td>
+            <td class="sm mut">{{ detail(e) }}</td>
+            <td>
+              <a
+                v-if="e.kind === 'filing_8k' && (e.payload.final_link || e.payload.link)"
+                :href="String(e.payload.final_link || e.payload.link)"
+                target="_blank"
+                rel="noopener"
+                @click.stop
+                >EDGAR ↗</a
+              >
+              <RouterLink
+                v-else-if="e.ticker"
+                :to="{ name: 'company', params: { ticker: e.ticker } }"
+                @click.stop
+                >{{ t('calendar.profile') }}</RouterLink
+              >
+            </td>
           </tr>
-        </thead>
-        <tr
-          v-for="e in rows"
-          :key="e.id"
-          :class="{ rowlink: !!e.ticker, mut: e.date < today }"
-          @click="e.ticker && $router.push({ name: 'company', params: { ticker: e.ticker } })"
-        >
-          <td :style="e.date === today ? 'font-weight:600' : ''">{{ fmtDate(e.date) }}</td>
-          <td>
-            <b v-if="e.ticker">{{ e.ticker }}</b
-            ><span v-if="e.ticker"> · </span
-            >{{
-              e.kind === 'earnings'
-                ? t('portfolio.events.earnings')
-                : e.kind === 'dividend'
-                  ? t('portfolio.events.exDiv')
-                  : e.kind === 'split'
-                    ? t('calendar.split')
-                    : e.kind === 'filing_8k'
-                      ? t('calendar.filing8k')
-                      : e.title
-            }}<span v-if="e.country && e.kind === 'macro'" class="mut"> ({{ e.country }})</span>
-          </td>
-          <td>
-            <span class="badge" :class="badge(e).cls">{{ badge(e).text }}</span>
-          </td>
-          <td class="sm mut">{{ detail(e) }}</td>
-          <td>
-            <a
-              v-if="e.kind === 'filing_8k' && (e.payload.final_link || e.payload.link)"
-              :href="String(e.payload.final_link || e.payload.link)"
-              target="_blank"
-              rel="noopener"
-              @click.stop
-              >EDGAR ↗</a
-            >
-            <RouterLink
-              v-else-if="e.ticker"
-              :to="{ name: 'company', params: { ticker: e.ticker } }"
-              @click.stop
-              >{{ t('calendar.profile') }}</RouterLink
-            >
-          </td>
-        </tr>
-      </table>
+        </table>
+      </ScrollTable>
     </StateBlock>
     <div class="card-f">{{ t('calendar.footer') }}</div>
   </div>

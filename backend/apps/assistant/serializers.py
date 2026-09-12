@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from apps.assistant.models import ChatMessage, ChatSession
+from apps.assistant.blocks import BLOCK_TYPES
+from apps.assistant.models import AssistantAction, ChatMessage, ChatSession
 
 
 class ChatSessionSerializer(serializers.ModelSerializer):
@@ -24,12 +25,56 @@ class ChatSessionSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class BlockSerializer(serializers.Serializer):
+    """Schema publication and test-time validation of server-built blocks."""
+
+    type = serializers.ChoiceField(choices=BLOCK_TYPES)
+    id = serializers.CharField(max_length=8)
+    data = serializers.DictField()
+    meta = serializers.DictField(required=False)
+
+
 class ChatMessageSerializer(serializers.ModelSerializer):
+    blocks = BlockSerializer(many=True, read_only=True)
+
     class Meta:
         model = ChatMessage
-        fields = ["id", "role", "text", "citations", "model", "created_at"]
+        fields = ["id", "role", "text", "blocks", "citations", "model", "created_at"]
+        read_only_fields = fields
+
+
+class AssistantActionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AssistantAction
+        fields = [
+            "id",
+            "session",
+            "message",
+            "tool",
+            "status",
+            "risk",
+            "args",
+            "args_hash",
+            "preview",
+            "result",
+            "error",
+            "expires_at",
+            "created_at",
+            "confirmed_at",
+            "finished_at",
+        ]
         read_only_fields = fields
 
 
 class AskSerializer(serializers.Serializer):
     text = serializers.CharField(max_length=2000)
+
+
+class ConfirmSerializer(serializers.Serializer):
+    args_hash = serializers.CharField(max_length=64)
+    ack = serializers.BooleanField(required=False, default=False)
+
+
+class SessionPatchSerializer(serializers.Serializer):
+    portfolio_id = serializers.UUIDField(required=False, allow_null=True)
+    as_of = serializers.DateField(required=False, allow_null=True)

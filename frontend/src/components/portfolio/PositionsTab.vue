@@ -4,8 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import type { Portfolio, Valuation } from '@/api/types'
+import ScrollTable from '@/components/ScrollTable.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { useAsync } from '@/composables/useAsync'
+import { useChunked } from '@/composables/usePagedList'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { fmtMoney, fmtNumber, fmtPercent, noData } from '@/utils/format'
 
@@ -20,6 +22,7 @@ watch(
   () => valuation.run(),
 )
 const v = computed(() => valuation.data.value)
+const chunked = useChunked(() => v.value?.positions ?? [], 50)
 const n = (x: string | number | null | undefined) => (x == null ? null : Number(x))
 const cls = (x: number | null) =>
   x == null ? 'flat' : x > 0.005 ? 'up' : x < -0.005 ? 'down' : 'flat'
@@ -40,7 +43,13 @@ const signed = (x: number | null, d = 0) =>
       :empty-text="t('positions.empty')"
       @retry="valuation.run()"
     >
-      <div style="overflow-x: auto">
+      <ScrollTable
+        :shown="chunked.items.value.length"
+        :total="chunked.total.value"
+        :has-more="chunked.hasMore.value"
+        max-height="calc(100vh - 420px)"
+        @more="chunked.more"
+      >
         <table class="tbl">
           <thead>
             <tr>
@@ -59,7 +68,7 @@ const signed = (x: number | null, d = 0) =>
           </thead>
           <tbody>
             <tr
-              v-for="p in v?.positions"
+              v-for="p in chunked.items.value"
               :key="p.ticker"
               class="rowlink"
               @click="router.push({ name: 'company', params: { ticker: p.ticker } })"
@@ -130,7 +139,7 @@ const signed = (x: number | null, d = 0) =>
             </tr>
           </tfoot>
         </table>
-      </div>
+      </ScrollTable>
       <div class="card-f">
         {{ t('positions.footer') }} {{ t('positions.cash') }}: {{ fmtMoney(n(v?.cash)) }}.<span
           v-if="v && !v.complete"

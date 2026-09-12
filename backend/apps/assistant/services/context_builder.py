@@ -30,6 +30,40 @@ class AssistantContext:
 
 
 class ContextBuilder:
+    def header(self, portfolio: Portfolio | None, user, as_of: date | None = None) -> str:
+        """Short session header for the tool-calling mode: enough to pick the right tool.
+
+        Names, weights and IDs only; the details are fetched on demand by tools.
+        """
+        lines = [
+            f"Mode: {'historical snapshot as of ' + as_of.isoformat() if as_of else 'current portfolio (today ' + date.today().isoformat() + ')'}."
+        ]
+        profile = ProfileService.current(user)
+        lines.append(
+            f"Risk profile: {ProfileService.parameters(profile).label} (version {profile.version})."
+            if profile
+            else "Risk profile: not filled in."
+        )
+        if portfolio is None:
+            lines.append("Portfolio: none selected. Company questions still work via get_signal.")
+            return "\n".join(lines)
+        positions = list(portfolio.positions.select_related("instrument"))
+        tickers = ", ".join(sorted(p.instrument.ticker for p in positions)) or "no positions"
+        lines.append(
+            f"Portfolio: '{portfolio.name[:120]}' ({len(positions)} positions: {tickers})."
+        )
+        latest = ProposalService.for_portfolio(portfolio).first()
+        if latest is None:
+            lines.append("Proposal: none computed yet.")
+        else:
+            status = "stale" if ProposalService.is_stale(latest) else latest.status
+            active = " (accepted as target)" if portfolio.active_proposal_id == latest.id else ""
+            lines.append(
+                f"Latest proposal: id {latest.id}, status {status}{active}, filing influence "
+                f"{(latest.metrics or {}).get('tilt_label') or (latest.params or {}).get('tilt_strength')}."
+            )
+        return "\n".join(lines)
+
     def build(
         self,
         portfolio: Portfolio | None,

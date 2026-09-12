@@ -856,3 +856,74 @@ button.lnk:hover {
   color: var(--primary);
   text-decoration: underline;
 }
+
+/* --- Sofia chat list: six rows visible, the rest loads on scroll ------------------- */
+.chat-list-scroll {
+  max-height: calc(6 * 57px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chat-more {
+  padding: 10px 14px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+/* --- Sofia: one pane at a time, full width --------------------------------------- */
+.chat-card-wide {
+  height: calc(100vh - 290px);
+}
+.chat-card-wide .sofia-msgs,
+.chat-card-wide .sofia-in {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.chat-card-wide .sofia-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-card-wide .msg {
+  max-width: 78%;
+}
+.chat-card-wide .msg.bot.has-blocks {
+  max-width: 100%;
+  width: 100%;
+}
+.chat-list-scroll .tbl tr.changed td {
+  background: var(--primary-bg, #eef4ff);
+}
+
+/* --- sticky footer: the page fills the viewport, the footer sits at the bottom -------- */
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+#app > main.page {
+  flex: 1 0 auto;
+  width: 100%;
+}
+#app > .app-footer {
+  margin-top: 0;
+}
+
+/* --- ScrollTable: viewport-bound height, sticky header, end-of-list line ----------- */
+.scroll-table {
+  overflow: auto;
+  overscroll-behavior: contain;
+  position: relative;
+}
+.scroll-table .tbl thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.scroll-table-foot {
+  padding: 10px 14px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}

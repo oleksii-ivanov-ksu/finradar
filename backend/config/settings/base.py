@@ -132,7 +132,6 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
-        "assistant_messages": env("ASSISTANT_MESSAGES_RATE", default="30/hour"),
         "assistant_confirm": env("ASSISTANT_CONFIRM_RATE", default="10/hour"),
     },
 }
@@ -148,6 +147,7 @@ SIMPLE_JWT = {
 }
 
 CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
+CORS_EXPOSE_HEADERS = ["X-Total-Count", "X-Sofia-Remaining-Week", "Retry-After"]
 
 # --- Celery -------------------------------------------------------------------
 CELERY_BROKER_URL = env("CELERY_BROKER_URL")
@@ -196,13 +196,16 @@ FMP_RATE_LIMIT_PER_MINUTE = env("FMP_RATE_LIMIT_PER_MINUTE")
 OPENROUTER_API_KEY = env("OPENROUTER_API_KEY", default="")
 OPENROUTER_BASE_URL = env("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 LLM_PIPELINE_MODEL = env("LLM_PIPELINE_MODEL", default="google/gemini-2.5-flash")
-LLM_ASSISTANT_MODEL = env("LLM_ASSISTANT_MODEL", default="google/gemini-3.8-flash")
+LLM_ASSISTANT_MODEL = env("LLM_ASSISTANT_MODEL", default="openai/gpt-5.6-luna")
 LLM_ASSISTANT_FALLBACK_MODEL = env("LLM_ASSISTANT_FALLBACK_MODEL", default="z-ai/glm-5.3-flash")
 LLM_ASSISTANT_TOOLS_ENABLED = env.bool("LLM_ASSISTANT_TOOLS_ENABLED", default=True)
 LLM_ASSISTANT_MAX_STEPS = env.int("LLM_ASSISTANT_MAX_STEPS", default=4)
 # "scoped": amounts reach the model only through the tools that need them (overview, ledger,
 # price, operations); "percent_only": no money at all, ledger actions become links.
 ASSISTANT_MONEY_SCOPE = env("ASSISTANT_MONEY_SCOPE", default="scoped")
+# Sofia request quota per user: burst per minute and a weekly budget (LLM cost guard).
+ASSISTANT_RATE_PER_MINUTE = env.int("ASSISTANT_RATE_PER_MINUTE", default=5)
+ASSISTANT_RATE_PER_WEEK = env.int("ASSISTANT_RATE_PER_WEEK", default=100)
 RESEARCH_DATA_DIR = Path("/research-data")
 
 # --- Logging (never log secrets; see core.logging_filters) -------------------

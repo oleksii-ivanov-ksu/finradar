@@ -109,3 +109,30 @@ def test_report_endpoint(user_client):
         and data["proposal"] is None
     )
     assert data["method"]["architecture"] == "one_stage"
+
+
+@pytest.mark.django_db
+def test_transactions_are_paged_with_total_and_summary(api_client):
+    from datetime import UTC, datetime
+    from decimal import Decimal
+
+    from apps.portfolios.services import TransactionService
+    from apps.portfolios.tests.factories import PortfolioFactory
+
+    portfolio = PortfolioFactory()
+    api_client.force_authenticate(portfolio.owner)
+    ledger = TransactionService()
+    for i in range(7):
+        ledger.record(
+            portfolio,
+            kind="deposit",
+            executed_at=datetime(2026, 1, 1 + i, tzinfo=UTC),
+            amount=Decimal("100"),
+        )
+    url = reverse("portfolios:portfolio-transactions", args=[portfolio.id])
+    everything = api_client.get(url)
+    assert len(everything.data) == 7 and everything["X-Total-Count"] == "7"
+    page = api_client.get(url, {"limit": 3, "offset": 3})
+    assert len(page.data) == 3 and page["X-Total-Count"] == "7"
+    summary = api_client.get(reverse("portfolios:transaction-summary", args=[portfolio.id])).data
+    assert summary["deposited"] == "700.00" and summary["total"] == 7

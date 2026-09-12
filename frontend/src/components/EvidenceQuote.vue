@@ -12,7 +12,11 @@ const label = (m: Evidence['method']) => {
     fuzzy: ['b-teal', 'цитату знайдено (незначні розбіжності)', 'quote found (minor differences)'],
     none: ['b-red', 'цитату не знайдено у звіті', 'quote not found in the filing'],
     empty: ['b-gray', 'порожня цитата', 'empty quote'],
-    corpus: ['b-teal', 'цитату перевірено в дослідженні', 'quote verified by the research pipeline'],
+    corpus: [
+      'b-teal',
+      'цитату перевірено в дослідженні',
+      'quote verified by the research pipeline',
+    ],
     unverified: [
       'b-yellow',
       'не перевірено (документ недоступний)',

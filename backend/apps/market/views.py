@@ -52,6 +52,7 @@ from apps.market.services import (
     PriceService,
 )
 from core.cache import cached, versioned_key
+from core.paging import slice_page
 
 
 def _instrument_or_404(ticker: str) -> Instrument:
@@ -188,6 +189,10 @@ class EventListView(generics.ListAPIView):
 
     serializer_class = CorporateEventSerializer
     pagination_class = None
+
+    def list(self, request: Request, *args, **kwargs) -> Response:
+        page = slice_page(request, self.get_queryset())
+        return Response(self.get_serializer(page.rows, many=True).data, headers=page.headers)
 
     def get_queryset(self):
         params = self.request.query_params

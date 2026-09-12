@@ -1,10 +1,10 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends string | number">
 defineProps<{
-  options: { value: string; label: string }[]
-  modelValue: string
+  options: { value: T; label: string }[]
+  modelValue: T
   ariaLabel?: string
 }>()
-const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: T] }>()
 </script>
 
 <template>

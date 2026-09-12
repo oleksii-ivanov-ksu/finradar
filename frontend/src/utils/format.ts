@@ -16,12 +16,16 @@ export function noData(): string {
   return i18n.global.t('common.noData')
 }
 
-export function fmtNumber(value: number | null | undefined, digits = 1): string {
+export function fmtNumber(value: number | null | undefined, digits = 1, sign = false): string {
   if (value === null || value === undefined || Number.isNaN(value)) return noData()
-  return value.toLocaleString(tag(), {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })
+  const prefix = sign && value > 0 ? '+' : ''
+  return (
+    prefix +
+    value.toLocaleString(tag(), {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
+  )
 }
 
 export function fmtMoney(value: number | null | undefined, digits = 0): string {
@@ -56,6 +60,19 @@ export function fmtDate(value: string | Date | null | undefined): string {
   const d = typeof value === 'string' ? new Date(value) : value
   if (Number.isNaN(d.getTime())) return noData()
   return d.toLocaleDateString(tag(), { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
+export function fmtDateTime(value: string | Date | null | undefined): string {
+  if (!value) return noData()
+  const d = typeof value === 'string' ? new Date(value) : value
+  if (Number.isNaN(d.getTime())) return noData()
+  return d.toLocaleString(tag(), {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 export function fmtDateShort(value: string | Date | null | undefined): string {

@@ -51,6 +51,12 @@ Ukrainian**, switched in the topbar. Reference UI:
    where the prototype has them, and three explicit states: loading (skeleton),
    empty («Нічого не знайдено — послабте фільтри.»), error (message + retry).
    Row click → detail; on narrow screens keep company + weight + status.
+   **Every data table lives in `ScrollTable.vue`**: a viewport-bound scroll box with a sticky
+   header and a footer line («Показано 50 із 1 240 — прокрутіть далі» / «Кінець списку ·
+   всього N»). Unbounded lists (ledger, sessions) page from the server with
+   `usePagedList()` over `?limit=&offset=` + `X-Total-Count` (`core/paging.py`); bounded lists
+   (100-company universe, calendar window) render in chunks with `useChunked()`. Never mount
+   thousands of rows at once and never paginate with numbered pages.
 10. **Accessibility**: labels on every input, `aria-label` on icon buttons, visible
     `:focus-visible`, dialogs with `role="dialog" aria-modal`, colour always paired with
     a word or icon, tooltips never hover-only (also on focus / click).

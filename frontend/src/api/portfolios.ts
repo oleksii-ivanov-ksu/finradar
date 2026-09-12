@@ -39,8 +39,25 @@ export const portfoliosApi = {
     api
       .get<PortfolioReport>(`/portfolios/${id}/report/`, { params: { as_of: asOf ?? undefined } })
       .then((r) => r.data),
-  transactions: (id: string) =>
-    api.get<Transaction[]>(`/portfolios/${id}/transactions/`).then((r) => r.data),
+  transactions: (id: string, limit?: number, offset = 0) =>
+    api
+      .get<Transaction[]>(`/portfolios/${id}/transactions/`, {
+        params: limit ? { limit, offset } : {},
+      })
+      .then((r) => ({
+        results: r.data,
+        total: Number(r.headers['x-total-count'] ?? r.data.length),
+      })),
+  transactionSummary: (id: string) =>
+    api
+      .get<{
+        deposited: string
+        dividends: string
+        fees: string
+        count_this_year: number
+        total: number
+      }>(`/portfolios/${id}/transactions/summary/`)
+      .then((r) => r.data),
   addTransaction: (id: string, data: NewTransaction) =>
     api.post<Transaction>(`/portfolios/${id}/transactions/`, data).then((r) => r.data),
   proposals: (id: string) =>

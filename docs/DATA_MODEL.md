@@ -21,7 +21,8 @@
 | Transaction | `Transaction` (kind buy/sell/dividend/deposit/withdrawal/fee, quantity, price, amount = вплив на готівку, fee, cash_after, executed_at, import_id) | `portfolios` | 4 ✅ |
 | ProposalVersion | `ProposalVersion` (portfolio, profile_version, as_of, params, universe, base/target weights %, reasons[{ticker, status, view_id, delta_pp}], constraints report, metrics, status queued/running/ready/failed/stale, portfolio_snapshot_at, expires_at) | `portfolios` | 5 ✅ |
 | Decision | `Decision` (proposal, user, action accept/reject/defer/restore, reason); accept встановлює `Portfolio.active_proposal`, угод не створює | `portfolios` | 5 ✅ |
-| ChatSession / ChatMessage | `ChatSession` (user, portfolio, as_of, title), `ChatMessage` (role, text, citations [{view_id, ticker, filing, quote, position}], model, tokens, context_digest) | `assistant` | 7 ✅ |
+| ChatSession / ChatMessage | `ChatSession` (user, portfolio, as_of, title), `ChatMessage` (role, text — може бути порожнім, blocks [{type, id, data, meta}] — упорядкований список для рендеру: text/citations/proposal_summary/weights_table/metrics_compare/position_list/profile_card/operation_receipt/pending_action/chart/link/notice/quick_replies, citations [{view_id, ticker, filing, quote, position}] (сумісність), tool_calls [{name, ms, ok, error?}] — аудит, model, tokens, context_digest) | `assistant` | 7 ✅ / 9 ✅ |
+| AssistantAction | `AssistantAction` (session, message, user, portfolio, tool `propose_*`, args — нормалізовані, args_hash = sha256(canonical JSON), preview {title_key, params, preview, blockers, raw_args, language}, risk low/medium/high, status pending/running/executed/cancelled/expired/failed/superseded, result, error, idempotency_key, expires_at = +15 хв, confirmed_at, finished_at) — операційний аудит «хто, що, з якими аргументами підтвердив і що зробила система»; одна pending-дія на сесію | `assistant` | 9 ✅ |
 | InteractionEvent | `InteractionEvent` (research_id = хеш, action, payload без PII, experiment/condition/scenario, ui_version, client_time) — зберігається лише за `research_consent` | `research` | 8 ✅ |
 | CorporateEvent | `CorporateEvent` (instrument?, kind earnings/dividend/macro, date, title, impact, payload) | `market` | 8 ✅ |
 | Notification | `Notification` (user, portfolio, kind new_signal/proposal_ready/…, title, text, payload, dedupe_key, read_at) | `portfolios` | 8 ✅ |
@@ -57,7 +58,6 @@
   (SEC-дата лишається у `published_at`), тому історичний знімок за період паузи їх не
   показує — система їх тоді справді не бачила. Новини провайдер не архівує: частина `news`
   завжди часткова.
-
 
 ## Конвеєр аналізу (етап 3)
 

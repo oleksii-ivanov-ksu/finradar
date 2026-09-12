@@ -47,7 +47,9 @@ function better(row: MetricsCompareRow): string {
 <template>
   <table class="tbl cmp">
     <caption class="visually-hidden">
-      {{ t('optimize.effect') }}
+      {{
+        t('optimize.effect')
+      }}
     </caption>
     <thead>
       <tr>

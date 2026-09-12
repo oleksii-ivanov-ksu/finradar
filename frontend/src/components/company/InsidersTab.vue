@@ -5,10 +5,13 @@ import { useI18n } from 'vue-i18n'
 import type { InsiderStat, InsiderTrade } from '@/api/types'
 import ApexChart from '@/components/ApexChart.vue'
 import InfoTip from '@/components/InfoTip.vue'
+import ScrollTable from '@/components/ScrollTable.vue'
+import { useChunked } from '@/composables/usePagedList'
 import { fmtDate, fmtMoney, fmtNumber, noData } from '@/utils/format'
 
 const props = defineProps<{ trades: InsiderTrade[]; stats: InsiderStat[] }>()
 const { t } = useI18n()
+const chunked = useChunked(() => props.trades, 50)
 
 const quarters = computed(() =>
   [...props.stats].sort((a, b) => a.year - b.year || a.quarter - b.quarter).slice(-8),
@@ -109,7 +112,13 @@ const kindLabel = (tr: InsiderTrade) =>
         <div class="card-title">{{ t('company.insiderTrades') }}</div>
         <span class="xs mut">{{ t('company.form4') }}</span>
       </div>
-      <div style="overflow-x: auto; max-height: 520px; overflow-y: auto">
+      <ScrollTable
+        :shown="chunked.items.value.length"
+        :total="chunked.total.value"
+        :has-more="chunked.hasMore.value"
+        max-height="520px"
+        @more="chunked.more"
+      >
         <table class="tbl">
           <thead>
             <tr>
@@ -124,7 +133,7 @@ const kindLabel = (tr: InsiderTrade) =>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(tr, i) in trades" :key="i">
+            <tr v-for="(tr, i) in chunked.items.value" :key="i">
               <td class="sm">{{ fmtDate(tr.filing_date) }}</td>
               <td class="sm">
                 <b>{{ tr.reporting_name }}</b>
@@ -159,7 +168,7 @@ const kindLabel = (tr: InsiderTrade) =>
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <div class="card-f">{{ t('company.insidersFooter') }}</div>
     </div>
   </div>

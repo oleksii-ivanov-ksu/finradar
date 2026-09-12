@@ -30,6 +30,7 @@ import SegmentsTab from '@/components/company/SegmentsTab.vue'
 import EvidenceQuote from '@/components/EvidenceQuote.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import ScrollTable from '@/components/ScrollTable.vue'
 import SentimentBadge from '@/components/SentimentBadge.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import InfoTip from '@/components/InfoTip.vue'
@@ -38,6 +39,7 @@ import SubNav from '@/components/SubNav.vue'
 import TradingViewChart from '@/components/TradingViewChart.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
 import { useAsync } from '@/composables/useAsync'
+import { useChunked } from '@/composables/usePagedList'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import {
@@ -66,6 +68,8 @@ const search = ref('')
 const ticker = computed(() => String(route.params.ticker ?? '').toUpperCase())
 const instrument = useAsync<InstrumentDetail>(() => marketApi.instrument(ticker.value))
 const views = ref<InvestmentView[]>([])
+/** The full signal history scrolls inside a viewport-bound box, 30 rows a chunk. */
+const viewsChunked = useChunked(() => views.value, 30)
 const filings = ref<Filing[]>([])
 const fundamentals = ref<FundamentalRecord[]>([])
 const estimates = ref<AnalystEstimate[]>([])
@@ -741,7 +745,13 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
         <div class="card-title">{{ t('company.allReports') }}</div>
         <span class="xs mut">{{ t('company.clickRow') }}</span>
       </div>
-      <div style="overflow-x: auto">
+      <ScrollTable
+        :shown="viewsChunked.items.value.length"
+        :total="viewsChunked.total.value"
+        :has-more="viewsChunked.hasMore.value"
+        max-height="calc(100vh - 280px)"
+        @more="viewsChunked.more"
+      >
         <table class="tbl">
           <thead>
             <tr>
@@ -756,7 +766,7 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
             </tr>
           </thead>
           <tbody>
-            <template v-for="v in views" :key="v.id">
+            <template v-for="v in viewsChunked.items.value" :key="v.id">
               <tr class="rowlink" @click="toggle(v)">
                 <td>
                   <span class="xs mut">{{ expanded === v.id ? '▾' : '▸' }}</span>
@@ -797,7 +807,7 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <div class="card-f">{{ t('company.factsFooter') }}</div>
     </div>
 
@@ -1173,7 +1183,13 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
             <div class="card-title">{{ t('company.recentGrades') }}</div>
             <span class="xs mut">{{ t('company.byFirm') }}</span>
           </div>
-          <div style="overflow-x: auto; max-height: 300px; overflow-y: auto">
+          <ScrollTable
+            :shown="consensus?.recent_grades?.length ?? 0"
+            :total="consensus?.recent_grades?.length ?? 0"
+            :has-more="false"
+            max-height="300px"
+            min-height="0"
+          >
             <table class="tbl">
               <thead>
                 <tr>
@@ -1205,7 +1221,7 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
                 </tr>
               </tbody>
             </table>
-          </div>
+          </ScrollTable>
         </div>
       </div>
 

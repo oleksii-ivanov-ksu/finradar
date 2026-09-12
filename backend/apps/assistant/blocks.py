@@ -35,6 +35,8 @@ ALLOWED_ROUTES = frozenset(
         "report",
         "risk-profile",
         "sofia",
+        "news",
+        "markets",
     }
 )
 SCREENS = {
@@ -48,6 +50,8 @@ SCREENS = {
     "company": {"name": "company", "params": {}},
     "risk-profile": {"name": "risk-profile", "params": {}},
     "report": {"name": "report", "params": {}},
+    "news": {"name": "news", "params": {}},
+    "markets": {"name": "markets", "params": {}},
 }
 METRIC_ROWS = (
     ("expected_return_pct", "expected_return_{}_pct", "higher", 1, "pct"),

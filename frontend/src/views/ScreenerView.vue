@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconSearch } from '@tabler/icons-vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -10,9 +10,11 @@ import type { Instrument, InvestmentView } from '@/api/types'
 import PageHeader from '@/components/PageHeader.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
 import SentimentBadge from '@/components/SentimentBadge.vue'
+import ScrollTable from '@/components/ScrollTable.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
 import { useAsync } from '@/composables/useAsync'
+import { useChunked } from '@/composables/usePagedList'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate, fmtMoney } from '@/utils/format'
@@ -78,6 +80,9 @@ const rows = computed(() => {
     return (ka < kb ? -1 : ka > kb ? 1 : 0) * sortDir.value
   })
 })
+/** Mount rows in chunks of 50 while scrolling; any filter or sort change rewinds. */
+const chunked = useChunked(() => rows.value, 50)
+watch([search, sector, sign, confidence, inPortfolio, sortKey, sortDir], chunked.reset)
 function sortBy(k: typeof sortKey.value) {
   if (sortKey.value === k) sortDir.value = sortDir.value === 1 ? -1 : 1
   else {
@@ -151,7 +156,12 @@ function toggleAll() {
       :empty-text="t('common.notFound')"
       @retry="data.run()"
     >
-      <div style="overflow-x: auto">
+      <ScrollTable
+        :shown="chunked.items.value.length"
+        :total="chunked.total.value"
+        :has-more="chunked.hasMore.value"
+        @more="chunked.more"
+      >
         <table class="tbl">
           <thead>
             <tr>
@@ -180,7 +190,7 @@ function toggleAll() {
           </thead>
           <tbody>
             <tr
-              v-for="i in rows"
+              v-for="i in chunked.items.value"
               :key="i.id"
               class="rowlink"
               @click="router.push({ name: 'company', params: { ticker: i.ticker } })"
@@ -237,7 +247,7 @@ function toggleAll() {
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
     </StateBlock>
     <div class="card-f">{{ t('screener.footer') }}</div>
   </div>

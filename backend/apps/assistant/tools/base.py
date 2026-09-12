@@ -149,8 +149,10 @@ class ToolSpec:
         """OpenAI-style function declaration."""
         parameters = self.args_model.model_json_schema()
         parameters.pop("title", None)
-        for prop in parameters.get("properties", {}).values():
-            prop.pop("title", None)
+        parameters["properties"] = {
+            name: _simplify_property(prop)
+            for name, prop in parameters.get("properties", {}).items()
+        }
         parameters.setdefault("type", "object")
         parameters["additionalProperties"] = False
         return {
@@ -161,6 +163,22 @@ class ToolSpec:
                 "parameters": parameters,
             },
         }
+
+
+def _simplify_property(prop: dict[str, Any]) -> dict[str, Any]:
+    """Flatten ``anyOf [T, null]`` into ``T``: providers' function calling dislikes unions."""
+    prop = dict(prop)
+    prop.pop("title", None)
+    options = prop.pop("anyOf", None)
+    if options:
+        real = [o for o in options if o.get("type") != "null"]
+        if len(real) == 1:
+            prop = {**real[0], **prop}
+    if prop.get("default") is None:
+        prop.pop("default", None)
+    if prop.get("type") == "array" and isinstance(prop.get("items"), dict):
+        prop["items"] = _simplify_property(prop["items"])
+    return prop
 
 
 def sanitize_for_model(text: str | None, limit: int = 400) -> str:

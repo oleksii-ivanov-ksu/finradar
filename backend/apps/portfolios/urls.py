@@ -18,6 +18,11 @@ urlpatterns = [
         views.TransactionListCreateView.as_view(),
         name="portfolio-transactions",
     ),
+    path(
+        "<uuid:pk>/transactions/summary/",
+        views.TransactionSummaryView.as_view(),
+        name="transaction-summary",
+    ),
     path("<uuid:pk>/proposals/", views.ProposalListCreateView.as_view(), name="proposal-list"),
     path(
         "<uuid:pk>/proposals/<uuid:proposal_id>/",

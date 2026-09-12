@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 23:50+0000\n"
+"POT-Creation-Date: 2026-09-12 14:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,9 +23,6 @@ msgstr ""
 msgid "This company has no parsed report yet."
 msgstr "У компанії ще немає розібраного звіту."
 
-msgid "General questions"
-msgstr "Загальні питання"
-
 msgid "Empty question."
 msgstr "Порожнє запитання."
 
@@ -33,11 +30,83 @@ msgstr "Порожнє запитання."
 msgid "The assistant is temporarily unavailable (%(err)s)."
 msgstr "Помічниця тимчасово недоступна (%(err)s)."
 
+#, python-format
+msgid ""
+"Recorded a %(kind)s operation in the demo ledger. Cash is now %(cash)s. "
+"Target weights did not change; the latest proposal may now be stale."
+msgstr ""
+"Записала операцію (%(kind)s) у демо-журнал. Готівка тепер %(cash)s. Цільові "
+"частки не змінилися; остання пропозиція може бути застарілою."
+
+#, python-format
+msgid ""
+"The proposal is computed: %(sell)s positions to sell, %(buy)s to buy, "
+"turnover %(turnover)s. Return per unit of risk: %(rpr)s. It is not accepted "
+"yet — this is a plan of target weights, not trades."
+msgstr ""
+"Пропозицію обчислено: продати %(sell)s позицій, купити %(buy)s, оборот "
+"%(turnover)s. Дохідність на одиницю ризику: %(rpr)s. Її ще не прийнято — це "
+"план цільових часток, а не угоди."
+
+msgid ""
+"The proposal is now the target for this portfolio. Only target weights "
+"changed; no trades were created."
+msgstr ""
+"Пропозиція тепер є ціллю для цього портфеля. Змінилися лише цільові частки; "
+"жодних угод не створено."
+
+msgid "The proposal is rejected. You can restore it later."
+msgstr "Пропозицію відхилено. Її можна повернути пізніше."
+
+msgid "The decision is recorded."
+msgstr "Рішення записано."
+
+msgid "Done."
+msgstr "Готово."
+
+msgid "The action changed; please review it again."
+msgstr "Дія змінилася; перегляньте її ще раз."
+
+msgid "Please acknowledge this action first."
+msgstr "Спочатку підтвердьте, що розумієте цю дію."
+
+msgid "This action cannot be executed now."
+msgstr "Цю дію зараз неможливо виконати."
+
+msgid "Too many confirmations; try later."
+msgstr "Забагато підтверджень; спробуйте пізніше."
+
+#, fuzzy
+#| msgid "This company has no parsed report yet."
+msgid "This action is no longer supported."
+msgstr "У компанії ще немає розібраного звіту."
+
+msgid "This action is no longer pending."
+msgstr "Ця дія вже не очікує підтвердження."
+
+#, python-format
+msgid "Too many questions in a row. You can ask again in %(seconds)s s."
+msgstr "Забагато запитань поспіль. Знову запитати можна через %(seconds)s с."
+
+#, python-format
+msgid ""
+"The weekly limit of %(limit)s questions is used up. You can ask again on "
+"%(date)s."
+msgstr ""
+"Тижневий ліміт у %(limit)s запитань вичерпано. Знову звернутися можна "
+"%(date)s."
+
 msgid "Earnings report"
 msgstr "Звіт про прибутки"
 
 msgid "Dividend"
 msgstr "Дивіденд"
+
+msgid "Stock split"
+msgstr "Дроблення акцій"
+
+msgid "Material event (8-K)"
+msgstr "Суттєва подія (8-K)"
 
 msgid "Macro event"
 msgstr "Макроподія"
@@ -136,7 +205,8 @@ msgid "Optimization needs at least two allowed positions."
 msgstr "Для оптимізації потрібно щонайменше дві дозволені позиції."
 
 msgid "Not enough price history to estimate risk (60+ trading days needed)."
-msgstr "Недостатньо історії цін для оцінки ризику (потрібно 60+ торгових днів)."
+msgstr ""
+"Недостатньо історії цін для оцінки ризику (потрібно 60+ торгових днів)."
 
 msgid "no fresh report — not lifted"
 msgstr "немає свіжого звіту — не підвищено"
@@ -152,6 +222,9 @@ msgstr "враховано"
 
 msgid "excluded by profile — weight 0"
 msgstr "виключено профілем — вага 0"
+
+msgid "removed by you — sell all"
+msgstr "прибрано вами — продати все"
 
 msgid "no price history — not included"
 msgstr "немає історії цін — не включено"
@@ -263,7 +336,8 @@ msgstr "3–10 років"
 msgid "Over 10 years"
 msgstr "Понад 10 років"
 
-#, no-python-format
+#, fuzzy, python-format
+#| msgid "The portfolio fell 20% in a month. What would you do?"
 msgid "The portfolio fell 20% in a month. What would you do?"
 msgstr "Портфель впав на 20% за місяць. Що ви зробите?"
 
@@ -359,7 +433,8 @@ msgstr "немає"
 msgid "hard constraints: weight = 0"
 msgstr "жорсткі обмеження: вага = 0"
 
-#, no-python-format
+#, fuzzy, python-format
+#| msgid "Reaction to a −20% drawdown"
 msgid "Reaction to a −20% drawdown"
 msgstr "Реакція на просадку −20%"
 
@@ -368,6 +443,9 @@ msgstr "стрес-тест + сповіщення при перевищенні
 
 msgid "The profile is not filled in yet."
 msgstr "Профіль ще не заповнено."
+
+#~ msgid "General questions"
+#~ msgstr "Загальні питання"
 
 #~ msgid "medium"
 #~ msgstr "середня"
@@ -392,6 +470,3 @@ msgstr "Профіль ще не заповнено."
 
 #~ msgid "buy more"
 #~ msgstr "докупити"
-
-msgid "removed by you — sell all"
-msgstr "прибрано вами — продати все"

@@ -1,7 +1,10 @@
 from datetime import date, timedelta
+from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Sum
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import generics, status
 from rest_framework.request import Request
@@ -35,6 +38,7 @@ from apps.portfolios.tasks import compute_proposal
 from apps.users.services import ProfileService
 from core import idempotency
 from core.cache import bump, cached, versioned_key
+from core.paging import slice_page
 
 
 def _portfolio(request: Request, pk) -> Portfolio:
@@ -127,14 +131,34 @@ class PortfolioHistoryView(APIView):
         return Response(cached(key, 600, produce))
 
 
-class TransactionListCreateView(APIView):
+class TransactionSummaryView(APIView):
+    """Ledger aggregates for the Operations screen (the table itself is paged)."""
+
     def get(self, request: Request, pk) -> Response:
         portfolio = _portfolio(request, pk)
+        rows = portfolio.transactions
+        year = timezone.now().year
+        deposited = rows.filter(kind="deposit").aggregate(s=Sum("amount"))["s"] or Decimal("0")
+        dividends = rows.filter(kind="dividend").aggregate(s=Sum("amount"))["s"] or Decimal("0")
+        fees = rows.aggregate(s=Sum("fee"))["s"] or Decimal("0")
+        fee_rows = rows.filter(kind="fee").aggregate(s=Sum("amount"))["s"] or Decimal("0")
         return Response(
-            TransactionSerializer(
-                portfolio.transactions.select_related("instrument"), many=True
-            ).data
+            {
+                "deposited": str(deposited),
+                "dividends": str(dividends),
+                "fees": str(fees - fee_rows),
+                "count_this_year": rows.filter(executed_at__year=year).count(),
+                "total": rows.count(),
+            }
         )
+
+
+class TransactionListCreateView(APIView):
+    def get(self, request: Request, pk) -> Response:
+        """``?limit=&offset=`` page of the ledger (newest first); ``X-Total-Count`` = size."""
+        portfolio = _portfolio(request, pk)
+        page = slice_page(request, portfolio.transactions.select_related("instrument"))
+        return Response(TransactionSerializer(page.rows, many=True).data, headers=page.headers)
 
     def post(self, request: Request, pk) -> Response:
         portfolio = _portfolio(request, pk)

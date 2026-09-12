@@ -41,7 +41,9 @@
     "serverUnavailable": "Server unavailable.",
     "genericError": "Something went wrong. Please try again.",
     "appTitle": "FinRadar — filing signals for your portfolio",
-    "whatIsThis": "What is this?"
+    "whatIsThis": "What is this?",
+    "shownOf": "Shown {n} of {total} — scroll for more",
+    "listEnd": "End of list · {total} in total"
   },
   "nav": {
     "portfolio": "Portfolio",
@@ -917,7 +919,9 @@
       "calendar": "Open the calendar",
       "company": "Open the company page",
       "risk_profile": "Open the risk profile",
-      "report": "Open the report"
+      "report": "Open the report",
+      "news": "Open the news",
+      "markets": "Open the markets"
     },
     "chart": {
       "viewBps": "Filing signal, bps",
@@ -1095,7 +1099,28 @@
         "quantity": "Qty",
         "price": "Price, $",
         "amount": "Amount, $"
+      },
+      "news": {
+        "title": "Recent headlines",
+        "footer": "Headlines from the data provider. The system does not analyse news; it never enters the filing signals or the optimiser."
       }
+    },
+    "quota": {
+      "remaining": "{n} of {limit} questions left this week",
+      "minute": "Too many questions in a row. You can ask again in {seconds} s.",
+      "week": "The weekly limit of {limit} questions is used up. You can ask again on {date}."
+    },
+    "moreChats": "{n} more — scroll to load",
+    "tabs": {
+      "chat": "Chat",
+      "history": "History ({n})",
+      "historyShort": "History"
+    },
+    "history": {
+      "title": "Conversation",
+      "messages": "Messages",
+      "last": "Last activity",
+      "asOf": "Data as of"
     }
   },
   "notifications": {

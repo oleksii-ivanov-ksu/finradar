@@ -9,7 +9,17 @@ from rest_framework.views import APIView
 from apps.research.models import InteractionEvent, research_id_for
 from apps.research.serializers import EventBatchSerializer
 
-_FORBIDDEN_KEYS = {"email", "name", "display_name", "password", "token"}
+_FORBIDDEN_KEYS = {
+    "email",
+    "name",
+    "display_name",
+    "password",
+    "token",
+    "amount",
+    "cash",
+    "price",
+    "note",
+}
 
 
 def _scrub(payload: dict) -> dict:
