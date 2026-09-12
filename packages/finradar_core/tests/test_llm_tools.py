@@ -31,7 +31,9 @@ def test_response_conversion_extracts_tool_calls():
                     tool_calls=[
                         SimpleNamespace(
                             id="call_1",
-                            function=SimpleNamespace(name="get_proposal", arguments='{"which":"latest"}'),
+                            function=SimpleNamespace(
+                                name="get_proposal", arguments='{"which":"latest"}'
+                            ),
                         )
                     ],
                 ),

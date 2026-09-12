@@ -13,6 +13,7 @@ from apps.market.models import (
     EconomicIndicator,
     Instrument,
     MarketRiskPremium,
+    NewsItem,
     SectorSnapshot,
     TreasuryRate,
 )
@@ -21,10 +22,16 @@ from apps.market.serializers import (
     AnalystEstimateSerializer,
     CorporateEventSerializer,
     FilingSerializer,
+    FinancialMetricRecordSerializer,
     FundamentalRecordSerializer,
+    InsiderStatSerializer,
+    InsiderTradeSerializer,
     InstrumentDetailSerializer,
     InstrumentListSerializer,
+    MetricsSnapshotSerializer,
+    NewsItemSerializer,
     PriceBarSerializer,
+    RevenueSegmentSerializer,
     SectorSnapshotSerializer,
     TreasuryRateSerializer,
 )
@@ -286,3 +293,68 @@ class EconomicIndicatorView(APIView):
                 else None,
             }
         )
+
+
+class InstrumentMetricsView(APIView):
+    """TTM snapshot (key figures, scores, provider DCF/rating, facts, peers) and the
+    point-in-time quarterly history of key metrics / ratios / growth."""
+
+    def get(self, request: Request, ticker: str) -> Response:
+        instrument = _instrument_or_404(ticker)
+        snapshot = getattr(instrument, "metrics_snapshot", None)
+        history = instrument.metric_records.filter(period_type="quarter").order_by(
+            "kind", "period_end"
+        )
+        return Response(
+            {
+                "snapshot": MetricsSnapshotSerializer(snapshot).data if snapshot else None,
+                "history": FinancialMetricRecordSerializer(history, many=True).data,
+            }
+        )
+
+
+class InstrumentSegmentsView(APIView):
+    def get(self, request: Request, ticker: str) -> Response:
+        instrument = _instrument_or_404(ticker)
+        rows = instrument.revenue_segments.order_by("kind", "period_end")
+        return Response(RevenueSegmentSerializer(rows, many=True).data)
+
+
+class InstrumentInsidersView(APIView):
+    def get(self, request: Request, ticker: str) -> Response:
+        instrument = _instrument_or_404(ticker)
+        return Response(
+            {
+                "trades": InsiderTradeSerializer(
+                    instrument.insider_trades.order_by("-filing_date")[:100], many=True
+                ).data,
+                "stats": InsiderStatSerializer(
+                    instrument.insider_stats.order_by("-year", "-quarter")[:12], many=True
+                ).data,
+            }
+        )
+
+
+class InstrumentNewsView(APIView):
+    """``?kind=press|news`` — headline-level items, newest first (title + link only)."""
+
+    def get(self, request: Request, ticker: str) -> Response:
+        instrument = _instrument_or_404(ticker)
+        rows = instrument.news.order_by("-published_at")
+        if request.query_params.get("kind") in ("press", "news"):
+            rows = rows.filter(kind=request.query_params["kind"])
+        return Response(NewsItemSerializer(rows[:60], many=True).data)
+
+
+class NewsFeedView(APIView):
+    """``?tickers=A,B&limit=30`` — latest headlines across the given (or all tracked) companies."""
+
+    def get(self, request: Request) -> Response:
+        rows = NewsItem.objects.select_related("instrument").order_by("-published_at")
+        tickers = [t for t in request.query_params.get("tickers", "").upper().split(",") if t]
+        if tickers:
+            rows = rows.filter(instrument__ticker__in=tickers)
+        else:
+            rows = rows.filter(instrument__is_tracked=True)
+        limit = min(int(request.query_params.get("limit", 30)), 200)
+        return Response(NewsItemSerializer(rows[:limit], many=True).data)

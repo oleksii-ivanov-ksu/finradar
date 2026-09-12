@@ -1,4 +1,5 @@
 from apps.market.services.calendar_service import CalendarService
+from apps.market.services.company_data_service import KEY_FIGURES, CompanyDataService
 from apps.market.services.consensus_service import AnalystConsensusService
 from apps.market.services.estimate_service import EstimateService
 from apps.market.services.filing_service import FilingService
@@ -12,6 +13,8 @@ from apps.market.services.price_service import PriceService
 from apps.market.services.quote_service import QuoteService
 
 __all__ = [
+    "KEY_FIGURES",
+    "CompanyDataService",
     "UniverseHygieneService",
     "QuoteService",
     "MarketHoursService",

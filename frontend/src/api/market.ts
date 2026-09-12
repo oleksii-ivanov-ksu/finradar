@@ -12,6 +12,12 @@ import type {
   MacroResponse,
   SectorSnapshot,
   TreasuryResponse,
+  FinancialMetricRecord,
+  InsiderStat,
+  InsiderTrade,
+  MetricsSnapshot,
+  NewsItem,
+  RevenueSegment,
 } from '@/api/types'
 
 export interface InstrumentQuery {
@@ -65,6 +71,30 @@ export const marketApi = {
   macro: (names: string[], days = 3650) =>
     api
       .get<MacroResponse>('/market/macro/indicators/', { params: { names: names.join(','), days } })
+      .then((r) => r.data),
+  metrics: (ticker: string) =>
+    api
+      .get<{
+        snapshot: MetricsSnapshot | null
+        history: FinancialMetricRecord[]
+      }>(`/market/instruments/${ticker}/metrics/`)
+      .then((r) => r.data),
+  segments: (ticker: string) =>
+    api.get<RevenueSegment[]>(`/market/instruments/${ticker}/segments/`).then((r) => r.data),
+  insiders: (ticker: string) =>
+    api
+      .get<{
+        trades: InsiderTrade[]
+        stats: InsiderStat[]
+      }>(`/market/instruments/${ticker}/insiders/`)
+      .then((r) => r.data),
+  news: (ticker: string, kind?: 'press' | 'news') =>
+    api
+      .get<NewsItem[]>(`/market/instruments/${ticker}/news/`, { params: kind ? { kind } : {} })
+      .then((r) => r.data),
+  newsFeed: (tickers: string[], limit = 30) =>
+    api
+      .get<NewsItem[]>('/market/news/', { params: { tickers: tickers.join(','), limit } })
       .then((r) => r.data),
   sectors: () => api.get<{ sectors: string[] }>('/market/sectors/').then((r) => r.data.sectors),
 }

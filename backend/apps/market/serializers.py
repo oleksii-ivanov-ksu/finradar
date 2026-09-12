@@ -6,10 +6,16 @@ from apps.market.models import (
     CorporateEvent,
     EconomicIndicator,
     Filing,
+    FinancialMetricRecord,
     FundamentalRecord,
+    InsiderStat,
+    InsiderTrade,
     Instrument,
     InstrumentQuote,
+    MetricsSnapshot,
+    NewsItem,
     PriceBar,
+    RevenueSegment,
     SectorSnapshot,
     TreasuryRate,
 )
@@ -298,4 +304,106 @@ class EconomicIndicatorSerializer(serializers.ModelSerializer):
     class Meta:
         model = EconomicIndicator
         fields = ["name", "date", "value"]
+        read_only_fields = fields
+
+
+class MetricsSnapshotSerializer(serializers.ModelSerializer):
+    key_figures = serializers.SerializerMethodField()
+
+    @staticmethod
+    def get_key_figures(row: MetricsSnapshot) -> dict:
+        from apps.market.services import KEY_FIGURES
+
+        merged = {**row.key_metrics_ttm, **row.ratios_ttm}
+        return {ours: merged.get(theirs) for theirs, ours in KEY_FIGURES.items()}
+
+    class Meta:
+        model = MetricsSnapshot
+        fields = [
+            "key_figures",
+            "scores",
+            "dcf",
+            "rating",
+            "shares",
+            "employees",
+            "sec_profile",
+            "peers",
+            "retrieved_at",
+        ]
+        read_only_fields = fields
+
+
+class FinancialMetricRecordSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FinancialMetricRecord
+        fields = [
+            "kind",
+            "period_type",
+            "fiscal_year",
+            "fiscal_period",
+            "period_end",
+            "available_at",
+            "values",
+        ]
+        read_only_fields = fields
+
+
+class RevenueSegmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RevenueSegment
+        fields = [
+            "kind",
+            "period_type",
+            "fiscal_year",
+            "fiscal_period",
+            "period_end",
+            "currency",
+            "data",
+        ]
+        read_only_fields = fields
+
+
+class InsiderTradeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InsiderTrade
+        fields = [
+            "filing_date",
+            "transaction_date",
+            "reporting_name",
+            "type_of_owner",
+            "transaction_type",
+            "acquisition_or_disposition",
+            "direct_or_indirect",
+            "form_type",
+            "securities_transacted",
+            "price",
+            "securities_owned",
+            "security_name",
+            "url",
+        ]
+        read_only_fields = fields
+
+
+class InsiderStatSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InsiderStat
+        fields = [
+            "year",
+            "quarter",
+            "acquired_transactions",
+            "disposed_transactions",
+            "total_acquired",
+            "total_disposed",
+            "total_purchases",
+            "total_sales",
+        ]
+        read_only_fields = fields
+
+
+class NewsItemSerializer(serializers.ModelSerializer):
+    ticker = serializers.CharField(source="instrument.ticker", read_only=True, default=None)
+
+    class Meta:
+        model = NewsItem
+        fields = ["ticker", "kind", "published_at", "publisher", "site", "title", "url", "image"]
         read_only_fields = fields

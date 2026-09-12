@@ -10,6 +10,7 @@ from apps.market.models import Filing, Instrument, QualityStatus
 from apps.market.services import (
     AnalystConsensusService,
     CalendarService,
+    CompanyDataService,
     EstimateService,
     FilingService,
     FundamentalService,
@@ -244,3 +245,32 @@ def sync_calendar_feeds(self) -> dict[str, int]:
 @shared_task(name="market.universe_hygiene")
 def universe_hygiene() -> dict[str, list[str]]:
     return UniverseHygieneService().run(get_fmp_client())
+
+
+@shared_task(
+    name="market.sync_company_data",
+    bind=True,
+    max_retries=2,
+    autoretry_for=RETRYABLE,
+    retry_backoff=60,
+)
+def sync_company_data(self, instrument_id: str, parts: str = "all") -> dict:
+    """Phase-B company context: ``parts`` = all | snapshot | history | segments | insiders | news."""
+    instrument = Instrument.objects.get(id=instrument_id)
+    client = get_fmp_client()
+    service = CompanyDataService()
+    if parts == "all":
+        result = service.sync_all(instrument, client)
+    else:
+        result = {parts: getattr(service, f"sync_{parts}")(instrument, client)}
+    bump("market")
+    return result
+
+
+@shared_task(name="market.sync_company_data_all")
+def sync_company_data_all(parts: str = "all") -> int:
+    count = 0
+    for instrument in _tracked_instruments().filter(is_etf=False):
+        sync_company_data.delay(str(instrument.id), parts)
+        count += 1
+    return count

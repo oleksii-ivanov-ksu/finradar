@@ -130,6 +130,10 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
+    "DEFAULT_THROTTLE_RATES": {
+        "assistant_messages": env("ASSISTANT_MESSAGES_RATE", default="30/hour"),
+        "assistant_confirm": env("ASSISTANT_CONFIRM_RATE", default="10/hour"),
+    },
 }
 SPECTACULAR_SETTINGS = {
     "TITLE": "FinRadar API",
@@ -159,6 +163,7 @@ CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 # Bulk ingest (downloads, LLM runs) never blocks user-facing computations (proposals).
 CELERY_TASK_DEFAULT_QUEUE = "default"
 CELERY_TASK_ROUTES = {
+    "assistant.finish_action": {"queue": "default"},
     "market.sync_instrument_list": {"queue": "ingest"},
     "market.sync_universe": {"queue": "ingest"},
     "market.sync_prices": {"queue": "ingest"},
@@ -173,6 +178,8 @@ CELERY_TASK_ROUTES = {
     "market.sync_macro": {"queue": "ingest"},
     "market.sync_calendar_feeds": {"queue": "ingest"},
     "market.universe_hygiene": {"queue": "ingest"},
+    "market.sync_company_data": {"queue": "ingest"},
+    "market.sync_company_data_all": {"queue": "ingest"},
     "analysis.generate_view_for_filing": {"queue": "ingest"},
     "analysis.backfill_views": {"queue": "ingest"},
 }
@@ -184,7 +191,13 @@ FMP_RATE_LIMIT_PER_MINUTE = env("FMP_RATE_LIMIT_PER_MINUTE")
 OPENROUTER_API_KEY = env("OPENROUTER_API_KEY", default="")
 OPENROUTER_BASE_URL = env("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 LLM_PIPELINE_MODEL = env("LLM_PIPELINE_MODEL", default="google/gemini-2.5-flash")
-LLM_ASSISTANT_MODEL = env("LLM_ASSISTANT_MODEL", default="google/gemini-2.5-flash")
+LLM_ASSISTANT_MODEL = env("LLM_ASSISTANT_MODEL", default="google/gemini-3.8-flash")
+LLM_ASSISTANT_FALLBACK_MODEL = env("LLM_ASSISTANT_FALLBACK_MODEL", default="z-ai/glm-5.3-flash")
+LLM_ASSISTANT_TOOLS_ENABLED = env.bool("LLM_ASSISTANT_TOOLS_ENABLED", default=True)
+LLM_ASSISTANT_MAX_STEPS = env.int("LLM_ASSISTANT_MAX_STEPS", default=4)
+# "scoped": amounts reach the model only through the tools that need them (overview, ledger,
+# price, operations); "percent_only": no money at all, ledger actions become links.
+ASSISTANT_MONEY_SCOPE = env("ASSISTANT_MONEY_SCOPE", default="scoped")
 RESEARCH_DATA_DIR = Path("/research-data")
 
 # --- Logging (never log secrets; see core.logging_filters) -------------------

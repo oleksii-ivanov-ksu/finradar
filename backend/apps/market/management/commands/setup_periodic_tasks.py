@@ -25,6 +25,36 @@ SCHEDULE = [
     ("market: macro full refresh", "market.sync_macro", '{"full": true}', ("45", "3", "sun")),
     ("market: calendar feeds", "market.sync_calendar_feeds", "{}", ("0", "5", "*")),
     ("market: universe hygiene", "market.universe_hygiene", "{}", ("30", "4", "mon")),
+    (
+        "market: company news",
+        "market.sync_company_data_all",
+        '{"parts": "news"}',
+        ("0", "*/6", "*"),
+    ),
+    (
+        "market: company insiders",
+        "market.sync_company_data_all",
+        '{"parts": "insiders"}',
+        ("30", "6", "*"),
+    ),
+    (
+        "market: company metrics",
+        "market.sync_company_data_all",
+        '{"parts": "snapshot"}',
+        ("0", "2", "*"),
+    ),
+    (
+        "market: company history + segments",
+        "market.sync_company_data_all",
+        '{"parts": "history"}',
+        ("0", "3", "sat"),
+    ),
+    (
+        "market: company segments",
+        "market.sync_company_data_all",
+        '{"parts": "segments"}',
+        ("30", "3", "sat"),
+    ),
 ]
 
 

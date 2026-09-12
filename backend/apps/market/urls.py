@@ -34,6 +34,27 @@ urlpatterns = [
         views.InstrumentConsensusView.as_view(),
         name="instrument-consensus",
     ),
+    path(
+        "instruments/<str:ticker>/metrics/",
+        views.InstrumentMetricsView.as_view(),
+        name="instrument-metrics",
+    ),
+    path(
+        "instruments/<str:ticker>/segments/",
+        views.InstrumentSegmentsView.as_view(),
+        name="instrument-segments",
+    ),
+    path(
+        "instruments/<str:ticker>/insiders/",
+        views.InstrumentInsidersView.as_view(),
+        name="instrument-insiders",
+    ),
+    path(
+        "instruments/<str:ticker>/news/",
+        views.InstrumentNewsView.as_view(),
+        name="instrument-news",
+    ),
+    path("news/", views.NewsFeedView.as_view(), name="news-feed"),
     path("sectors/", views.SectorListView.as_view(), name="sector-list"),
     path("exchanges/status/", views.ExchangeStatusView.as_view(), name="exchange-status"),
     path("rates/treasury/", views.TreasuryRatesView.as_view(), name="treasury-rates"),

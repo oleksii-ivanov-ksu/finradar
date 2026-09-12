@@ -417,3 +417,151 @@ class BenchmarkSectorWeight(BaseModel):
     class Meta:
         unique_together = [("instrument", "sector")]
         ordering = ["instrument", "-weight_pct"]
+
+
+# --- company data (phase B): metrics, segments, insiders, news ---------------------------
+
+
+class MetricsSnapshot(BaseModel):
+    """Latest provider snapshot per company: TTM key metrics & ratios, scores, provider DCF and
+    rating scorecard, float/employees/SIC facts and peers. A few sortable columns are
+    denormalised for the screener. External context only."""
+
+    instrument = models.OneToOneField(
+        Instrument, on_delete=models.CASCADE, related_name="metrics_snapshot"
+    )
+    key_metrics_ttm = models.JSONField(default=dict, blank=True)
+    ratios_ttm = models.JSONField(default=dict, blank=True)
+    scores = models.JSONField(default=dict, blank=True)  # altmanZScore, piotroskiScore, …
+    dcf = models.JSONField(default=dict, blank=True)  # provider model: dcf, stock price, date
+    rating = models.JSONField(default=dict, blank=True)  # ratings-snapshot scorecard
+    shares = models.JSONField(default=dict, blank=True)  # freeFloat, floatShares, outstanding
+    employees = models.JSONField(default=list, blank=True)  # [{period, count, source}]
+    sec_profile = models.JSONField(default=dict, blank=True)  # sicCode, sicDescription, …
+    peers = models.JSONField(default=list, blank=True)  # [{symbol, name, price, market_cap}]
+    pe_ttm = models.FloatField(null=True, blank=True)
+    dividend_yield_ttm = models.FloatField(null=True, blank=True)  # percent
+    roe_ttm = models.FloatField(null=True, blank=True)  # percent
+    net_margin_ttm = models.FloatField(null=True, blank=True)  # percent
+    retrieved_at = models.DateTimeField()
+
+
+class FinancialMetricRecord(PointInTimeModel, BaseModel):
+    """Quarterly/annual key metrics, ratios and growth as published (point-in-time)."""
+
+    class Kind(models.TextChoices):
+        KEY_METRICS = "key_metrics", "Key metrics"
+        RATIOS = "ratios", "Ratios"
+        GROWTH = "growth", "Growth"
+
+    instrument = models.ForeignKey(
+        Instrument, on_delete=models.CASCADE, related_name="metric_records"
+    )
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    period_type = models.CharField(max_length=8, default="quarter")
+    fiscal_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    fiscal_period = models.CharField(max_length=8, blank=True)
+    values = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        unique_together = [("instrument", "kind", "period_type", "period_end")]
+        ordering = ["instrument", "kind", "-period_end"]
+
+
+class RevenueSegment(PointInTimeModel, BaseModel):
+    """Revenue by product / geography per fiscal period (``data`` = {segment: value})."""
+
+    class Kind(models.TextChoices):
+        PRODUCT = "product", "Product"
+        GEOGRAPHIC = "geographic", "Geographic"
+
+    instrument = models.ForeignKey(
+        Instrument, on_delete=models.CASCADE, related_name="revenue_segments"
+    )
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    period_type = models.CharField(max_length=8, default="annual")
+    fiscal_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    fiscal_period = models.CharField(max_length=8, blank=True)
+    currency = models.CharField(max_length=3, default="USD")
+    data = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        unique_together = [("instrument", "kind", "period_type", "period_end")]
+        ordering = ["instrument", "kind", "-period_end"]
+
+
+class InsiderTrade(BaseModel):
+    """Form 4 rows (FMP ``/insider-trading/search``); ``url`` points to EDGAR."""
+
+    instrument = models.ForeignKey(
+        Instrument, on_delete=models.CASCADE, related_name="insider_trades"
+    )
+    filing_date = models.DateField(db_index=True)
+    transaction_date = models.DateField(null=True, blank=True)
+    reporting_name = models.CharField(max_length=160, blank=True)
+    type_of_owner = models.CharField(max_length=160, blank=True)
+    transaction_type = models.CharField(max_length=64, blank=True)
+    acquisition_or_disposition = models.CharField(max_length=2, blank=True)  # A / D
+    direct_or_indirect = models.CharField(max_length=2, blank=True)
+    form_type = models.CharField(max_length=8, blank=True)
+    securities_transacted = models.FloatField(null=True, blank=True)
+    price = models.FloatField(null=True, blank=True)
+    securities_owned = models.FloatField(null=True, blank=True)
+    security_name = models.CharField(max_length=120, blank=True)
+    url = models.URLField(max_length=400, blank=True)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [
+            (
+                "instrument",
+                "filing_date",
+                "reporting_name",
+                "transaction_type",
+                "securities_transacted",
+                "price",
+            )
+        ]
+        ordering = ["-filing_date"]
+
+
+class InsiderStat(BaseModel):
+    instrument = models.ForeignKey(
+        Instrument, on_delete=models.CASCADE, related_name="insider_stats"
+    )
+    year = models.PositiveSmallIntegerField()
+    quarter = models.PositiveSmallIntegerField()
+    acquired_transactions = models.PositiveIntegerField(default=0)
+    disposed_transactions = models.PositiveIntegerField(default=0)
+    total_acquired = models.FloatField(default=0)
+    total_disposed = models.FloatField(default=0)
+    total_purchases = models.PositiveIntegerField(default=0)
+    total_sales = models.PositiveIntegerField(default=0)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [("instrument", "year", "quarter")]
+        ordering = ["instrument", "-year", "-quarter"]
+
+
+class NewsItem(BaseModel):
+    """Headline-level news and press releases (title/publisher/link only — licensing)."""
+
+    class Kind(models.TextChoices):
+        PRESS = "press", "Press release"
+        NEWS = "news", "News"
+
+    instrument = models.ForeignKey(
+        Instrument, on_delete=models.CASCADE, related_name="news", null=True, blank=True
+    )
+    kind = models.CharField(max_length=8, choices=Kind.choices, db_index=True)
+    published_at = models.DateTimeField(db_index=True)
+    publisher = models.CharField(max_length=120, blank=True)
+    site = models.CharField(max_length=120, blank=True)
+    title = models.CharField(max_length=400)
+    url = models.URLField(max_length=600, unique=True)
+    image = models.URLField(max_length=600, blank=True)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-published_at"]

@@ -485,7 +485,10 @@
       "overview": "Overview",
       "reports": "Reports & analysis",
       "financials": "Financials",
-      "analysts": "Analyst estimates"
+      "analysts": "Analyst estimates",
+      "segments": "Segments",
+      "insiders": "Insiders",
+      "news": "News"
     },
     "priceChart": "Price chart",
     "tvHint": "TradingView · interactive",
@@ -593,7 +596,19 @@
       "distribution": "How many analysts currently rate the stock buy (incl. strong buy), hold or sell (incl. strong sell).",
       "target": "Average 12-month price target across analysts; upside compares it with the latest close. Median and recent averages show how targets moved.",
       "quote": "Delayed provider quote; the time shown is the provider's snapshot in New York time. Not real-time.",
-      "sectorContext": "Average daily change and price/earnings of all listed companies in the same sector and industry, per the provider. A yardstick for the company's valuation, not part of the filing signal."
+      "sectorContext": "Average daily change and price/earnings of all listed companies in the same sector and industry, per the provider. A yardstick for the company's valuation, not part of the filing signal.",
+      "keyFigures": "Trailing-12-month ratios from the data provider. Plain-language names; hover a figure for what it means. Context only, never part of the filing signal.",
+      "metricsHistory": "Quarterly ratios as published after each report. Each point is dated by the period it describes and stamped with when the report became available.",
+      "scores": "Two widely used screening scores computed by the provider from the balance sheet and income statement.",
+      "altman": "Bankruptcy-risk score: above 2.99 is the safe zone, 1.81–2.99 grey, below 1.81 distress. Designed for manufacturers; treat banks and insurers with care.",
+      "piotroski": "Nine yes/no checks on profitability, leverage and efficiency; 7–9 is strong, 0–3 weak.",
+      "segments": "Revenue split by product line and by geography as reported in annual filings. Helps read the quotes: when the report mentions a segment, this shows its size.",
+      "insiders": "Trades by officers, directors and 10% owners reported on SEC Form 4. Provider data with links to EDGAR.",
+      "news": "Headlines from press releases (company statements) and third-party news, per the provider. Only titles and links are shown.",
+      "dcf": "The provider's own discounted cash flow estimate of fair value per share. Shown for comparison with the price; it is not the system's view.",
+      "rating": "The provider's scorecard (1–5 per factor). External opinion for comparison only.",
+      "freeFloat": "Share of outstanding shares available for public trading.",
+      "peers": "Companies the provider groups by classification. Similar by industry, not necessarily comparable in size or business model."
     },
     "quoteAsOf": "quote as of",
     "performance": "Performance",
@@ -614,7 +629,155 @@
     "industryDay": "Industry today · {name}",
     "sectorPe": "Sector price/earnings",
     "industryPe": "Industry price/earnings",
-    "sectorAsOf": "provider averages as of {date} (NASDAQ-listed companies)"
+    "sectorAsOf": "provider averages as of {date} (NASDAQ-listed companies)",
+    "keyFigures": "Key figures",
+    "ttmAsOf": "trailing 12 months · as of {date}",
+    "days": "days",
+    "kfGroups": {
+      "valuation": "Valuation",
+      "profitability": "Profitability",
+      "balance": "Balance sheet",
+      "perShare": "Per share & payout"
+    },
+    "kf": {
+      "pe": "Price / earnings",
+      "ps": "Price / sales",
+      "pb": "Price / book value",
+      "ev_to_ebitda": "Enterprise value / EBITDA",
+      "earnings_yield": "Earnings yield",
+      "fcf_yield": "Free cash flow yield",
+      "gross_margin": "Gross margin",
+      "operating_margin": "Operating margin",
+      "net_margin": "Net margin",
+      "roe": "Return on equity",
+      "roic": "Return on invested capital",
+      "tax_rate": "Effective tax rate",
+      "debt_to_equity": "Debt / equity",
+      "net_debt_to_ebitda": "Net debt / EBITDA",
+      "interest_coverage": "Interest coverage",
+      "current_ratio": "Current ratio",
+      "cash_conversion_cycle": "Cash conversion cycle",
+      "rnd_to_revenue": "R&D / revenue",
+      "revenue_per_share": "Revenue per share",
+      "fcf_per_share": "Free cash flow per share",
+      "dividend_yield": "Dividend yield",
+      "revenue_growth": "Revenue growth",
+      "net_income_growth": "Net income growth",
+      "eps_growth": "EPS growth"
+    },
+    "kfTips": {
+      "pe": "Share price divided by earnings per share over the last 12 months. How many years of current earnings the price pays for.",
+      "ps": "Market value divided by revenue. Useful when earnings are small or negative.",
+      "pb": "Market value divided by the book value of equity.",
+      "ev_to_ebitda": "Enterprise value (market value + net debt) over operating earnings before depreciation. Capital-structure neutral valuation.",
+      "earnings_yield": "Earnings per share divided by price — the inverse of price/earnings.",
+      "fcf_yield": "Free cash flow per share divided by price.",
+      "gross_margin": "Revenue minus cost of goods sold, as a share of revenue.",
+      "operating_margin": "Operating income as a share of revenue.",
+      "net_margin": "Net income as a share of revenue.",
+      "roe": "Net income divided by shareholders' equity.",
+      "roic": "Operating profit after tax divided by invested capital.",
+      "tax_rate": "Income tax divided by pre-tax income.",
+      "debt_to_equity": "Total debt divided by shareholders' equity.",
+      "net_debt_to_ebitda": "Debt minus cash, divided by operating earnings before depreciation. Years of earnings needed to repay net debt.",
+      "interest_coverage": "Operating income divided by interest expense.",
+      "current_ratio": "Current assets divided by current liabilities.",
+      "cash_conversion_cycle": "Days between paying suppliers and collecting from customers.",
+      "rnd_to_revenue": "Research and development spend as a share of revenue.",
+      "revenue_per_share": "Revenue divided by shares outstanding.",
+      "fcf_per_share": "Free cash flow divided by shares outstanding.",
+      "dividend_yield": "Dividends per share over the last 12 months divided by price."
+    },
+    "peVsSector": "{x}× the sector's price/earnings ({sector}×)",
+    "metricsHistory": "Metrics over time",
+    "metricsHistoryNote": "Quarterly values as published in each report (point-in-time). Provider data.",
+    "mhViews": {
+      "margins": "Margins",
+      "returns": "Returns",
+      "growth": "Growth",
+      "leverage": "Leverage",
+      "valuation": "Valuation"
+    },
+    "scoresTitle": "Financial strength",
+    "providerScores": "third-party scores",
+    "altman": "Altman Z-score",
+    "piotroski": "Piotroski F-score",
+    "zoneSafe": "safe zone",
+    "zoneGrey": "grey zone",
+    "zoneDistress": "distress zone",
+    "strong": "strong",
+    "average": "average",
+    "weak": "weak",
+    "workingCapital": "Working capital",
+    "retainedEarnings": "Retained earnings",
+    "totalLiabilities": "Total liabilities",
+    "scoresNote": "Screening scores from the data provider; not the system's confidence and not part of the filing signal.",
+    "segmentsTitle": "Revenue by segment",
+    "byProduct": "By product",
+    "byGeography": "By geography",
+    "noSegments": "The provider has no segment data for this company.",
+    "segmentShare": "Share of revenue, FY{year}",
+    "segmentTable": "Segments, FY{year}",
+    "periodEnded": "period ended",
+    "segment": "Segment",
+    "revenueBn": "Revenue, $ bn",
+    "shareOfRevenue": "Share",
+    "yoy": "vs prior year",
+    "segmentsFooter": "Segment revenue as reported in annual filings (provider extraction). Use it to see what the quoted segments in the report actually are.",
+    "insiderSummary": "Insider activity",
+    "last4q": "last 4 quarters",
+    "insiderBuys": "Purchases",
+    "insiderSells": "Sales",
+    "sharesBought": "shares bought",
+    "sharesSold": "shares sold",
+    "insiderNote": "Open-market transactions reported on Form 4. Not part of the filing signal.",
+    "insiderTrend": "Purchases vs sales",
+    "byQuarter": "by quarter",
+    "insiderTrades": "Recent insider transactions",
+    "form4": "Form 4 filings",
+    "insider": "Insider",
+    "sharesCol": "Shares",
+    "priceCol": "Price",
+    "valueCol": "Value",
+    "ownedAfter": "Owned after",
+    "acquired": "acquired",
+    "disposed": "disposed",
+    "noInsiders": "No insider transactions from the provider.",
+    "insidersFooter": "Each row is an SEC Form 4 filing with a link to the primary source. Grants, awards and tax withholdings are included; check the transaction type.",
+    "newsTitle": "News & press releases",
+    "pressReleases": "Press releases",
+    "newsWord": "News",
+    "pressRelease": "press release",
+    "noNews": "No headlines from the provider yet.",
+    "minutesAgo": "{n} min ago",
+    "hoursAgo": "{n} h ago",
+    "daysAgo": "{n} d ago",
+    "newsFooter": "Headlines and links only; the full text opens at the publisher. Not part of the filing signal.",
+    "providerDcf": "Provider valuation model",
+    "providerModel": "provider model",
+    "vsPrice": "vs price",
+    "dcfNote": "Discounted cash flow value per share by the data provider, against the price of {price} on {date}.",
+    "providerRating": "Provider rating scorecard",
+    "overallScore": "overall",
+    "ratingKeys": {
+      "discountedCashFlowScore": "Discounted cash flow",
+      "returnOnEquityScore": "Return on equity",
+      "returnOnAssetsScore": "Return on assets",
+      "debtToEquityScore": "Debt / equity",
+      "priceToEarningsScore": "Price / earnings",
+      "priceToBookScore": "Price / book"
+    },
+    "facts": "Company facts",
+    "factsSource": "SEC filings via the provider",
+    "employees": "Employees",
+    "employeesChange": "Change vs prior year",
+    "sharesOutstanding": "Shares outstanding",
+    "mln": "mln",
+    "freeFloat": "Free float",
+    "sic": "SIC code",
+    "hq": "Headquarters",
+    "peers": "Similar companies",
+    "company": "Company"
   },
   "riskProfile": {
     "pretitle": "Your profile",
@@ -705,7 +868,7 @@
     "thinking": "Sofia is thinking…",
     "sources": "Sources",
     "chain": "chain: share ← view ← quotes",
-    "note": "Sofia explains but never changes the portfolio and gives no personal buy/sell advice.",
+    "note": "Sofia explains and cites the system's data. She can prepare an action you ask for — nothing runs until you confirm it on a card. No personal buy/sell advice.",
     "pageSub": "Ask about the portfolio, proposals and filings. Every answer cites concrete quotes from reports.",
     "newChat": "New chat",
     "chats": "Chats",
@@ -718,12 +881,205 @@
     "deleted": "Chat deleted.",
     "untitled": "New chat",
     "aboutTitle": "What Sofia can do",
-    "about1": "Explains why a position has its weight, what the latest filings say about your companies, what changed in a proposal, and how the risk profile limits the optimiser. Answers only from the system's data with citations by ID.",
+    "about1": "Explains why a position has its weight, what the latest filings say, what changed in a proposal, and how the risk profile limits the optimiser. On your request she prepares a recomputation, a decision on a proposal or a record in the demo ledger — you confirm every action yourself.",
     "q": {
       "weight": "Why does {ticker} have this weight?",
       "risks": "What are the main risks in the portfolio now?",
       "changes": "What changed in the latest proposal and why?",
-      "profile": "How does my risk profile limit the optimisation?"
+      "profile": "How does my risk profile limit the optimisation?",
+      "recompute": "Recompute the proposal more cautiously",
+      "calendar": "Which reports are coming soon?"
+    },
+    "links": {
+      "open": "Open",
+      "portfolio_overview": "Open the portfolio",
+      "portfolio_positions": "Open positions",
+      "portfolio_analysis": "Open analysis",
+      "portfolio_optimize": "Open “Optimization”",
+      "screener": "Open the screener",
+      "operations": "Open operations",
+      "calendar": "Open the calendar",
+      "company": "Open the company page",
+      "risk_profile": "Open the risk profile",
+      "report": "Open the report"
+    },
+    "chart": {
+      "viewBps": "Filing signal, bps",
+      "signal_history": "Signal history for {ticker}"
+    },
+    "notices": {
+      "context_switched_current": "The conversation now refers to the portfolio “{portfolio}” (current data).",
+      "context_switched_historical": "The conversation now refers to the portfolio “{portfolio}” as of {as_of}: a historical snapshot that sees only data available before that date.",
+      "budget_exceeded": "Sofia reached the step limit for one answer; the answer covers what was gathered.",
+      "tool_failed": "One of the data lookups failed ({tool}); the rest of the answer still stands.",
+      "action_failed": "The action could not be executed: {error}",
+      "action_expired": "This action expired without confirmation.",
+      "proposal_now_stale": "The latest proposal is now marked stale because the ledger changed.",
+      "cap_binding": "{tickers} hit the position cap of {cap} from your profile; part of the lift is redistributed.",
+      "proposal_not_ready": "The proposal is not ready (status: {status}).",
+      "proposal_stale": "The proposal is stale — recompute it first.",
+      "proposal_infeasible": "The proposal violates a final constraint and cannot be accepted.",
+      "already_active": "This proposal is already the target."
+    },
+    "chips": {
+      "recompute": "Recompute the proposal",
+      "recomputeText": "Recompute the proposal with the current parameters",
+      "showOperations": "Show operations",
+      "showOperationsText": "Show my recent operations",
+      "overview": "Portfolio overview",
+      "overviewText": "How is my portfolio doing now?",
+      "accept": "Accept",
+      "acceptText": "Accept the latest proposal",
+      "reject": "Reject",
+      "rejectText": "Reject the latest proposal",
+      "compare": "Compare with current",
+      "compareText": "Compare the current weights with the proposed ones",
+      "restore": "Restore the proposal",
+      "restoreText": "Restore the rejected proposal"
+    },
+    "params": {
+      "tilt": "Filing influence",
+      "drop": "Remove",
+      "add": "Add",
+      "as_of": "Data as of",
+      "kind": "Operation",
+      "ticker": "Asset",
+      "quantity": "Quantity",
+      "price": "Price",
+      "amount": "Amount",
+      "fee": "Fee",
+      "executed_at": "Date",
+      "action": "Decision",
+      "proposal": "Proposal"
+    },
+    "actions": {
+      "compute": {
+        "title": "Recompute the proposal"
+      },
+      "operation": {
+        "title": "Record an operation in the demo ledger"
+      },
+      "close": {
+        "title": "Sell the whole position"
+      },
+      "decision": {
+        "accept": {
+          "title": "Accept the proposal",
+          "word": "accept"
+        },
+        "reject": {
+          "title": "Reject the proposal",
+          "word": "reject"
+        },
+        "defer": {
+          "title": "Defer the proposal",
+          "word": "defer"
+        },
+        "restore": {
+          "title": "Restore the proposal",
+          "word": "restore"
+        }
+      },
+      "generic": {
+        "title": "Confirm the action"
+      },
+      "risk": {
+        "low": "low risk",
+        "medium": "changes the target",
+        "high": "check carefully"
+      },
+      "was": "was {value}",
+      "lastClose": "last close of {date}",
+      "preview": {
+        "universe": "{n} companies",
+        "seconds": "about {n} s",
+        "cash": "cash {before} → {after}",
+        "closes": "closes the position entirely",
+        "noTrades": "nothing is bought or sold"
+      },
+      "demoLine": "demo mode: no real trades",
+      "highRiskAck": "I understand this is a record in the demo ledger and cannot be deleted.",
+      "confirm": "Confirm",
+      "edit": "Change parameters",
+      "editPrompt": "I want to change the parameters of this action",
+      "running": "Sofia is executing the action…",
+      "done": "Done",
+      "status": {
+        "cancelled": "Cancelled",
+        "expired": "Expired without confirmation",
+        "failed": "Failed",
+        "superseded": "Replaced by a newer action",
+        "pending": "Waiting for confirmation"
+      },
+      "proposeAgain": "Propose again",
+      "proposeAgainText": "Prepare that action again"
+    },
+    "blocks": {
+      "proposal": {
+        "title": "Proposal",
+        "decided": {
+          "accept": "accepted",
+          "reject": "rejected",
+          "defer": "deferred",
+          "restore": "restored"
+        }
+      },
+      "metrics": {
+        "model_estimate_not_forecast": "Model estimates from filings and price history — not a forecast."
+      },
+      "profile": {
+        "title": "Risk profile",
+        "cap": "Position cap",
+        "sigma": "Trust in filing views",
+        "horizon": "Horizon · covariance window",
+        "years": "y",
+        "months": "mo",
+        "excludedTickers": "Excluded tickers"
+      },
+      "receipt": {
+        "title": "Operation recorded",
+        "cash": "Cash",
+        "position": "Position after",
+        "demo": "demo ledger — no real trades"
+      },
+      "positions": {
+        "title": "Positions",
+        "missing": "No fresh price for {tickers} — the valuation is incomplete."
+      },
+      "candidates": {
+        "title": "Companies with a positive signal"
+      },
+      "events": {
+        "title": "Upcoming events",
+        "footer": "Dates come from the data provider's calendar.",
+        "kinds": {
+          "earnings": "report",
+          "dividend": "dividend",
+          "split": "split",
+          "filing_8k": "8-K",
+          "macro": "macro"
+        }
+      },
+      "ledger": {
+        "title": "Operations"
+      },
+      "truncated": "+{n} more",
+      "columns": {
+        "ticker": "Company",
+        "weight": "Weight",
+        "pnl_pct": "Result",
+        "value": "Value, $",
+        "sector": "Sector",
+        "view": "Signal",
+        "filing": "Filing",
+        "date": "Date",
+        "kind": "Type",
+        "title": "Event",
+        "executed_at": "Date",
+        "quantity": "Qty",
+        "price": "Price, $",
+        "amount": "Amount, $"
+      }
     }
   },
   "notifications": {

@@ -257,7 +257,7 @@ export interface Evidence {
   quote: string
   grounded: boolean
   score: number
-  method: 'exact' | 'fuzzy' | 'none' | 'empty' | 'unverified'
+  method: 'exact' | 'fuzzy' | 'none' | 'empty' | 'unverified' | 'corpus'
 }
 export interface Grounding {
   total_quotes?: number
@@ -485,4 +485,76 @@ export interface PortfolioReport {
   }
   positions: ReportPosition[]
   method: { architecture: string; note: string }
+}
+
+export interface MetricsSnapshot {
+  key_figures: Record<string, number | null>
+  scores: Record<string, number | string | null>
+  dcf: { dcf: number | null; price: number | null; date: string | null } | Record<string, never>
+  rating: Record<string, number | string | null>
+  shares:
+    | {
+        free_float_pct: number | null
+        float_shares: number | null
+        outstanding_shares: number | null
+        date: string | null
+      }
+    | Record<string, never>
+  employees: { period: string; filing_date: string; count: number; form: string; source: string }[]
+  sec_profile: Record<string, string | null>
+  peers: { symbol: string; name: string; price: number | null; market_cap: number | null }[]
+  retrieved_at: string
+}
+export interface FinancialMetricRecord {
+  kind: 'key_metrics' | 'ratios' | 'growth'
+  period_type: string
+  fiscal_year: number | null
+  fiscal_period: string
+  period_end: string
+  available_at: string | null
+  values: Record<string, number | null>
+}
+export interface RevenueSegment {
+  kind: 'product' | 'geographic'
+  period_type: string
+  fiscal_year: number | null
+  fiscal_period: string
+  period_end: string
+  currency: string
+  data: Record<string, number | null>
+}
+export interface InsiderTrade {
+  filing_date: string
+  transaction_date: string | null
+  reporting_name: string
+  type_of_owner: string
+  transaction_type: string
+  acquisition_or_disposition: string
+  direct_or_indirect: string
+  form_type: string
+  securities_transacted: number | null
+  price: number | null
+  securities_owned: number | null
+  security_name: string
+  url: string
+}
+export interface InsiderStat {
+  year: number
+  quarter: number
+  acquired_transactions: number
+  disposed_transactions: number
+  total_acquired: number
+  total_disposed: number
+  total_purchases: number
+  total_sales: number
+}
+export interface NewsItem {
+  ticker: string | null
+  kind: 'press' | 'news'
+  published_at: string
+  publisher: string
+  site: string
+  title: string
+  url: string
+  image: string
 }

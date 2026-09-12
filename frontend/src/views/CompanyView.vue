@@ -14,8 +14,19 @@ import type {
   InvestmentViewDetail,
   AnalystEstimate,
   AnalystConsensus,
+  FinancialMetricRecord,
+  InsiderStat,
+  InsiderTrade,
+  MetricsSnapshot,
+  NewsItem,
+  RevenueSegment,
 } from '@/api/types'
 import ApexChart from '@/components/ApexChart.vue'
+import InsidersTab from '@/components/company/InsidersTab.vue'
+import KeyFiguresCard from '@/components/company/KeyFiguresCard.vue'
+import MetricsHistory from '@/components/company/MetricsHistory.vue'
+import NewsTab from '@/components/company/NewsTab.vue'
+import SegmentsTab from '@/components/company/SegmentsTab.vue'
 import EvidenceQuote from '@/components/EvidenceQuote.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -45,7 +56,7 @@ const store = usePortfolioStore()
 const ui = useUiStore()
 const { t, locale } = useI18n()
 const TABS = computed(() =>
-  ['overview', 'reports', 'financials', 'analysts'].map((v) => ({
+  ['overview', 'reports', 'financials', 'segments', 'insiders', 'news', 'analysts'].map((v) => ({
     value: v,
     label: t(`company.tabs.${v}`),
   })),
@@ -59,6 +70,29 @@ const filings = ref<Filing[]>([])
 const fundamentals = ref<FundamentalRecord[]>([])
 const estimates = ref<AnalystEstimate[]>([])
 const consensus = ref<AnalystConsensus | null>(null)
+const metrics = ref<{ snapshot: MetricsSnapshot | null; history: FinancialMetricRecord[] } | null>(
+  null,
+)
+const segments = ref<RevenueSegment[] | null>(null)
+const insiders = ref<{ trades: InsiderTrade[]; stats: InsiderStat[] } | null>(null)
+const news = ref<NewsItem[] | null>(null)
+async function loadTabData(which: string, attempt = 0) {
+  const symbol = ticker.value
+  if (!symbol) return
+  try {
+    if (['financials', 'overview', 'analysts'].includes(which) && metrics.value === null)
+      metrics.value = await marketApi.metrics(symbol)
+    if (which === 'segments' && segments.value === null)
+      segments.value = await marketApi.segments(symbol)
+    if (which === 'insiders' && insiders.value === null)
+      insiders.value = await marketApi.insiders(symbol)
+    if (which === 'news' && news.value === null) news.value = await marketApi.news(symbol)
+  } catch {
+    // transient failure (e.g. backend reloading): retry once before showing the empty state
+    if (attempt < 2) window.setTimeout(() => loadTabData(which, attempt + 1), 2500)
+  }
+}
+watch(tab, (v) => loadTabData(v))
 const estPeriod = ref<'quarter' | 'annual'>('quarter')
 const latestDetail = ref<InvestmentViewDetail | null>(null)
 const expanded = ref<string | null>(null)
@@ -67,7 +101,12 @@ const generating = ref(false)
 async function load() {
   if (!ticker.value) return
   latestDetail.value = null
+  metrics.value = null
+  segments.value = null
+  insiders.value = null
+  news.value = null
   await instrument.run()
+  loadTabData(tab.value)
   if (!instrument.data.value) return
   ;[views.value, filings.value, fundamentals.value, estimates.value, consensus.value] =
     await Promise.all([
@@ -92,7 +131,8 @@ const buckets = computed(() => {
   const buy = c.strong_buy + c.buy
   const sell = c.sell + c.strong_sell
   const pct = (n: number) => (n / c.total) * 100
-  const verdict = buy > c.total / 2 ? 'buy' : sell > c.total / 2 ? 'sell' : 'hold'
+  const verdict: 'buy' | 'sell' | 'hold' =
+    buy > c.total / 2 ? 'buy' : sell > c.total / 2 ? 'sell' : 'hold'
   return { buy, hold: c.hold, sell, total: c.total, pct, verdict }
 })
 const ratingSeries = computed(() => {
@@ -146,6 +186,37 @@ const performance = computed(() => {
   return PERF_KEYS.map((k) => ({ key: k, value: perf[k] as number | null | undefined }))
 })
 const sectorCtx = computed(() => instrument.data.value?.sector_context ?? null)
+const scores = computed(() => {
+  const sc = metrics.value?.snapshot?.scores
+  if (!sc || sc.altmanZScore == null) return null
+  return {
+    altman: Number(sc.altmanZScore),
+    piotroski: Number(sc.piotroskiScore ?? 0),
+    workingCapital: Number(sc.workingCapital ?? 0),
+    retainedEarnings: Number(sc.retainedEarnings ?? 0),
+    totalLiabilities: Number(sc.totalLiabilities ?? 0),
+  }
+})
+const dcf = computed(() => {
+  const d = metrics.value?.snapshot?.dcf
+  return d && d.dcf != null
+    ? { value: Number(d.dcf), price: Number(d.price ?? 0), date: String(d.date ?? '') }
+    : null
+})
+const rating = computed(() => {
+  const r = metrics.value?.snapshot?.rating
+  return r && r.rating ? r : null
+})
+const RATING_KEYS = [
+  'discountedCashFlowScore',
+  'returnOnEquityScore',
+  'returnOnAssetsScore',
+  'debtToEquityScore',
+  'priceToEarningsScore',
+  'priceToBookScore',
+]
+const facts = computed(() => metrics.value?.snapshot ?? null)
+const heldTickers = computed(() => new Set((store.valuation?.positions ?? []).map((p) => p.ticker)))
 const lastActual = computed(() => {
   const q = quarters.value[0]
   return q
@@ -544,7 +615,7 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
                     : noData()
                 }}</b>
               </div>
-              <div v-if="q('surprise_source') === 'calendar'" class="xs mut mt4">
+              <div v-if="String(q('surprise_source')) === 'calendar'" class="xs mut mt4">
                 {{
                   t('company.surpriseFromCalendar', { date: fmtDate(String(q('surprise_date'))) })
                 }}
@@ -562,6 +633,104 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
               </div>
               <div class="xs mut mt8">{{ t('company.contextNote') }}</div>
             </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid g-2 mt16">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">{{ t('company.facts') }}</div>
+            <span class="xs mut">{{ t('company.factsSource') }}</span>
+          </div>
+          <div v-if="facts" class="card-b">
+            <div v-if="facts.employees[0]" class="row-sb sm">
+              <span class="mut">{{ t('company.employees') }}</span>
+              <b>
+                {{ fmtNumber(facts.employees[0].count, 0) }}
+                <a :href="facts.employees[0].source" target="_blank" rel="noopener" class="xs"
+                  >{{ facts.employees[0].form }} {{ fmtDate(facts.employees[0].filing_date) }} ↗</a
+                >
+              </b>
+            </div>
+            <div v-if="facts.employees.length > 1" class="row-sb sm mt4">
+              <span class="mut">{{ t('company.employeesChange') }}</span>
+              <b :class="facts.employees[0].count >= facts.employees[1].count ? 'up' : 'down'">{{
+                fmtPercent((facts.employees[0].count / facts.employees[1].count - 1) * 100, 1, true)
+              }}</b>
+            </div>
+            <div v-if="facts.shares.outstanding_shares" class="row-sb sm mt4">
+              <span class="mut">{{ t('company.sharesOutstanding') }}</span>
+              <b
+                >{{ fmtNumber(Number(facts.shares.outstanding_shares) / 1e6, 0) }}
+                {{ t('company.mln') }}</b
+              >
+            </div>
+            <div v-if="facts.shares.free_float_pct" class="row-sb sm mt4">
+              <span class="mut"
+                >{{ t('company.freeFloat') }}<InfoTip :text="t('company.tips.freeFloat')"
+              /></span>
+              <b>{{ fmtPercent(Number(facts.shares.free_float_pct), 1) }}</b>
+            </div>
+            <div v-if="facts.sec_profile.sicCode" class="row-sb sm mt4">
+              <span class="mut">{{ t('company.sic') }}</span>
+              <b>{{ facts.sec_profile.sicCode }} · {{ facts.sec_profile.sicDescription }}</b>
+            </div>
+            <div v-if="facts.sec_profile.city" class="row-sb sm mt4">
+              <span class="mut">{{ t('company.hq') }}</span>
+              <b>{{ facts.sec_profile.city }}, {{ facts.sec_profile.state }}</b>
+            </div>
+          </div>
+          <div v-else class="card-b">
+            <div class="empty">{{ noData() }}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">
+              {{ t('company.peers') }}<InfoTip :text="t('company.tips.peers')" align="right" />
+            </div>
+          </div>
+          <div v-if="facts?.peers.length" style="overflow-x: auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>{{ t('company.company') }}</th>
+                  <th class="num">{{ t('company.priceCol') }}</th>
+                  <th class="num">{{ t('company.marketCap') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="p in facts.peers"
+                  :key="p.symbol"
+                  class="rowlink"
+                  @click="$router.push({ name: 'company', params: { ticker: p.symbol } })"
+                >
+                  <td>
+                    <span class="tick"
+                      >{{ p.symbol }}<small>{{ p.name }}</small></span
+                    >
+                    <span
+                      v-if="heldTickers.has(p.symbol)"
+                      class="badge b-azure"
+                      style="margin-left: 6px"
+                      >{{ t('common.inPortfolio') }}</span
+                    >
+                  </td>
+                  <td class="num">{{ p.price != null ? fmtMoney(p.price, 2) : '—' }}</td>
+                  <td class="num">
+                    {{
+                      p.market_cap != null
+                        ? `${fmtMoney(p.market_cap / 1e9, 1)} ${t('company.bn')}`
+                        : '—'
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div v-else class="card-b">
+            <div class="empty">{{ noData() }}</div>
           </div>
         </div>
       </div>
@@ -632,75 +801,165 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
       <div class="card-f">{{ t('company.factsFooter') }}</div>
     </div>
 
-    <div v-else-if="tab === 'financials'" class="grid g-75">
-      <div class="card">
-        <div class="card-h">
-          <div class="card-title">{{ t('company.revenueEps') }}</div>
-          <span class="xs mut">{{ t('company.last8q') }}</span>
+    <div v-else-if="tab === 'financials'">
+      <div class="grid g-75" style="margin-bottom: 16px">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">{{ t('company.revenueEps') }}</div>
+            <span class="xs mut">{{ t('company.last8q') }}</span>
+          </div>
+          <div class="card-b">
+            <div class="chart-box">
+              <ApexChart
+                v-if="quarters.length"
+                type="line"
+                :series="finSeries"
+                :options="finOptions"
+                :height="300"
+              />
+              <div v-else class="empty">{{ noData() }}</div>
+            </div>
+          </div>
         </div>
-        <div class="card-b">
-          <div class="chart-box">
-            <ApexChart
-              v-if="quarters.length"
-              type="line"
-              :series="finSeries"
-              :options="finOptions"
-              :height="300"
-            />
-            <div v-else class="empty">{{ noData() }}</div>
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">{{ t('company.tabs.financials') }}</div>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>{{ t('company.quarter') }}</th>
+                  <th class="num">{{ t('company.revenue') }}</th>
+                  <th class="num">{{ t('company.eps') }}</th>
+                  <th class="num">{{ t('company.grossMargin') }}</th>
+                  <th>{{ t('company.published') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="qq in [...quarters].reverse()" :key="qq.id">
+                  <td>{{ qq.fiscal_period }} {{ qq.fiscal_year }}</td>
+                  <td class="num">
+                    {{
+                      qq.values.revenue != null
+                        ? fmtNumber(Number(qq.values.revenue) / 1e9, 2)
+                        : noData()
+                    }}
+                  </td>
+                  <td class="num">{{ qq.values.epsDiluted ?? qq.values.eps ?? noData() }}</td>
+                  <td class="num">
+                    {{
+                      qq.values.grossProfit != null && Number(qq.values.revenue)
+                        ? fmtNumber(
+                            (Number(qq.values.grossProfit) / Number(qq.values.revenue)) * 100,
+                            1,
+                          )
+                        : noData()
+                    }}
+                  </td>
+                  <td class="sm mut">{{ fmtDate(qq.published_at) }}</td>
+                </tr>
+                <tr v-if="!quarters.length">
+                  <td colspan="5">
+                    <div class="empty">{{ noData() }}</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-f">
+            {{ t('company.finFooter', { ccy: quarters[0]?.currency ?? 'USD' }) }}
           </div>
         </div>
       </div>
-      <div class="card">
-        <div class="card-h">
-          <div class="card-title">{{ t('company.tabs.financials') }}</div>
-        </div>
-        <div style="overflow-x: auto">
-          <table class="tbl">
-            <thead>
-              <tr>
-                <th>{{ t('company.quarter') }}</th>
-                <th class="num">{{ t('company.revenue') }}</th>
-                <th class="num">{{ t('company.eps') }}</th>
-                <th class="num">{{ t('company.grossMargin') }}</th>
-                <th>{{ t('company.published') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="qq in [...quarters].reverse()" :key="qq.id">
-                <td>{{ qq.fiscal_period }} {{ qq.fiscal_year }}</td>
-                <td class="num">
-                  {{
-                    qq.values.revenue != null
-                      ? fmtNumber(Number(qq.values.revenue) / 1e9, 2)
-                      : noData()
-                  }}
-                </td>
-                <td class="num">{{ qq.values.epsDiluted ?? qq.values.eps ?? noData() }}</td>
-                <td class="num">
-                  {{
-                    qq.values.grossProfit != null && Number(qq.values.revenue)
-                      ? fmtNumber(
-                          (Number(qq.values.grossProfit) / Number(qq.values.revenue)) * 100,
-                          1,
-                        )
-                      : noData()
-                  }}
-                </td>
-                <td class="sm mut">{{ fmtDate(qq.published_at) }}</td>
-              </tr>
-              <tr v-if="!quarters.length">
-                <td colspan="5">
-                  <div class="empty">{{ noData() }}</div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="card-f">
-          {{ t('company.finFooter', { ccy: quarters[0]?.currency ?? 'USD' }) }}
+      <div class="grid g-2" style="margin-bottom: 16px">
+        <KeyFiguresCard
+          :snapshot="metrics?.snapshot ?? null"
+          :sector-pe="sectorCtx?.sector?.pe ?? null"
+        />
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">
+              {{ t('company.scoresTitle') }}<InfoTip :text="t('company.tips.scores')" />
+            </div>
+            <span class="xs mut">{{ t('company.providerScores') }}</span>
+          </div>
+          <div v-if="scores" class="card-b">
+            <div class="row-sb sm">
+              <span class="mut"
+                >{{ t('company.altman') }}<InfoTip :text="t('company.tips.altman')"
+              /></span>
+              <b>
+                {{ fmtNumber(scores.altman, 2) }}
+                <span
+                  class="badge"
+                  :class="
+                    scores.altman > 2.99 ? 'b-green' : scores.altman > 1.81 ? 'b-yellow' : 'b-red'
+                  "
+                  >{{
+                    scores.altman > 2.99
+                      ? t('company.zoneSafe')
+                      : scores.altman > 1.81
+                        ? t('company.zoneGrey')
+                        : t('company.zoneDistress')
+                  }}</span
+                >
+              </b>
+            </div>
+            <div class="row-sb sm mt8">
+              <span class="mut"
+                >{{ t('company.piotroski') }}<InfoTip :text="t('company.tips.piotroski')"
+              /></span>
+              <b>
+                {{ scores.piotroski }} / 9
+                <span
+                  class="badge"
+                  :class="
+                    scores.piotroski >= 7 ? 'b-green' : scores.piotroski >= 4 ? 'b-yellow' : 'b-red'
+                  "
+                  >{{
+                    scores.piotroski >= 7
+                      ? t('company.strong')
+                      : scores.piotroski >= 4
+                        ? t('company.average')
+                        : t('company.weak')
+                  }}</span
+                >
+              </b>
+            </div>
+            <hr class="hr" />
+            <div class="row-sb sm">
+              <span class="mut">{{ t('company.workingCapital') }}</span
+              ><b>{{ fmtMoney(scores.workingCapital / 1e9, 1) }} {{ t('company.bn') }}</b>
+            </div>
+            <div class="row-sb sm mt4">
+              <span class="mut">{{ t('company.retainedEarnings') }}</span
+              ><b>{{ fmtMoney(scores.retainedEarnings / 1e9, 1) }} {{ t('company.bn') }}</b>
+            </div>
+            <div class="row-sb sm mt4">
+              <span class="mut">{{ t('company.totalLiabilities') }}</span
+              ><b>{{ fmtMoney(scores.totalLiabilities / 1e9, 1) }} {{ t('company.bn') }}</b>
+            </div>
+            <div class="xs mut mt8">{{ t('company.scoresNote') }}</div>
+          </div>
+          <div v-else class="card-b">
+            <div class="empty">{{ noData() }}</div>
+          </div>
         </div>
       </div>
+      <MetricsHistory :history="metrics?.history ?? []" />
+    </div>
+
+    <div v-else-if="tab === 'segments'">
+      <SegmentsTab :segments="segments ?? []" />
+    </div>
+
+    <div v-else-if="tab === 'insiders'">
+      <InsidersTab :trades="insiders?.trades ?? []" :stats="insiders?.stats ?? []" />
+    </div>
+
+    <div v-else-if="tab === 'news'">
+      <NewsTab :items="news ?? []" />
     </div>
 
     <div v-else>
@@ -833,6 +1092,59 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
         </div>
       </div>
 
+      <div v-if="dcf || rating" class="grid g-2" style="margin-bottom: 16px">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">
+              {{ t('company.providerDcf') }}<InfoTip :text="t('company.tips.dcf')" align="right" />
+            </div>
+            <span class="badge b-gray">{{ t('company.providerModel') }}</span>
+          </div>
+          <div v-if="dcf" class="card-b">
+            <div class="kpi-row">
+              <span class="kpi-val">{{ fmtMoney(dcf.value, 0) }}</span>
+              <span v-if="dcf.price" class="trend" :class="dcf.value >= dcf.price ? 'up' : 'down'"
+                >{{ fmtPercent((dcf.value / dcf.price - 1) * 100, 1, true) }}
+                {{ t('company.vsPrice') }}</span
+              >
+            </div>
+            <div class="kpi-note">
+              {{ t('company.dcfNote', { price: fmtMoney(dcf.price, 2), date: fmtDate(dcf.date) }) }}
+            </div>
+          </div>
+          <div v-else class="card-b">
+            <div class="empty">{{ noData() }}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">
+              {{ t('company.providerRating')
+              }}<InfoTip :text="t('company.tips.rating')" align="right" />
+            </div>
+            <span class="badge b-gray">{{ t('company.providerModel') }}</span>
+          </div>
+          <div v-if="rating" class="card-b">
+            <div class="kpi-row">
+              <span class="kpi-val">{{ rating.rating }}</span>
+              <span class="mut sm"
+                >{{ t('company.overallScore') }} {{ rating.overallScore }} / 5</span
+              >
+            </div>
+            <div class="rating-grid mt8">
+              <div v-for="k in RATING_KEYS" :key="k" class="row-sb sm">
+                <span class="mut">{{ t(`company.ratingKeys.${k}`) }}</span>
+                <span class="score-dots" :aria-label="String(rating[k])"
+                  ><i v-for="n in 5" :key="n" :class="{ on: n <= Number(rating[k] ?? 0) }"></i
+                ></span>
+              </div>
+            </div>
+          </div>
+          <div v-else class="card-b">
+            <div class="empty">{{ noData() }}</div>
+          </div>
+        </div>
+      </div>
       <div
         v-if="consensus?.rating_history.length || consensus?.recent_grades.length"
         class="grid g-2"
