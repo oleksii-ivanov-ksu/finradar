@@ -2072,7 +2072,6 @@
   },
   "tape": {
     "aria": "Ticker tape: delayed quotes of the universe",
-    "asOf": "quotes as of {time}",
-    "delayed": "Delayed provider quotes, refreshed every few minutes — not real-time"
+    "asOf": "quotes as of {time}"
   }
 }

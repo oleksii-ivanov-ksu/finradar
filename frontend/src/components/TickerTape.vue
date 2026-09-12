@@ -9,8 +9,8 @@ import { fmtDateTime, fmtMoney, fmtPercent } from '@/utils/format'
 /**
  * Exchange-style ticker tape between the topbar and the menu: benchmarks first, then the
  * tracked universe, each with the delayed quote and the day change. The list is rendered
- * twice for a seamless CSS loop; hover pauses it; the snapshot time sits on the left
- * because nothing here is «real-time».
+ * twice for a seamless CSS loop; hover pauses it; the snapshot time is the tooltip of the
+ * strip (nothing here is «real-time», but the owner wants no visible label).
  */
 const REFRESH_MS = 5 * 60 * 1000
 const { t } = useI18n()
@@ -39,11 +39,13 @@ const cls = (x: number | null) => (x == null ? '' : x > 0.005 ? 'up' : x < -0.00
 </script>
 
 <template>
-  <div v-if="items.length" class="tape" role="marquee" :aria-label="t('tape.aria')">
-    <div class="tape-label" :title="t('tape.delayed')">
-      <span class="tape-dot"></span
-      >{{ t('tape.asOf', { time: quoteAt ? fmtDateTime(quoteAt) : '—' }) }}
-    </div>
+  <div
+    v-if="items.length"
+    class="tape"
+    role="marquee"
+    :aria-label="t('tape.aria')"
+    :title="t('tape.asOf', { time: quoteAt ? fmtDateTime(quoteAt) : '—' })"
+  >
     <div class="tape-viewport">
       <div class="tape-track" :style="{ animationDuration: duration }">
         <RouterLink

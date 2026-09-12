@@ -1464,24 +1464,6 @@ button.lnk:hover {
   font-size: 12px;
   overflow: hidden;
 }
-.tape-label {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  background: #111c33;
-  color: #94a3b8;
-  white-space: nowrap;
-  border-right: 1px solid #1e293b;
-  z-index: 1;
-}
-.tape-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #f59f00;
-}
 .tape-viewport {
   flex: 1;
   overflow: hidden;
