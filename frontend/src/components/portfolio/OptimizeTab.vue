@@ -9,6 +9,7 @@ import { errorMessage } from '@/api/errors'
 import { portfoliosApi } from '@/api/portfolios'
 import { track } from '@/api/research'
 import type {
+  ApplyPlan,
   InvestmentView,
   Portfolio,
   ProfileVersion,
@@ -19,6 +20,7 @@ import InfoTip from '@/components/InfoTip.vue'
 import MetricsCompareTable, {
   type MetricsCompareRow,
 } from '@/components/portfolio/MetricsCompareTable.vue'
+import ApplyProposalModal from '@/components/portfolio/ApplyProposalModal.vue'
 import WeightsDiffTable from '@/components/portfolio/WeightsDiffTable.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
@@ -99,9 +101,16 @@ async function compute() {
     busy.value = false
   }
 }
-async function accept() {
+const applyOpen = ref(false)
+/** «Прийняти» opens the batch preview; the trades are recorded only after the second confirm. */
+function accept() {
   if (!current.value) return
-  track('proposal.accepted', { proposal_id: current.value.id })
+  applyOpen.value = true
+}
+async function acceptTargetOnly() {
+  if (!current.value) return
+  applyOpen.value = false
+  track('proposal.accepted', { proposal_id: current.value.id, applied: false })
   try {
     current.value = await portfoliosApi.decide(props.portfolio.id, current.value.id, 'accept')
     await store.load(true)
@@ -110,8 +119,21 @@ async function accept() {
     ui.toast(errorMessage(e), 'danger')
   }
 }
+async function onApplied(proposal: Proposal, plan: ApplyPlan) {
+  applyOpen.value = false
+  current.value = proposal
+  track('proposal.accepted', {
+    proposal_id: proposal.id,
+    applied: true,
+    operations: plan.operations.length,
+  })
+  await store.load(true)
+  ui.operationSaved()
+  ui.toast(t('optimize.toastTraded', { n: plan.operations.length }))
+}
 async function reject() {
   if (!current.value) return
+  applyOpen.value = false
   track('proposal.rejected', { proposal_id: current.value.id })
   current.value = await portfoliosApi.decide(props.portfolio.id, current.value.id, 'reject')
   ui.toast(t('optimize.toastRejected'), 'info')
@@ -126,7 +148,7 @@ const candidates = computed(() =>
 )
 const violationText = (x: { code: string; subject: string; message: string }) =>
   locale.value === 'uk' ? t(`optimize.violationCodes.${x.code}`, { subject: x.subject }) : x.message
-const ready = computed(() => current.value?.status === 'ready' || current.value?.status === 'stale')
+const ready = computed(() => ['ready', 'stale', 'applied'].includes(current.value?.status ?? ''))
 /** Change of each position against its current weight (pp); |Δ| < 0.1 pp counts as unchanged. */
 function deltaNow(r: ProposalReason): number {
   return r.target - r.base
@@ -326,7 +348,7 @@ const changes = computed(() => {
             v-if="current"
             class="badge"
             :class="
-              current.status === 'ready'
+              current.status === 'ready' || current.status === 'applied'
                 ? 'b-green'
                 : current.status === 'stale'
                   ? 'b-yellow'
@@ -390,7 +412,21 @@ const changes = computed(() => {
           <div v-if="current.status === 'stale'" class="alert warn mt8">
             <div class="sm">{{ t('optimize.staleNote') }}</div>
           </div>
-          <div v-if="current.is_active" class="badge b-azure mt8">
+          <div v-if="current.status === 'applied'" class="alert good mt8">
+            <div class="sm">
+              {{
+                t('optimize.appliedNote', {
+                  n: current.applied_summary.operations ?? 0,
+                  date: fmtDate(current.applied_at),
+                  cash: fmtMoney(Number(current.applied_summary.cash_after ?? 0), 2),
+                })
+              }}
+              <RouterLink :to="{ name: 'operations' }" class="lnk">{{
+                t('optimize.openLedger')
+              }}</RouterLink>
+            </div>
+          </div>
+          <div v-else-if="current.is_active" class="badge b-azure mt8">
             {{ t('optimize.activeBadge') }}
           </div>
           <div v-else-if="current.status === 'ready'" class="sm mut mt12">
@@ -468,6 +504,15 @@ const changes = computed(() => {
       <div v-else class="card-f">{{ t('optimize.weightsFooter') }}</div>
     </div>
   </div>
+  <ApplyProposalModal
+    :open="applyOpen"
+    :portfolio-id="portfolio.id"
+    :proposal="current"
+    @close="applyOpen = false"
+    @applied="onApplied"
+    @target-only="acceptTargetOnly"
+    @reject="reject"
+  />
 
   <div class="card mt16">
     <div class="card-h">

@@ -580,6 +580,10 @@ def execute_decision(ctx: ToolContext, args: DecisionArgs, stored: dict[str, Any
         "is_active": portfolio.active_proposal_id == proposal.id,
         "decided_at": decision.created_at.isoformat(),
         "creates_trades": False,
+        "how_to_apply": (
+            "The ledger operations of this plan are recorded only from the Optimize tab "
+            "(«Прийняти й застосувати» → preview of the batch → second confirmation)."
+        ),
     }
     summary = bb.proposal_summary(proposal, portfolio, "propose_decision")
     summary["data"]["decided"] = stored["action"]
@@ -693,7 +697,8 @@ PROPOSE_TOOLS: tuple[ToolSpec, ...] = (
     ToolSpec(
         "propose_decision",
         "Prepare accepting, rejecting, deferring or restoring a proposal. Accepting sets target "
-        "weights only and creates no trades.",
+        "weights only and creates no trades; the batch of ledger operations is applied from the "
+        "Optimize tab after a double confirmation (`link` to portfolio.optimize).",
         DecisionArgs,
         ToolKind.PROPOSE,
         prepare=prepare_decision,

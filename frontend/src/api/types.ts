@@ -537,7 +537,7 @@ export interface ProposalMetrics {
 }
 export interface Proposal {
   id: string
-  status: 'queued' | 'running' | 'ready' | 'failed' | 'stale'
+  status: 'queued' | 'running' | 'ready' | 'failed' | 'stale' | 'applied'
   as_of: string
   params: {
     tilt_strength: number
@@ -559,9 +559,47 @@ export interface Proposal {
   error: string
   is_stale: boolean
   is_active: boolean
+  applied_at: string | null
+  applied_summary: {
+    operations?: number
+    sell_total?: string
+    buy_total?: string
+    cash_before?: string
+    cash_after?: string
+  }
   decisions: { action: string; reason: string; created_at: string }[]
   created_at: string
   finished_at: string | null
+}
+export interface PlannedOperation {
+  ticker: string
+  name: string
+  side: 'buy' | 'sell'
+  quantity: string
+  price: string
+  price_date: string
+  amount: string
+  quantity_before: string
+  quantity_after: string
+  weight_before_pct: number
+  weight_after_pct: number
+  opens: boolean
+  closes: boolean
+}
+export interface ApplyPlan {
+  proposal_id: string
+  plan_hash: string
+  operations: PlannedOperation[]
+  cash_before: string
+  cash_after: string
+  sell_total: string
+  buy_total: string
+  invested_value: string
+  price_dates: string[]
+  blockers: { code: string; message: string }[]
+  notes: string[]
+  executable: boolean
+  counts: { sell: number; buy: number; opens: number; closes: number }
 }
 
 // ---- report --------------------------------------------------------------------------

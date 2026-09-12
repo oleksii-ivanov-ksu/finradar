@@ -138,6 +138,8 @@ She answers in the person's language (uk/ru/en) and never says whether to accept
   ціни, з'явився новий звіт).
 - Formulas, γ, Ledoit–Wolf, bps on main screens → «Метод і параметри» section.
 - Accept/reject only → also «Порівняти», «Змінити обмеження», «Перерахувати», «Відкласти».
+  Accepting sets target weights; the demo-ledger trades of a plan are recorded only through
+  the explicit batch preview + second confirmation (`ProposalApplyService`, `plan_hash`).
 - Hard-coded universe / γ / caps → all from portfolio version + profile + method version.
 - Causal slogans («альфа народжується з…») without a matching experiment.
 - Treating clicks as understanding; «більша частка прийнятих рекомендацій сама по собі не

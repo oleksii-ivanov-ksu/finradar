@@ -66,7 +66,7 @@ class ProposalService:
     @staticmethod
     def is_stale(proposal: ProposalVersion) -> bool:
         """Profile changed or the ledger moved since the proposal was computed."""
-        if proposal.status != ProposalVersion.Status.READY:
+        if proposal.status != ProposalVersion.Status.READY or proposal.applied_at is not None:
             return False
         current = ProfileService.current(proposal.portfolio.owner)
         if current is not None and current.id != proposal.profile_version_id:

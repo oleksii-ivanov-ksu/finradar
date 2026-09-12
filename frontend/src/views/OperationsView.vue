@@ -18,7 +18,10 @@ import { fmtDate, fmtMoney, fmtNumber } from '@/utils/format'
 const store = usePortfolioStore()
 const ui = useUiStore()
 const route = useRoute()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+/** Whole shares stay whole; fractional demo quantities show up to four decimals. */
+const fmtQty = (q: number) =>
+  q.toLocaleString(locale.value === 'uk' ? 'uk-UA' : 'en-US', { maximumFractionDigits: 4 })
 
 /** The ledger is paged from the server (50 rows a time); the KPIs come from a summary call. */
 const list = usePagedList<Transaction>(
@@ -128,7 +131,7 @@ const kindCls: Record<TransactionKind, string> = {
                 }}</span>
               </td>
               <td class="tick">{{ x.ticker ?? '—' }}</td>
-              <td class="num">{{ Number(x.quantity) ? fmtNumber(Number(x.quantity), 0) : '—' }}</td>
+              <td class="num">{{ Number(x.quantity) ? fmtQty(Number(x.quantity)) : '—' }}</td>
               <td class="num">{{ Number(x.price) ? fmtMoney(Number(x.price), 2) : '—' }}</td>
               <td class="num">
                 <b :class="Number(x.amount) >= 0 ? 'up' : ''">{{

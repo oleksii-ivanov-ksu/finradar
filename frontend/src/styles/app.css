@@ -1373,3 +1373,11 @@ button.lnk:hover {
 .input:focus {
   border-color: var(--primary);
 }
+
+.modal-c.wide {
+  width: 860px;
+}
+.modal-c .wtbl td,
+.modal-c .wtbl th {
+  white-space: nowrap;
+}

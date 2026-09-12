@@ -156,6 +156,8 @@ class ProposalSerializer(serializers.Serializer):
     error = serializers.CharField()
     is_stale = serializers.BooleanField()
     is_active = serializers.BooleanField()
+    applied_at = serializers.DateTimeField(allow_null=True)
+    applied_summary = serializers.DictField()
     decisions = serializers.ListField()
     created_at = serializers.DateTimeField()
     finished_at = serializers.DateTimeField(allow_null=True)
@@ -167,7 +169,7 @@ def proposal_payload(proposal) -> dict:
     stale = ProposalService.is_stale(proposal)
     return {
         "id": proposal.id,
-        "status": "stale" if stale else proposal.status,
+        "status": "applied" if proposal.applied_at else ("stale" if stale else proposal.status),
         "as_of": proposal.as_of,
         "params": proposal.params,
         "profile_version_id": proposal.profile_version_id,
@@ -181,6 +183,8 @@ def proposal_payload(proposal) -> dict:
         "error": proposal.error,
         "is_stale": stale,
         "is_active": proposal.portfolio.active_proposal_id == proposal.id,
+        "applied_at": proposal.applied_at,
+        "applied_summary": proposal.applied_summary or {},
         "decisions": [
             {"action": d.action, "reason": d.reason, "created_at": d.created_at.isoformat()}
             for d in proposal.decisions.all()
@@ -188,6 +192,10 @@ def proposal_payload(proposal) -> dict:
         "created_at": proposal.created_at,
         "finished_at": proposal.finished_at,
     }
+
+
+class ApplySerializer(serializers.Serializer):
+    plan_hash = serializers.CharField(max_length=64)
 
 
 class DecisionSerializer(serializers.Serializer):

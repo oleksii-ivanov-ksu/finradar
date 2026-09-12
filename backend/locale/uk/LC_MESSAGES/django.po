@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-12 19:08+0000\n"
+"POT-Creation-Date: 2026-09-12 20:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -153,6 +153,33 @@ msgstr "Перевищено ліміт частки"
 
 msgid "Unknown ticker."
 msgstr "Невідомий тікер."
+
+msgid "This plan was already applied."
+msgstr "Цей план уже застосовано."
+
+msgid "Only a ready proposal can be applied."
+msgstr "Застосувати можна лише готову пропозицію."
+
+msgid "The proposal violates the profile constraints."
+msgstr "Пропозиція порушує обмеження профілю."
+
+#, python-format
+msgid "The buys exceed the cash available after the sells by %(gap)s."
+msgstr "Купівлі перевищують готівку, доступну після продажів, на %(gap)s."
+
+msgid "Nothing to trade: the portfolio already matches the plan."
+msgstr "Нічого торгувати: портфель уже відповідає плану."
+
+msgid "Prices or holdings changed since the preview — review the plan again."
+msgstr "Ціни або позиції змінилися після перегляду — перегляньте план ще раз."
+
+#, python-format
+msgid "Rebalance plan %(id)s"
+msgstr "План ребалансу %(id)s"
+
+#, python-format
+msgid "Applied as %(n)d ledger operations."
+msgstr "Застосовано як %(n)d операцій журналу."
 
 #, python-format
 msgid "New report %(ticker)s: %(form)s of %(date)s"
@@ -483,6 +510,7 @@ msgstr "−25 % … +30 % (−$2 500 … +$3 000)"
 msgid "−40% … +45% (−$4,000 … +$4,500)"
 msgstr "−40 % … +45 % (−$4 000 … +$4 500)"
 
+#, no-python-format
 msgid "The portfolio fell 20% in a month. What would you do?"
 msgstr "Портфель упав на 20 % за місяць. Що ви зробите?"
 

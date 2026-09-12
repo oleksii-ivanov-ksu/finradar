@@ -30,6 +30,11 @@ urlpatterns = [
         name="proposal-detail",
     ),
     path(
+        "<uuid:pk>/proposals/<uuid:proposal_id>/apply/",
+        views.ProposalApplyView.as_view(),
+        name="proposal-apply",
+    ),
+    path(
         "<uuid:pk>/proposals/<uuid:proposal_id>/decide/",
         views.ProposalDecisionView.as_view(),
         name="proposal-decide",

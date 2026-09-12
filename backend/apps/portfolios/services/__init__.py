@@ -1,3 +1,4 @@
+from apps.portfolios.services.apply_service import ProposalApplyService
 from apps.portfolios.services.demo_service import DemoPortfolioService
 from apps.portfolios.services.notification_service import NotificationService
 from apps.portfolios.services.portfolio_service import PortfolioService
@@ -10,6 +11,7 @@ __all__ = [
     "DemoPortfolioService",
     "NotificationService",
     "PortfolioService",
+    "ProposalApplyService",
     "ProposalService",
     "ReportService",
     "TransactionService",

@@ -16,6 +16,7 @@ from apps.market.services import PriceService
 from apps.market.tasks import activate_instrument
 from apps.portfolios.models import Portfolio
 from apps.portfolios.serializers import (
+    ApplySerializer,
     DecisionSerializer,
     NotificationSerializer,
     PortfolioSerializer,
@@ -29,6 +30,7 @@ from apps.portfolios.serializers import (
 from apps.portfolios.services import (
     NotificationService,
     PortfolioService,
+    ProposalApplyService,
     ProposalService,
     ReportService,
     TransactionService,
@@ -238,6 +240,47 @@ class ProposalDecisionView(APIView):
             return Response({"error": error}, status=status.HTTP_409_CONFLICT)
         proposal.refresh_from_db()
         payload = ProposalSerializer(proposal_payload(proposal)).data
+        idempotency.store(request.user.id, key, payload)
+        return Response(payload, status=status.HTTP_201_CREATED)
+
+
+class ProposalApplyView(APIView):
+    """``GET`` previews the batch of ledger operations; ``POST {plan_hash}`` executes it.
+
+    The hash binds the confirmation to the exact rows the person saw (double confirm in the
+    UI); a changed price or holding makes the POST fail with ``plan_changed``.
+    """
+
+    def get(self, request: Request, pk, proposal_id) -> Response:
+        proposal = ProposalService.get(_portfolio(request, pk), proposal_id)
+        if proposal is None:
+            return Response({"error": _("Proposal not found.")}, status=status.HTTP_404_NOT_FOUND)
+        return Response(ProposalApplyService().plan(proposal).as_dict())
+
+    def post(self, request: Request, pk, proposal_id) -> Response:
+        proposal = ProposalService.get(_portfolio(request, pk), proposal_id)
+        if proposal is None:
+            return Response({"error": _("Proposal not found.")}, status=status.HTTP_404_NOT_FOUND)
+        serializer = ApplySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        key = request.headers.get("Idempotency-Key")
+        cached = idempotency.get(request.user.id, key)
+        if cached is not None:
+            return Response(cached)
+        plan, error, code = ProposalApplyService().apply(
+            proposal, request.user, serializer.validated_data["plan_hash"]
+        )
+        if error:
+            return Response(
+                {"error": error, "code": code, "plan": plan.as_dict() if plan else None},
+                status=status.HTTP_409_CONFLICT,
+            )
+        bump(f"portfolio:{pk}")
+        proposal.refresh_from_db()
+        payload = {
+            "proposal": ProposalSerializer(proposal_payload(proposal)).data,
+            "plan": plan.as_dict(),
+        }
         idempotency.store(request.user.id, key, payload)
         return Response(payload, status=status.HTTP_201_CREATED)
 

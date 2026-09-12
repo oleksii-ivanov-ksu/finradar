@@ -266,3 +266,55 @@ def test_sector_cap_and_industry_exclusion_from_profile(portfolio_with_views):
     assert tech <= 50.0 + 0.05
     assert proposal.metrics["cash_target_pct"] == pytest.approx(100 - tech, abs=0.1)
     assert proposal.constraints["feasible"] is True
+
+
+def test_apply_plan_and_execution_double_confirmed(api_client, portfolio_with_views, monkeypatch):
+    from apps.portfolios.services import ProposalApplyService
+
+    portfolio = portfolio_with_views
+    service = ProposalService()
+    proposal, _ = service.create(portfolio, portfolio.owner, tilt_strength=1.0, as_of=AS_OF)
+    assert service.compute(proposal)[0]
+    proposal.refresh_from_db()
+    api_client.force_authenticate(portfolio.owner)
+    url = reverse("portfolios:proposal-apply", args=[portfolio.id, proposal.id])
+
+    preview = api_client.get(url)
+    assert preview.status_code == 200
+    plan = preview.data
+    assert plan["executable"] is True and plan["plan_hash"]
+    sides = [op["side"] for op in plan["operations"]]
+    assert sides == sorted(sides, key=lambda s: 0 if s == "sell" else 1)  # sells first
+    fff = next(op for op in plan["operations"] if op["ticker"] == "FFF")
+    assert fff["side"] == "sell" and fff["closes"] is True and fff["quantity_after"] == "0"
+    assert Decimal(plan["cash_after"]) >= 0
+    cash_before = portfolio.cash
+
+    # a stale hash (prices changed since the preview) is refused
+    refused = api_client.post(url, {"plan_hash": "0" * 64}, format="json")
+    assert refused.status_code == 409 and refused.data["code"] == "plan_changed"
+    assert portfolio.transactions.filter(import_id__startswith="proposal:").count() == 0
+
+    applied = api_client.post(
+        url, {"plan_hash": plan["plan_hash"]}, format="json", HTTP_IDEMPOTENCY_KEY="k1"
+    )
+    assert applied.status_code == 201, applied.data
+    assert applied.data["proposal"]["status"] == "applied"
+    assert applied.data["proposal"]["is_active"] is True
+    rows = portfolio.transactions.filter(import_id=f"proposal:{proposal.id}")
+    assert rows.count() == len(plan["operations"])
+    portfolio.refresh_from_db()
+    assert portfolio.cash != cash_before
+    assert not portfolio.positions.filter(instrument__ticker="FFF").exists()
+    # the applied proposal is not reported stale even though the ledger moved
+    proposal.refresh_from_db()
+    assert ProposalService.is_stale(proposal) is False and proposal.applied_at is not None
+    assert proposal.decisions.filter(action="accept").exists()
+    # replay with the same idempotency key does not trade twice
+    again = api_client.post(
+        url, {"plan_hash": plan["plan_hash"]}, format="json", HTTP_IDEMPOTENCY_KEY="k1"
+    )
+    assert again.status_code == 200 and rows.count() == len(plan["operations"])
+    # a second application is blocked
+    blocked = ProposalApplyService().plan(proposal)
+    assert blocked.blockers[0]["code"] == "already_applied"

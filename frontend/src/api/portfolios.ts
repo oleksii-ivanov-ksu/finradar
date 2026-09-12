@@ -1,5 +1,6 @@
 import { api } from '@/api/client'
 import type {
+  ApplyPlan,
   History,
   Portfolio,
   Proposal,
@@ -89,5 +90,18 @@ export const portfoliosApi = {
   ) =>
     api
       .post<Proposal>(`/portfolios/${id}/proposals/${proposalId}/decide/`, { action, reason })
+      .then((r) => r.data),
+  applyPlan: (id: string, proposalId: string) =>
+    api.get<ApplyPlan>(`/portfolios/${id}/proposals/${proposalId}/apply/`).then((r) => r.data),
+  applyProposal: (id: string, proposalId: string, planHash: string) =>
+    api
+      .post<{
+        proposal: Proposal
+        plan: ApplyPlan
+      }>(
+        `/portfolios/${id}/proposals/${proposalId}/apply/`,
+        { plan_hash: planHash },
+        { headers: { 'Idempotency-Key': crypto.randomUUID() } },
+      )
       .then((r) => r.data),
 }

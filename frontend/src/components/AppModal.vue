@@ -2,7 +2,7 @@
 import { IconX } from '@tabler/icons-vue'
 import { useI18n } from 'vue-i18n'
 
-defineProps<{ title: string; open: boolean }>()
+defineProps<{ title: string; open: boolean; wide?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 </script>
@@ -17,7 +17,7 @@ const { t } = useI18n()
       :aria-label="title"
       @click.self="emit('close')"
     >
-      <div class="modal-c">
+      <div class="modal-c" :class="{ wide }">
         <div class="card-h">
           <div class="card-title">{{ title }}</div>
           <button

@@ -135,6 +135,11 @@ class ProposalVersion(BaseModel):
     portfolio_snapshot_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
+    # Set when the person applied the plan in the demo ledger (batch of buy/sell rows tagged
+    # with ``applied_import_id``). Accepting alone never trades.
+    applied_at = models.DateTimeField(null=True, blank=True)
+    applied_import_id = models.CharField(max_length=64, blank=True)
+    applied_summary = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
