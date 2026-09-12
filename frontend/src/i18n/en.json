@@ -195,7 +195,6 @@
   },
   "analysis": {
     "title": "Portfolio assets",
-    "journal": "Operations log →",
     "share": "Share",
     "price": "Price",
     "day": "Day",
@@ -207,13 +206,26 @@
     "volAxis": "Volatility YTD, %",
     "retAxis": "Return YTD, %",
     "scatterEmpty": "Not enough price history to compute.",
-    "metrics": "Key metrics",
-    "sectorsOf": "Sectors in portfolio",
     "of11": "of 11 GICS",
-    "withSignal": "Companies with a signal",
-    "profitable": "Profitable positions",
-    "metricsNote": "Return per unit of risk and market sensitivity are shown in “Optimization” as model estimates based on price covariance.",
-    "activeSector": "Half the sum of absolute sector bets: {x} of the portfolio is positioned differently from the benchmark by sector."
+    "activeSector": "Half the sum of absolute sector bets: {x} of the portfolio is positioned differently from the benchmark by sector.",
+    "ytd": "YTD",
+    "ytdShort": "year to date",
+    "volShort": "Vol.",
+    "report": "Report",
+    "pnl": "Result since purchase",
+    "hint": "click a row — report, reasoning and quotes",
+    "scatterSeries": "positions",
+    "scatterTip": "Each dot is a position: realised volatility and return since the start of the year, from daily closes. Not a forecast.",
+    "kpi": {
+      "signal": "Filing signal, weighted",
+      "signalNote": "average view of held companies, weighted by share",
+      "coverage": "Companies with a signal",
+      "coverageNote": "{pos} positive · {neg} negative · {none} without a report",
+      "freshest": "Latest report",
+      "freshestNote": "newest filing behind a held company's signal",
+      "sectors": "Sectors",
+      "activeShare": "{x} of the portfolio placed differently from {bench}"
+    }
   },
   "optimize": {
     "how": "How it works.",
