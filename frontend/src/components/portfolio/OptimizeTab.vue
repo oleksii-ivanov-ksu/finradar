@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { IconInfoCircle } from '@tabler/icons-vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { analysisApi } from '@/api/analysis'
 import { authApi } from '@/api/auth'
@@ -17,22 +19,18 @@ import EvidenceQuote from '@/components/EvidenceQuote.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtDate, fmtNumber, fmtPercent } from '@/utils/format'
+import { fmtBps, fmtDate, fmtNumber, fmtPercent, fmtPp } from '@/utils/format'
 
 const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
 const ui = useUiStore()
-
-const tilt = ref(10) // 0..20 → 0..2
+const { t, locale } = useI18n()
+const tilt = ref(10)
 const tiltValue = computed(() => tilt.value / 10)
 const tiltWord = computed(() =>
-  tiltValue.value === 0
-    ? 'вимкнено'
-    : tiltValue.value < 1
-      ? 'обережно'
-      : tiltValue.value === 1
-        ? 'помірно'
-        : 'рішуче',
+  t(
+    `optimize.tiltWords.${tiltValue.value === 0 ? 'off' : tiltValue.value < 0.7 ? 'cautious' : tiltValue.value < 1.4 ? 'moderate' : 'decisive'}`,
+  ),
 )
 const profile = ref<ProfileVersion | null>(null)
 const proposals = ref<Proposal[]>([])
@@ -43,8 +41,16 @@ const expanded = ref<string | null>(null)
 const viewDetails = ref<Record<string, InvestmentViewDetail>>({})
 const signals = ref<InvestmentView[]>([])
 let timer: number | undefined
-
 const extraTickers = computed(() => [...ui.screenerSelection])
+const statusCls: Record<string, string> = {
+  used: 'b-green',
+  weak: 'b-gray',
+  negative: 'b-gray',
+  no_view: 'b-gray',
+  excluded: 'b-red',
+  no_prices: 'b-yellow',
+}
+const dCls = (d: number) => (Math.abs(d) < 0.05 ? 'flat' : d > 0 ? 'up' : 'down')
 
 async function load() {
   try {
@@ -92,14 +98,13 @@ async function compute() {
     busy.value = false
   }
 }
-
 async function accept() {
   if (!current.value) return
   track('proposal.accepted', { proposal_id: current.value.id })
   try {
     current.value = await portfoliosApi.decide(props.portfolio.id, current.value.id, 'accept')
     await store.load(true)
-    ui.toast('Ваги застосовано як цільові. Угод не створено — це план, а не операція.')
+    ui.toast(t('optimize.toastApplied'))
   } catch (e) {
     ui.toast(errorMessage(e), 'danger')
   }
@@ -108,9 +113,8 @@ async function reject() {
   if (!current.value) return
   track('proposal.rejected', { proposal_id: current.value.id })
   current.value = await portfoliosApi.decide(props.portfolio.id, current.value.id, 'reject')
-  ui.toast('Пропозицію відхилено.', 'info')
+  ui.toast(t('optimize.toastRejected'), 'info')
 }
-
 async function toggle(ticker: string, viewId?: string) {
   expanded.value = expanded.value === ticker ? null : ticker
   if (expanded.value)
@@ -118,347 +122,336 @@ async function toggle(ticker: string, viewId?: string) {
   if (viewId && !viewDetails.value[viewId])
     viewDetails.value[viewId] = await analysisApi.view(viewId)
 }
-
-const statusClass: Record<string, string> = {
-  used: 'bg-green-lt text-green',
-  weak: 'bg-secondary-lt text-secondary',
-  negative: 'bg-orange-lt text-orange',
-  no_view: 'bg-secondary-lt text-secondary',
-  excluded: 'bg-red-lt text-red',
-  no_prices: 'bg-yellow-lt text-yellow',
-}
 const heldTickers = computed(() => new Set((store.valuation?.positions ?? []).map((p) => p.ticker)))
 const heldSignals = computed(() => signals.value.filter((s) => heldTickers.value.has(s.ticker)))
-const candidates = computed(() => {
-  const held = heldTickers.value
-  return signals.value
-    .filter((s) => !held.has(s.ticker) && s.view_bps > 0 && s.confidence !== 'low')
+const candidates = computed(() =>
+  signals.value
+    .filter((s) => !heldTickers.value.has(s.ticker) && s.view_bps > 0 && s.confidence !== 'low')
     .sort((a, b) => b.view_bps - a.view_bps)
-    .slice(0, 5)
-})
+    .slice(0, 5),
+)
+const violationText = (x: { code: string; subject: string; message: string }) =>
+  locale.value === 'uk' ? t(`optimize.violationCodes.${x.code}`, { subject: x.subject }) : x.message
+const ready = computed(() => current.value?.status === 'ready' || current.value?.status === 'stale')
 </script>
 
 <template>
-  <div class="alert alert-info mb-3">
-    <strong>Як це працює.</strong> Система читає свіжі квартальні та річні звіти компаній і обережно
-    збільшує частки тих, чиї справи покращуються. Портфель завжди лишається диверсифікованим, а
-    кожна зміна пояснюється ланцюжком «частка ← погляд ← цитати зі звіту».
+  <div class="alert good" style="margin-bottom: 16px">
+    <IconInfoCircle class="ic" :size="18" />
+    <div class="sm">
+      <b>{{ t('optimize.how') }}</b> {{ t('optimize.howText') }}
+    </div>
   </div>
 
-  <div class="row row-cards mb-3">
-    <div class="col-lg-5">
-      <div class="card h-100">
-        <div class="card-header"><h3 class="card-title">Параметри оптимізації</h3></div>
-        <div class="card-body">
-          <label class="form-label d-flex justify-content-between" for="tilt"
-            >Вплив звітності на частки
-            <span class="badge bg-primary-lt text-primary">{{ tiltWord }}</span></label
-          >
-          <input
-            id="tilt"
-            v-model.number="tilt"
-            type="range"
-            class="form-range"
-            min="0"
-            max="20"
-            step="1"
-          />
-          <p class="text-secondary small">
-            Лівіше — частки ближчі до рівних. Правіше — сильніший вплив сигналів зі звітів.
-          </p>
-          <dl class="row mb-0 small">
-            <dt class="col-7">Захист від концентрації</dt>
-            <dd class="col-5 text-end">
-              ліміт
-              {{ profile ? fmtPercent(Number(profile.max_position_weight) * 100, 0) : '—' }} на
-              позицію, мінімум 0,5 %
-            </dd>
-            <dt class="col-7">Які сигнали впливають</dt>
-            <dd class="col-5 text-end">лише впевнені позитивні</dd>
-            <dt class="col-7">Довіра до поглядів</dt>
-            <dd class="col-5 text-end">
-              σ ×{{ profile ? fmtNumber(Number(profile.sigma_scale), 1) : '—' }} ({{
-                profile?.label ?? 'профіль не заповнено'
-              }})
-            </dd>
-            <dt class="col-7">Виключені сектори</dt>
-            <dd class="col-5 text-end">{{ profile?.excluded_sectors.join(', ') || 'немає' }}</dd>
-            <dt v-if="extraTickers.length" class="col-7">Додано зі скринера</dt>
-            <dd v-if="extraTickers.length" class="col-5 text-end">{{ extraTickers.join(', ') }}</dd>
-          </dl>
-          <div v-if="error" class="alert alert-danger mt-3 mb-0" role="alert">{{ error }}</div>
+  <div class="grid g-38">
+    <div class="grid" style="grid-template-columns: 1fr; gap: 16px; align-content: start">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">{{ t('optimize.params') }}</div>
         </div>
-        <div class="card-footer d-flex gap-2">
+        <div class="card-b">
+          <div class="subheader">{{ t('optimize.tilt') }}</div>
+          <div class="slider-wrap mt8">
+            <input
+              v-model.number="tilt"
+              type="range"
+              min="0"
+              max="20"
+              step="1"
+              :aria-label="t('optimize.tilt')"
+            /><b style="min-width: 70px; text-align: right">{{ tiltWord }}</b>
+          </div>
+          <div class="sm mut mt8">{{ t('optimize.tiltHint') }}</div>
+          <hr class="hr" />
+          <div class="sm mut">
+            <b>{{ t('optimize.concentration') }}:</b>
+            {{
+              t('optimize.concentrationText', {
+                limit: profile ? fmtPercent(Number(profile.max_position_weight) * 100, 0) : '—',
+              })
+            }}
+          </div>
+          <hr class="hr" />
+          <div class="row-sb sm">
+            <span class="mut">{{ t('optimize.whichSignals') }}</span
+            ><b>{{ t('optimize.confidentPositive') }}</b>
+          </div>
+          <div class="row-sb sm mt8">
+            <span class="mut">{{ t('optimize.trust') }}</span
+            ><b
+              >σ ×{{ profile ? fmtNumber(Number(profile.sigma_scale), 1) : '—' }} ({{
+                profile?.label ?? t('portfolio.health.notFilled')
+              }})</b
+            >
+          </div>
+          <div class="row-sb sm mt8">
+            <span class="mut">{{ t('optimize.excluded') }}</span
+            ><b>{{ profile?.excluded_sectors.join(', ') || t('optimize.none') }}</b>
+          </div>
+          <div v-if="extraTickers.length" class="row-sb sm mt8">
+            <span class="mut">{{ t('optimize.fromScreener') }}</span
+            ><b>{{ extraTickers.join(', ') }}</b>
+          </div>
+          <div v-if="error" class="alert warn mt12">
+            <div class="sm">{{ error }}</div>
+          </div>
           <button
             type="button"
-            class="btn btn-primary"
+            class="btn btn-primary mt12"
+            style="width: 100%; justify-content: center"
             :disabled="busy || !profile"
             @click="compute"
           >
-            {{ busy ? 'Обчислюємо…' : 'Розрахувати нові ваги' }}
+            {{ busy ? t('optimize.computing') : t('optimize.compute') }}
           </button>
-          <RouterLink v-if="!profile" :to="{ name: 'risk-profile' }" class="btn"
-            >Заповнити профіль</RouterLink
+          <RouterLink
+            v-if="!profile"
+            :to="{ name: 'risk-profile' }"
+            class="btn mt8"
+            style="width: 100%; justify-content: center"
+            >{{ t('optimize.fillProfile') }}</RouterLink
           >
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">{{ t('optimize.effect') }}</div>
+          <span
+            v-if="current"
+            class="badge"
+            :class="
+              current.status === 'ready'
+                ? 'b-green'
+                : current.status === 'stale'
+                  ? 'b-yellow'
+                  : 'b-gray'
+            "
+            >{{ t(`optimize.status.${current.status}`) }}</span
+          >
+        </div>
+        <div v-if="ready && current" class="card-b">
+          <div class="row-sb sm">
+            <span class="mut">{{ t('optimize.rprEqual') }}</span
+            ><b>{{ fmtNumber(current.metrics.return_per_risk_equal, 2) }}</b>
+          </div>
+          <div class="row-sb sm mt8">
+            <span class="mut">{{ t('optimize.rprSignals') }}</span
+            ><b class="up">{{ fmtNumber(current.metrics.return_per_risk_target, 2) }}</b>
+          </div>
+          <div class="row-sb sm mt8">
+            <span class="mut">{{ t('optimize.activeShare') }}</span
+            ><b>{{ fmtPercent(current.metrics.active_share_pct, 1) }}</b>
+          </div>
+          <div class="row-sb sm mt8">
+            <span class="mut">{{ t('optimize.cashTarget') }}</span
+            ><b>{{ fmtPercent(current.metrics.cash_target_pct, 1) }}</b>
+          </div>
+          <div class="sm mut mt8">
+            {{ t('common.modelEstimate') }} · {{ t('optimize.viewsUsed') }}:
+            {{ current.metrics.views_used }} ·
+            {{ t('optimize.profileV', { v: current.profile_version_number }) }} ·
+            {{ t('optimize.asOf', { date: fmtDate(current.as_of) }) }}
+          </div>
+          <div v-if="current.constraints.violations?.length" class="alert warn mt8">
+            <div class="sm">
+              <b>{{ t('optimize.violations') }}</b>
+              <div v-for="(x, i) in current.constraints.violations" :key="i">
+                {{ violationText(x) }}
+              </div>
+            </div>
+          </div>
+          <div v-if="current.status === 'stale'" class="alert warn mt8">
+            <div class="sm">{{ t('optimize.staleNote') }}</div>
+          </div>
+          <div v-if="current.is_active" class="badge b-azure mt8">
+            {{ t('optimize.activeBadge') }}
+          </div>
+          <div v-else-if="current.status === 'ready'" class="row mt12">
+            <button
+              type="button"
+              class="btn btn-primary"
+              :disabled="current.constraints.feasible === false"
+              @click="accept"
+            >
+              {{ t('optimize.apply') }}
+            </button>
+            <button type="button" class="btn" @click="reject">{{ t('optimize.reject') }}</button>
+            <button type="button" class="lnk" @click="compute">
+              {{ t('optimize.recompute') }}
+            </button>
+          </div>
+        </div>
+        <div v-else class="card-b sm mut">
+          {{ current ? t('optimize.computingNote') : t('optimize.pressCompute') }}
         </div>
       </div>
     </div>
-    <div class="col-lg-7">
-      <div class="card h-100">
-        <div class="card-header">
-          <h3 class="card-title">Очікуваний ефект</h3>
-          <span
-            v-if="current"
-            class="ms-2 badge"
-            :class="
-              current.status === 'ready'
-                ? 'bg-green-lt text-green'
-                : current.status === 'stale'
-                  ? 'bg-yellow-lt text-yellow'
-                  : 'bg-secondary-lt text-secondary'
-            "
-            >{{
-              {
-                ready: 'готово',
-                stale: 'застаріло',
-                queued: 'у черзі',
-                running: 'обчислюється',
-                failed: 'помилка',
-              }[current.status]
-            }}</span
-          >
-          <span v-if="current?.is_active" class="ms-2 badge bg-primary-lt text-primary"
-            >прийнято як цільові</span
-          >
-        </div>
-        <div v-if="current?.status === 'ready' || current?.status === 'stale'" class="card-body">
-          <div class="row">
-            <div class="col-6 col-md-3">
-              <div class="subheader">Дохідність на одиницю ризику</div>
-              <div class="h3 num mb-0">
-                {{ fmtNumber(current.metrics.return_per_risk_equal, 2) }} →
-                {{ fmtNumber(current.metrics.return_per_risk_target, 2) }}
-              </div>
-              <div class="text-secondary small">рівні частки → із сигналами</div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="subheader">Очікувана дохідність</div>
-              <div class="h3 num mb-0">
-                {{ fmtPercent(current.metrics.expected_return_target_pct, 1) }}
-              </div>
-              <div class="text-secondary small">модельна, річна</div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="subheader">Відхилення від рівних часток</div>
-              <div class="h3 num mb-0">{{ fmtPercent(current.metrics.active_share_pct, 1) }}</div>
-              <div class="text-secondary small">
-                сигналів враховано: {{ current.metrics.views_used }}
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="subheader">Готівка за планом</div>
-              <div class="h3 num mb-0">{{ fmtPercent(current.metrics.cash_target_pct, 1) }}</div>
-              <div class="text-secondary small">якщо ліміт не дає інвестувати все</div>
-            </div>
-          </div>
-          <p class="text-secondary small mt-3 mb-0">
-            {{ current.metrics.basis }} Профіль v{{ current.profile_version_number }} · дані станом
-            на {{ fmtDate(current.as_of) }}.
-          </p>
-          <div v-if="current.constraints.violations?.length" class="alert alert-danger mt-3 mb-0">
-            <strong>Обмеження порушено:</strong>
-            <ul class="mb-0">
-              <li v-for="(v, i) in current.constraints.violations" :key="i">{{ v.message }}</li>
-            </ul>
-          </div>
-          <div v-if="current.status === 'stale'" class="alert alert-warning mt-3 mb-0">
-            Профіль або портфель змінилися після розрахунку — перерахуйте пропозицію перед
-            прийняттям.
-          </div>
-        </div>
-        <div v-else class="card-body text-secondary">
-          {{
-            current
-              ? 'Пропозиція обчислюється…'
-              : 'Натисніть «Розрахувати нові ваги», щоб отримати пропозицію.'
-          }}
-        </div>
-        <div
-          v-if="current?.status === 'ready' && !current.is_active"
-          class="card-footer d-flex gap-2"
-        >
-          <button
-            type="button"
-            class="btn btn-primary"
-            :disabled="current.constraints.feasible === false"
-            @click="accept"
-          >
-            Застосувати нові ваги
-          </button>
-          <button type="button" class="btn" @click="reject">Відхилити</button>
-          <button type="button" class="btn btn-link" @click="compute">Перерахувати</button>
-        </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">{{ t('optimize.weights') }}</div>
+        <span class="xs mut">{{ t('optimize.weightsHint') }}</span>
       </div>
+      <div style="overflow-x: auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>{{ t('optimize.asset') }}</th>
+              <th>{{ t('optimize.view') }}</th>
+              <th>{{ t('optimize.statusCol') }}</th>
+              <th class="num">{{ t('optimize.now') }}</th>
+              <th class="num">{{ t('optimize.equal') }}</th>
+              <th class="num">{{ t('optimize.proposed') }}</th>
+              <th class="num">Δ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="r in current?.reasons ?? []" :key="r.ticker">
+              <tr class="rowlink" @click="toggle(r.ticker, r.view_id)">
+                <td>
+                  <span class="tick">{{ r.ticker }}</span>
+                </td>
+                <td>
+                  <ViewBadge
+                    v-if="r.view_bps !== undefined"
+                    :view-bps="r.view_bps"
+                    :confidence="r.confidence"
+                    :title="r.filing_type ? `${r.filing_type}, ${fmtDate(r.filing_date)}` : ''"
+                  /><span v-else class="mut sm">—</span>
+                </td>
+                <td>
+                  <span class="badge" :class="statusCls[r.status ?? 'no_view']">{{
+                    t(`optimize.labels.${r.status ?? 'no_view'}`)
+                  }}</span>
+                </td>
+                <td class="num mut">{{ fmtPercent(r.base, 1) }}</td>
+                <td class="num mut">{{ fmtPercent(r.equal, 2) }}</td>
+                <td class="num">
+                  <b>{{ fmtPercent(r.target, 2) }}</b>
+                </td>
+                <td class="num">
+                  <span class="trend" :class="dCls(r.delta_pp)">{{ fmtPp(r.delta_pp) }}</span>
+                </td>
+              </tr>
+              <tr v-if="expanded === r.ticker">
+                <td colspan="7" style="background: #f8fafc">
+                  <div class="sm">
+                    <b>{{ t('optimize.chain') }}</b> {{ t('optimize.share') }}
+                    {{ fmtPercent(r.target, 1) }} ← {{ t('optimize.viewWord') }}
+                    {{
+                      r.view_bps !== undefined
+                        ? `${fmtBps(r.view_bps)} (${t('common.confidence')}: ${t(`common.${r.confidence}`)})`
+                        : t('optimize.absent')
+                    }}<span v-if="r.multiplier">
+                      ← {{ t('optimize.multiplier') }} ×{{ fmtNumber(r.multiplier, 2) }}</span
+                    ><span v-if="r.filing_type">
+                      ←
+                      {{
+                        t('optimize.quotesFrom', {
+                          form: r.filing_type,
+                          date: fmtDate(r.filing_date),
+                        })
+                      }}</span
+                    >
+                  </div>
+                  <template v-if="r.view_id && viewDetails[r.view_id]"
+                    ><div class="sm mt8">{{ viewDetails[r.view_id].reasoning }}</div>
+                    <EvidenceQuote
+                      v-for="e in viewDetails[r.view_id].evidence"
+                      :key="e.position"
+                      :evidence="e"
+                      :edgar-url="viewDetails[r.view_id].edgar_url"
+                  /></template>
+                  <div v-else-if="r.view_id" class="xs mut mt8">{{ t('optimize.loading') }}</div>
+                </td>
+              </tr>
+            </template>
+            <tr v-if="!current?.reasons.length">
+              <td colspan="7">
+                <div class="empty">{{ t('optimize.pressCompute') }}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-f">{{ t('optimize.weightsFooter') }}</div>
     </div>
   </div>
 
-  <div v-if="current?.reasons.length" class="card mb-3">
-    <div class="card-header">
-      <h3 class="card-title">Як зміняться частки</h3>
-      <span class="ms-2 text-secondary small"
-        >порівняно з рівним розподілом · клік по рядку — чому</span
-      >
+  <div class="card mt16">
+    <div class="card-h">
+      <div class="card-title">{{ t('optimize.signals') }}</div>
     </div>
-    <div class="table-responsive">
-      <table class="table table-vcenter card-table">
+    <div class="card-b grid g-3">
+      <div v-for="s in heldSignals" :key="s.id" class="card">
+        <div class="card-b">
+          <div class="row-sb">
+            <RouterLink :to="{ name: 'company', params: { ticker: s.ticker } }"
+              ><b>{{ s.ticker }}</b></RouterLink
+            ><span><ViewBadge :view-bps="s.view_bps" :confidence="s.confidence" /></span>
+          </div>
+          <div class="xs mut mt4">
+            {{ t('common.source') }}: {{ s.filing_type }} {{ fmtDate(s.filing_date) }} ·
+            {{ t('optimize.quotesVerified') }} {{ s.grounding.grounded ?? 0 }}/{{
+              s.grounding.total_quotes ?? 0
+            }}
+          </div>
+        </div>
+      </div>
+      <div v-if="!heldSignals.length" class="empty">{{ t('common.noData') }}</div>
+    </div>
+  </div>
+
+  <div class="card mt16">
+    <div class="card-h">
+      <div class="card-title">{{ t('optimize.candidates') }}</div>
+      <span class="xs mut">{{ t('optimize.candidatesHint') }}</span>
+    </div>
+    <div style="overflow-x: auto">
+      <table class="tbl">
         <thead>
           <tr>
-            <th>Актив</th>
-            <th>Погляд</th>
-            <th>Статус</th>
-            <th class="text-end">Зараз</th>
-            <th class="text-end">Рівні частки</th>
-            <th class="text-end">Пропоновані</th>
-            <th class="text-end">Δ, п.п.</th>
+            <th>{{ t('optimize.company') }}</th>
+            <th>{{ t('optimize.signal') }}</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
-          <template v-for="r in current.reasons" :key="r.ticker">
-            <tr class="cursor-pointer" @click="toggle(r.ticker, r.view_id)">
-              <td>
-                <strong>{{ r.ticker }}</strong>
-              </td>
-              <td>
-                <ViewBadge
-                  v-if="r.view_bps !== undefined"
-                  :view-bps="r.view_bps"
-                  :confidence="r.confidence"
-                  :title="r.filing_type ? `${r.filing_type} від ${fmtDate(r.filing_date)}` : ''"
-                /><span v-else class="text-secondary">немає</span>
-              </td>
-              <td>
-                <span class="badge" :class="statusClass[r.status ?? 'no_view']">{{ r.label }}</span>
-              </td>
-              <td class="text-end num">{{ fmtPercent(r.base, 1) }}</td>
-              <td class="text-end num">{{ fmtPercent(r.equal, 1) }}</td>
-              <td class="text-end num fw-bold">{{ fmtPercent(r.target, 1) }}</td>
-              <td
-                class="text-end num"
-                :class="
-                  r.delta_pp > 0 ? 'text-green' : r.delta_pp < 0 ? 'text-red' : 'text-secondary'
-                "
+          <tr v-for="s in candidates" :key="s.id">
+            <td>
+              <span class="tick"
+                ><RouterLink :to="{ name: 'company', params: { ticker: s.ticker } }">{{
+                  s.ticker
+                }}</RouterLink></span
               >
-                {{ r.delta_pp > 0 ? '+' : '' }}{{ fmtNumber(r.delta_pp, 2) }}
-              </td>
-            </tr>
-            <tr v-if="expanded === r.ticker">
-              <td colspan="7" class="bg-light">
-                <div class="small mb-2">
-                  <strong>Ланцюжок:</strong> частка {{ fmtPercent(r.target, 1) }} ← погляд
-                  {{
-                    r.view_bps !== undefined
-                      ? `${r.view_bps > 0 ? '+' : ''}${r.view_bps} бп (впевненість: ${r.confidence})`
-                      : 'відсутній'
-                  }}
-                  <span v-if="r.multiplier">← множник ×{{ fmtNumber(r.multiplier, 2) }}</span> ←
-                  цитати зі звіту {{ r.filing_type }} від {{ fmtDate(r.filing_date) }}
-                </div>
-                <template v-if="r.view_id && viewDetails[r.view_id]">
-                  <p class="mb-2">{{ viewDetails[r.view_id].reasoning }}</p>
-                  <EvidenceQuote
-                    v-for="e in viewDetails[r.view_id].evidence"
-                    :key="e.position"
-                    :evidence="e"
-                    :edgar-url="viewDetails[r.view_id].edgar_url"
-                  />
-                </template>
-                <p v-else-if="r.view_id" class="text-secondary mb-0">Завантаження…</p>
-                <p v-else class="text-secondary mb-0">{{ r.label }}</p>
-              </td>
-            </tr>
-          </template>
+            </td>
+            <td>
+              <ViewBadge :view-bps="s.view_bps" :confidence="s.confidence" />
+              <div class="xs mut mt4">{{ s.filing_type }} · {{ fmtDate(s.filing_date) }}</div>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-sm"
+                :disabled="ui.screenerSelection.has(s.ticker)"
+                @click="ui.toggleSelection(s.ticker)"
+              >
+                {{
+                  ui.screenerSelection.has(s.ticker)
+                    ? t('optimize.added')
+                    : t('optimize.addToSelection')
+                }}
+              </button>
+            </td>
+          </tr>
+          <tr v-if="!candidates.length">
+            <td colspan="3">
+              <div class="empty">{{ t('optimize.noCandidates') }}</div>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <div class="card-footer text-secondary small">
-      Частка зростає лише за впевненого позитивного сигналу; в інших випадках лишається рівною (з
-      урахуванням лімітів профілю).
-    </div>
-  </div>
-
-  <div class="row row-cards">
-    <div class="col-lg-7">
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">Сигнали з останніх звітів</h3></div>
-        <div class="card-body">
-          <div v-if="!heldSignals.length" class="text-secondary">немає даних</div>
-          <div class="row g-2">
-            <div v-for="s in heldSignals" :key="s.id" class="col-md-6">
-              <div class="border rounded p-2 h-100">
-                <div class="d-flex justify-content-between">
-                  <RouterLink :to="{ name: 'company', params: { ticker: s.ticker } }"
-                    ><strong>{{ s.ticker }}</strong></RouterLink
-                  ><ViewBadge :view-bps="s.view_bps" :confidence="s.confidence" />
-                </div>
-                <div class="text-secondary small">
-                  Джерело: {{ s.filing_type }} від {{ fmtDate(s.filing_date) }} · цитат підтверджено
-                  {{ s.grounding.grounded ?? 0 }}/{{ s.grounding.total_quotes ?? 0 }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-lg-5">
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Варто розглянути до портфеля</h3>
-          <span class="ms-2 text-secondary small">топ-5 поза портфелем · лише порада</span>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-sm card-table table-vcenter">
-            <thead>
-              <tr>
-                <th>Компанія</th>
-                <th>Сигнал зі звітності</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="s in candidates" :key="s.id">
-                <td>
-                  <RouterLink :to="{ name: 'company', params: { ticker: s.ticker } }">{{
-                    s.ticker
-                  }}</RouterLink>
-                </td>
-                <td><ViewBadge :view-bps="s.view_bps" :confidence="s.confidence" /></td>
-                <td class="text-end">
-                  <button
-                    type="button"
-                    class="btn btn-sm"
-                    :class="
-                      ui.screenerSelection.has(s.ticker) ? 'btn-success' : 'btn-outline-primary'
-                    "
-                    @click="ui.toggleSelection(s.ticker)"
-                  >
-                    {{ ui.screenerSelection.has(s.ticker) ? 'Додано ✓' : 'Додати у вибір' }}
-                  </button>
-                </td>
-              </tr>
-              <tr v-if="!candidates.length">
-                <td colspan="3" class="text-secondary">
-                  немає кандидатів із впевненим позитивним сигналом
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="card-footer text-secondary small">
-          Кандидати: не в портфелі, позитивний погляд із впевненістю не нижче середньої. Рішення за
-          вами.
-        </div>
-      </div>
-    </div>
+    <div class="card-f">{{ t('optimize.candidatesFooter') }}</div>
   </div>
 </template>

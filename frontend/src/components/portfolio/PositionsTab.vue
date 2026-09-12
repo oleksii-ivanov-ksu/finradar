@@ -1,107 +1,114 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import type { Portfolio, Valuation } from '@/api/types'
 import StateBlock from '@/components/StateBlock.vue'
 import { useAsync } from '@/composables/useAsync'
 import { usePortfolioStore } from '@/stores/portfolio'
-import { fmtMoney, fmtNumber, fmtPercent } from '@/utils/format'
+import { fmtMoney, fmtNumber, fmtPercent, noData } from '@/utils/format'
 
 const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
 const router = useRouter()
+const { t } = useI18n()
 const valuation = useAsync<Valuation>(() => store.loadValuation(true) as Promise<Valuation>)
 onMounted(() => valuation.run())
 watch(
   () => props.portfolio.id,
   () => valuation.run(),
 )
-
 const v = computed(() => valuation.data.value)
-const num = (x: string | number | null | undefined) =>
-  x === null || x === undefined ? null : Number(x)
+const n = (x: string | number | null | undefined) => (x == null ? null : Number(x))
+const cls = (x: number | null) =>
+  x == null ? 'flat' : x > 0.005 ? 'up' : x < -0.005 ? 'down' : 'flat'
+const signed = (x: number | null, d = 0) =>
+  x == null ? noData() : `${x >= 0 ? '+' : '−'}${fmtNumber(Math.abs(x), d)}`
 </script>
 
 <template>
   <div class="card">
-    <div class="card-header">
-      <h3 class="card-title">Мої позиції</h3>
-      <span class="ms-2 text-secondary small">клік по рядку — сторінка компанії</span>
+    <div class="card-h">
+      <div class="card-title">{{ t('positions.title') }}</div>
+      <span class="xs mut">{{ t('positions.hint') }}</span>
     </div>
     <StateBlock
       :loading="valuation.loading.value"
       :error="valuation.error.value"
       :empty="!v?.positions.length"
-      empty-text="Позицій ще немає — додайте операцію купівлі."
+      :empty-text="t('positions.empty')"
       @retry="valuation.run()"
     >
-      <div class="table-responsive">
-        <table class="table table-vcenter table-hover card-table">
+      <div style="overflow-x: auto">
+        <table class="tbl">
           <thead>
             <tr>
-              <th>Актив</th>
-              <th class="text-end">К-сть, шт</th>
-              <th class="text-end">Сер. ціна, $</th>
-              <th class="text-end">Ціна, $</th>
-              <th class="text-end">За день</th>
-              <th class="text-end">Вкладено, $</th>
-              <th class="text-end">Вартість, $</th>
-              <th class="text-end">Частка</th>
-              <th class="text-end">P&amp;L день, $</th>
-              <th class="text-end">P&amp;L, $</th>
-              <th class="text-end">P&amp;L, %</th>
+              <th>{{ t('positions.asset') }}</th>
+              <th class="num">{{ t('positions.qty') }}</th>
+              <th class="num">{{ t('positions.avg') }}</th>
+              <th class="num">{{ t('positions.price') }}</th>
+              <th class="num">{{ t('positions.day') }}</th>
+              <th class="num">{{ t('positions.invested') }}</th>
+              <th class="num">{{ t('positions.value') }}</th>
+              <th class="num">{{ t('positions.share') }}</th>
+              <th class="num">{{ t('positions.dayPnl') }}</th>
+              <th class="num">{{ t('positions.pnl') }}</th>
+              <th class="num">{{ t('positions.pnlPct') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="p in v?.positions"
               :key="p.ticker"
-              class="cursor-pointer"
+              class="rowlink"
               @click="router.push({ name: 'company', params: { ticker: p.ticker } })"
             >
               <td>
-                <strong>{{ p.ticker }}</strong>
-                <div class="text-secondary small">{{ p.name }}</div>
+                <span class="tick"
+                  >{{ p.ticker }}<small>{{ p.name }}</small></span
+                >
               </td>
-              <td class="text-end num">{{ fmtNumber(num(p.quantity), 0) }}</td>
-              <td class="text-end num">{{ fmtNumber(num(p.avg_cost), 2) }}</td>
-              <td class="text-end num">
-                {{ p.price ? fmtNumber(num(p.price), 2) : 'немає даних' }}
+              <td class="num">{{ fmtNumber(n(p.quantity), 0) }}</td>
+              <td class="num">{{ fmtNumber(n(p.avg_cost), 2) }}</td>
+              <td class="num">{{ p.price ? fmtNumber(n(p.price), 2) : noData() }}</td>
+              <td class="num">
+                <span class="trend" :class="cls(p.day_change_pct)">{{
+                  fmtPercent(p.day_change_pct, 1, true)
+                }}</span>
               </td>
-              <td
-                class="text-end num"
-                :class="(p.day_change_pct ?? 0) >= 0 ? 'text-green' : 'text-red'"
-              >
-                {{ fmtPercent(p.day_change_pct, 1, true) }}
+              <td class="num mut">{{ fmtNumber(n(p.invested), 0) }}</td>
+              <td class="num">
+                <b>{{ p.value ? fmtNumber(n(p.value), 0) : noData() }}</b>
               </td>
-              <td class="text-end num">{{ fmtNumber(num(p.invested), 0) }}</td>
-              <td class="text-end num">
-                {{ p.value ? fmtNumber(num(p.value), 0) : 'немає даних' }}
+              <td class="num">{{ fmtPercent(p.weight, 1) }}</td>
+              <td class="num">
+                <span class="trend" :class="cls(n(p.day_pnl))">{{ signed(n(p.day_pnl)) }}</span>
               </td>
-              <td class="text-end num">{{ fmtPercent(p.weight, 1) }}</td>
-              <td class="text-end num">
-                {{ p.day_pnl ? fmtNumber(num(p.day_pnl), 0) : 'немає даних' }}
+              <td class="num">
+                <span class="trend" :class="cls(n(p.pnl))">{{ signed(n(p.pnl)) }}</span>
               </td>
-              <td
-                class="text-end num"
-                :class="num(p.pnl) !== null && num(p.pnl)! >= 0 ? 'text-green' : 'text-red'"
-              >
-                {{ p.pnl ? fmtNumber(num(p.pnl), 0) : 'немає даних' }}
+              <td class="num">
+                <span class="trend" :class="cls(p.pnl_pct)">{{
+                  fmtPercent(p.pnl_pct, 1, true)
+                }}</span>
               </td>
-              <td class="text-end num">{{ fmtPercent(p.pnl_pct, 1, true) }}</td>
             </tr>
           </tbody>
           <tfoot v-if="v">
-            <tr class="fw-bold">
-              <td>Разом</td>
-              <td />
-              <td />
-              <td />
-              <td />
-              <td class="text-end num">{{ fmtNumber(num(v.invested), 0) }}</td>
-              <td class="text-end num">{{ fmtNumber(num(v.market_value), 0) }}</td>
-              <td class="text-end num">
+            <tr>
+              <td>
+                <b>{{ t('positions.total') }}</b>
+              </td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td class="num mut">{{ fmtNumber(n(v.invested), 0) }}</td>
+              <td class="num">
+                <b>{{ fmtNumber(n(v.market_value), 0) }}</b>
+              </td>
+              <td class="num">
                 {{
                   fmtPercent(
                     v.positions.reduce((s, p) => s + (p.weight ?? 0), 0),
@@ -109,16 +116,27 @@ const num = (x: string | number | null | undefined) =>
                   )
                 }}
               </td>
-              <td class="text-end num">{{ fmtNumber(num(v.day_pnl), 0) }}</td>
-              <td class="text-end num">{{ fmtNumber(num(v.pnl), 0) }}</td>
-              <td class="text-end num">{{ fmtPercent(v.pnl_pct, 1, true) }}</td>
+              <td class="num">
+                <span class="trend" :class="cls(n(v.day_pnl))">{{ signed(n(v.day_pnl)) }}</span>
+              </td>
+              <td class="num">
+                <span class="trend" :class="cls(n(v.pnl))">{{ signed(n(v.pnl)) }}</span>
+              </td>
+              <td class="num">
+                <span class="trend" :class="cls(v.pnl_pct)">{{
+                  fmtPercent(v.pnl_pct, 1, true)
+                }}</span>
+              </td>
             </tr>
           </tfoot>
         </table>
       </div>
-      <div class="card-footer text-secondary small">
-        Середня ціна — за вашими операціями купівлі. Готівка: {{ fmtMoney(num(v?.cash)) }}.
-        <span v-if="v && !v.complete">Немає свіжої ціни для: {{ v.missing.join(', ') }}.</span>
+      <div class="card-f">
+        {{ t('positions.footer') }} {{ t('positions.cash') }}: {{ fmtMoney(n(v?.cash)) }}.<span
+          v-if="v && !v.complete"
+        >
+          {{ t('portfolio.attention.missingPrice', { tickers: v.missing.join(', ') }) }}</span
+        >
       </div>
     </StateBlock>
   </div>

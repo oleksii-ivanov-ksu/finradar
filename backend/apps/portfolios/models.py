@@ -9,6 +9,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from apps.market.models import Instrument
 from apps.users.models import InvestorProfileVersion
@@ -17,9 +18,9 @@ from core.models import BaseModel
 
 class Portfolio(BaseModel):
     class Kind(models.TextChoices):
-        DEMO = "demo", "демо"
-        MODEL = "model", "цільовий"
-        IMPORTED = "imported", "імпортований"
+        DEMO = "demo", _("demo")
+        MODEL = "model", _("model")
+        IMPORTED = "imported", _("imported")
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="portfolios"
@@ -71,12 +72,12 @@ class Position(BaseModel):
 
 class Transaction(BaseModel):
     class Kind(models.TextChoices):
-        BUY = "buy", "Купівля"
-        SELL = "sell", "Продаж"
-        DIVIDEND = "dividend", "Дивіденд"
-        DEPOSIT = "deposit", "Поповнення"
-        WITHDRAWAL = "withdrawal", "Виведення"
-        FEE = "fee", "Комісія"
+        BUY = "buy", _("Buy")
+        SELL = "sell", _("Sell")
+        DIVIDEND = "dividend", _("Dividend")
+        DEPOSIT = "deposit", _("Deposit")
+        WITHDRAWAL = "withdrawal", _("Withdrawal")
+        FEE = "fee", _("Fee")
 
     portfolio = models.ForeignKey(Portfolio, on_delete=models.CASCADE, related_name="transactions")
     kind = models.CharField(max_length=12, choices=Kind.choices)
@@ -106,11 +107,11 @@ class ProposalVersion(BaseModel):
     """
 
     class Status(models.TextChoices):
-        QUEUED = "queued", "у черзі"
-        RUNNING = "running", "обчислюється"
-        READY = "ready", "готово"
-        FAILED = "failed", "помилка"
-        STALE = "stale", "застаріло"
+        QUEUED = "queued", _("queued")
+        RUNNING = "running", _("running")
+        READY = "ready", _("ready")
+        FAILED = "failed", _("failed")
+        STALE = "stale", _("stale")
 
     portfolio = models.ForeignKey(Portfolio, on_delete=models.CASCADE, related_name="proposals")
     profile_version = models.ForeignKey(
@@ -144,10 +145,10 @@ class ProposalVersion(BaseModel):
 
 class Decision(BaseModel):
     class Action(models.TextChoices):
-        ACCEPT = "accept", "прийнято"
-        REJECT = "reject", "відхилено"
-        DEFER = "defer", "відкладено"
-        RESTORE = "restore", "відновлено"
+        ACCEPT = "accept", _("accepted")
+        REJECT = "reject", _("rejected")
+        DEFER = "defer", _("deferred")
+        RESTORE = "restore", _("restored")
 
     proposal = models.ForeignKey(
         ProposalVersion, on_delete=models.CASCADE, related_name="decisions"
@@ -166,10 +167,10 @@ class Notification(BaseModel):
     """In-app notification (new filing signal for a held company, proposal ready/stale)."""
 
     class Kind(models.TextChoices):
-        NEW_SIGNAL = "new_signal", "Новий сигнал зі звітності"
-        PROPOSAL_READY = "proposal_ready", "Пропозицію обчислено"
-        PROPOSAL_STALE = "proposal_stale", "Пропозиція застаріла"
-        LIMIT_BREACH = "limit_breach", "Перевищено ліміт частки"
+        NEW_SIGNAL = "new_signal", _("New filing signal")
+        PROPOSAL_READY = "proposal_ready", _("Proposal computed")
+        PROPOSAL_STALE = "proposal_stale", _("Proposal is stale")
+        LIMIT_BREACH = "limit_breach", _("Share limit exceeded")
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"

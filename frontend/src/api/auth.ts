@@ -10,7 +10,7 @@ export const authApi = {
       .then((r) => r.data),
   demo: () => axios.post<AuthPayload>('/api/auth/demo/').then((r) => r.data),
   me: () => api.get<User>('/auth/me/').then((r) => r.data),
-  updateMe: (patch: Partial<Pick<User, 'display_name' | 'research_consent'>>) =>
+  updateMe: (patch: Partial<Pick<User, 'display_name' | 'research_consent' | 'language'>>) =>
     api.patch<User>('/auth/me/', patch).then((r) => r.data),
   questionnaire: () =>
     api

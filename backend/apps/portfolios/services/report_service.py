@@ -2,6 +2,8 @@
 
 from datetime import UTC, date, datetime, timedelta
 
+from django.utils.translation import gettext as _
+
 from apps.analysis.services import ViewService
 from apps.market.models import Instrument
 from apps.portfolios.models import Portfolio
@@ -107,6 +109,8 @@ class ReportService:
             "positions": positions,
             "method": {
                 "architecture": "one_stage",
-                "note": "Погляди сформовано одним викликом LLM за текстом звіту та кількісним контекстом; кожна цитата перевірена в тексті першоджерела. Частки — Блек–Літтерман з нахилом лише за впевненими позитивними поглядами, у межах обмежень профілю.",
+                "note": _(
+                    "Views are produced by a single LLM call over the filing text and quantitative context; every quote is verified in the primary source. Shares come from Black-Litterman with a tilt only on confident positive views, within the profile constraints."
+                ),
             },
         }

@@ -4,10 +4,10 @@ defineProps<{ title: string; text?: string }>()
 
 <template>
   <div class="card">
-    <div class="empty">
-      <p class="empty-title">{{ title }}</p>
-      <p v-if="text" class="empty-subtitle text-secondary">{{ text }}</p>
-      <div class="empty-action"><slot /></div>
+    <div class="card-b" style="text-align: center; padding: 32px">
+      <div style="font-weight: 600; font-size: 15px">{{ title }}</div>
+      <div v-if="text" class="mut sm mt8">{{ text }}</div>
+      <div class="mt16"><slot /></div>
     </div>
   </div>
 </template>

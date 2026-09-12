@@ -1,27 +1,21 @@
 <script setup lang="ts">
-/** The three mandatory table states in one place: loading, error (with retry), empty. */
+import { useI18n } from 'vue-i18n'
+
 defineProps<{ loading: boolean; error: string | null; empty: boolean; emptyText?: string }>()
 const emit = defineEmits<{ retry: [] }>()
+const { t } = useI18n()
 </script>
 
 <template>
-  <div v-if="loading" class="p-4 placeholder-glow" aria-busy="true">
-    <span class="placeholder col-8 mb-2" /><span class="placeholder col-6 mb-2" /><span
-      class="placeholder col-7"
-    />
+  <div v-if="loading" class="card-b mut sm" aria-busy="true">{{ t('common.loading') }}</div>
+  <div v-else-if="error" class="card-b">
+    <div class="alert warn">
+      <div class="sm">
+        {{ error }}
+        <button type="button" class="lnk" @click="emit('retry')">{{ t('common.retry') }}</button>
+      </div>
+    </div>
   </div>
-  <div
-    v-else-if="error"
-    class="alert alert-danger m-3 d-flex justify-content-between align-items-center"
-    role="alert"
-  >
-    <span>{{ error }}</span>
-    <button type="button" class="btn btn-sm btn-outline-danger" @click="emit('retry')">
-      Повторити
-    </button>
-  </div>
-  <div v-else-if="empty" class="empty py-4">
-    <p class="empty-subtitle text-secondary mb-0">{{ emptyText ?? 'Нічого не знайдено.' }}</p>
-  </div>
+  <div v-else-if="empty" class="empty">{{ emptyText ?? t('common.empty') }}</div>
   <slot v-else />
 </template>

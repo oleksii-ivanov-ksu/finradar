@@ -91,7 +91,7 @@ def test_full_investor_flow(api_client, monkeypatch):
     auth = api_client.post(reverse("users:demo-login")).data
     api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {auth['access']}")
     portfolio = api_client.get(reverse("portfolios:portfolio-list")).data[0]
-    assert portfolio["profile_label"] == "помірний"
+    assert portfolio["profile_label"] == "moderate"
     valuation = api_client.get(
         reverse("portfolios:portfolio-valuation", args=[portfolio["id"]])
     ).data

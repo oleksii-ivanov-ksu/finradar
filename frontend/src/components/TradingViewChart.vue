@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 /** TradingView Advanced Chart embed. Symbol = "NASDAQ:NVDA" etc. Loads its script per mount. */
-const props = defineProps<{ symbol: string; height?: number }>()
+const props = defineProps<{ symbol: string; height?: number; locale?: string }>()
 const container = ref<HTMLDivElement | null>(null)
 
 function render() {
@@ -22,7 +22,7 @@ function render() {
     timezone: 'Europe/Kiev',
     theme: 'light',
     style: '1',
-    locale: 'uk',
+    locale: props.locale ?? 'en',
     hide_top_toolbar: false,
     allow_symbol_change: false,
     save_image: false,
@@ -31,7 +31,7 @@ function render() {
 }
 
 onMounted(render)
-watch(() => props.symbol, render)
+watch(() => [props.symbol, props.locale], render)
 onBeforeUnmount(() => {
   if (container.value) container.value.innerHTML = ''
 })

@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
-/** Tone derived from the view sign: the one-stage pipeline has no separate sentiment. */
-const props = defineProps<{ viewBps: number | null | undefined }>()
+/** 5-level tone derived from the view sign (the one-stage pipeline has no separate sentiment). */
+const props = defineProps<{ viewBps: number | null | undefined; short?: boolean }>()
+const { locale } = useI18n()
 const tone = computed(() => {
   const v = props.viewBps
-  if (v === null || v === undefined)
-    return { label: 'немає даних', cls: 'bg-secondary-lt text-secondary' }
-  if (v >= 100) return { label: 'дуже позитивний', cls: 'bg-green-lt text-green' }
-  if (v > 0) return { label: 'позитивний', cls: 'bg-teal-lt text-teal' }
-  if (v === 0) return { label: 'нейтральний', cls: 'bg-secondary-lt text-secondary' }
-  if (v > -100) return { label: 'негативний', cls: 'bg-orange-lt text-orange' }
-  return { label: 'дуже негативний', cls: 'bg-red-lt text-red' }
+  const uk = locale.value === 'uk'
+  if (v == null) return { cls: 'b-gray', label: uk ? 'немає даних' : 'no data' }
+  if (v >= 100) return { cls: 'b-green', label: uk ? '+2 · дуже позитивний' : '+2 · very positive' }
+  if (v > 0) return { cls: 'b-teal', label: uk ? '+1 · позитивний' : '+1 · positive' }
+  if (v === 0) return { cls: 'b-gray', label: uk ? '0 · нейтральний' : '0 · neutral' }
+  if (v > -100) return { cls: 'b-orange', label: uk ? '−1 · негативний' : '−1 · negative' }
+  return { cls: 'b-red', label: uk ? '−2 · дуже негативний' : '−2 · very negative' }
 })
 </script>
 

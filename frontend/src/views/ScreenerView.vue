@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { IconSearch } from '@tabler/icons-vue'
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { analysisApi } from '@/api/analysis'
@@ -13,20 +15,19 @@ import ViewBadge from '@/components/ViewBadge.vue'
 import { useAsync } from '@/composables/useAsync'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtDate, fmtNumber } from '@/utils/format'
+import { fmtDate, fmtMoney } from '@/utils/format'
 
 const router = useRouter()
 const ui = useUiStore()
 const store = usePortfolioStore()
-
+const { t } = useI18n()
 const search = ref('')
 const sector = ref('')
-const sign = ref<'all' | 'pos' | 'neg'>('all')
+const sign = ref('all')
 const confidence = ref('')
 const inPortfolio = ref(false)
 const sortKey = ref<'ticker' | 'price' | 'view'>('view')
 const sortDir = ref<1 | -1>(-1)
-
 const data = useAsync(async () => {
   const [page, signals, sectors] = await Promise.all([
     marketApi.instruments({ scope: 'tracked' }),
@@ -34,7 +35,7 @@ const data = useAsync(async () => {
     marketApi.sectors(),
   ])
   return {
-    instruments: page.results,
+    instruments: page.results.filter((i) => !i.tags.includes('benchmark')),
     signals: Object.fromEntries(signals.map((s) => [s.ticker, s])) as Record<
       string,
       InvestmentView
@@ -46,13 +47,12 @@ onMounted(async () => {
   await data.run()
   await store.loadValuation()
 })
-
 const held = computed(() => new Set((store.valuation?.positions ?? []).map((p) => p.ticker)))
 const rows = computed(() => {
   const d = data.data.value
   if (!d) return []
   const q = search.value.trim().toLowerCase()
-  let list = d.instruments.filter((i) => !i.tags.includes('benchmark'))
+  let list = d.instruments
   if (q)
     list = list.filter(
       (i) => i.ticker.toLowerCase().includes(q) || i.name.toLowerCase().includes(q),
@@ -85,6 +85,7 @@ function sortBy(k: typeof sortKey.value) {
     sortDir.value = k === 'ticker' ? 1 : -1
   }
 }
+const arrow = (k: string) => (sortKey.value === k ? (sortDir.value > 0 ? '▲' : '▼') : '')
 function reset() {
   search.value = ''
   sector.value = ''
@@ -104,131 +105,131 @@ function toggleAll() {
 
 <template>
   <PageHeader
-    :pretitle="`${data.data.value?.instruments.length ?? 0} компаній · погляди з останніх 10-K/10-Q`"
-    title="Скринер"
+    :pretitle="t('screener.pretitle', { n: data.data.value?.instruments.length ?? 0 })"
+    :title="t('screener.title')"
   />
   <div class="card">
-    <div class="card-body border-bottom py-3">
-      <div class="d-flex flex-wrap gap-2 align-items-center">
-        <input
+    <div class="filterbar">
+      <div class="search">
+        <IconSearch class="ic sm" :size="16" /><input
           v-model="search"
-          type="search"
-          class="form-control form-control-sm w-auto"
-          placeholder="Тікер або назва…"
-          aria-label="Пошук"
+          type="text"
+          :placeholder="t('screener.search')"
+          :aria-label="t('screener.search')"
         />
-        <select v-model="sector" class="form-select form-select-sm w-auto" aria-label="Сектор">
-          <option value="">Усі сектори</option>
-          <option v-for="s in data.data.value?.sectors ?? []" :key="s" :value="s">{{ s }}</option>
-        </select>
-        <SegmentedControl
-          v-model="sign"
-          :options="[
-            { value: 'all', label: 'Всі' },
-            { value: 'pos', label: 'Позитивні' },
-            { value: 'neg', label: 'Негативні' },
-          ]"
-          aria-label="Знак погляду"
-        />
-        <select
-          v-model="confidence"
-          class="form-select form-select-sm w-auto"
-          aria-label="Впевненість"
-        >
-          <option value="">Впевненість: будь-яка</option>
-          <option value="high">Висока</option>
-          <option value="medium">Середня</option>
-          <option value="low">Низька</option>
-        </select>
-        <label class="form-check mb-0"
-          ><input v-model="inPortfolio" class="form-check-input" type="checkbox" /><span
-            class="form-check-label"
-            >У портфелі</span
-          ></label
-        >
-        <button type="button" class="btn btn-sm" @click="reset">Скинути</button>
-        <span class="ms-auto text-secondary small"
-          >Знайдено: {{ rows.length }} з {{ data.data.value?.instruments.length ?? 0 }}</span
-        >
       </div>
+      <select v-model="sector" class="select" :aria-label="t('screener.sector')">
+        <option value="">{{ t('screener.allSectors') }}</option>
+        <option v-for="s in data.data.value?.sectors ?? []" :key="s" :value="s">{{ s }}</option>
+      </select>
+      <SegmentedControl
+        v-model="sign"
+        :options="[
+          { value: 'all', label: t('common.all') },
+          { value: 'pos', label: t('common.positive') },
+          { value: 'neg', label: t('common.negative') },
+        ]"
+      />
+      <select v-model="confidence" class="select" :aria-label="t('common.confidence')">
+        <option value="">{{ t('screener.anyConfidence') }}</option>
+        <option value="high">{{ t('common.high') }}</option>
+        <option value="medium">{{ t('common.medium') }}</option>
+        <option value="low">{{ t('common.low') }}</option>
+      </select>
+      <label class="row sm" style="display: flex; align-items: center; gap: 6px"
+        ><input v-model="inPortfolio" type="checkbox" />{{ t('screener.inPortfolio') }}</label
+      >
+      <button type="button" class="btn btn-sm" @click="reset">{{ t('screener.reset') }}</button>
+      <span class="found">{{
+        t('screener.found', { n: rows.length, total: data.data.value?.instruments.length ?? 0 })
+      }}</span>
     </div>
     <StateBlock
       :loading="data.loading.value"
       :error="data.error.value"
       :empty="!rows.length"
-      empty-text="Нічого не знайдено — послабте фільтри."
+      :empty-text="t('common.notFound')"
       @retry="data.run()"
     >
-      <div class="table-responsive">
-        <table class="table table-vcenter table-hover card-table">
+      <div style="overflow-x: auto">
+        <table class="tbl">
           <thead>
             <tr>
-              <th class="w-1">
+              <th style="width: 34px">
                 <input
-                  class="form-check-input"
                   type="checkbox"
                   :checked="allSelected"
-                  aria-label="Вибрати всі"
+                  aria-label="all"
                   @change="toggleAll"
                 />
               </th>
-              <th class="cursor-pointer" @click="sortBy('ticker')">Актив</th>
-              <th>Сектор</th>
-              <th class="text-end cursor-pointer" @click="sortBy('price')">Ціна, $</th>
-              <th>Настрій</th>
-              <th class="cursor-pointer" @click="sortBy('view')">Погляд, бп</th>
-              <th>Останній звіт</th>
-              <th />
+              <th class="sortable" @click="sortBy('ticker')">
+                {{ t('screener.asset') }} <span class="arr">{{ arrow('ticker') }}</span>
+              </th>
+              <th>{{ t('screener.sector') }}</th>
+              <th class="num sortable" @click="sortBy('price')">
+                {{ t('screener.price') }} <span class="arr">{{ arrow('price') }}</span>
+              </th>
+              <th>{{ t('screener.sentiment') }}</th>
+              <th class="num sortable" @click="sortBy('view')">
+                {{ t('screener.view') }} <span class="arr">{{ arrow('view') }}</span>
+              </th>
+              <th>{{ t('screener.lastReport') }}</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="i in rows"
               :key="i.id"
-              class="cursor-pointer"
+              class="rowlink"
               @click="router.push({ name: 'company', params: { ticker: i.ticker } })"
             >
               <td @click.stop>
                 <input
-                  class="form-check-input"
                   type="checkbox"
                   :checked="ui.screenerSelection.has(i.ticker)"
-                  :aria-label="`Вибрати ${i.ticker}`"
+                  :aria-label="i.ticker"
                   @change="ui.toggleSelection(i.ticker)"
                 />
               </td>
               <td>
-                <strong>{{ i.ticker }}</strong>
-                <span v-if="held.has(i.ticker)" class="badge bg-primary-lt text-primary ms-1"
-                  >у портфелі</span
+                <span class="tick"
+                  >{{ i.ticker
+                  }}<span
+                    v-if="held.has(i.ticker)"
+                    class="badge b-azure"
+                    style="font-size: 10.5px; padding: 0 6px; margin-left: 4px"
+                    >{{ t('common.inPortfolio') }}</span
+                  ><small>{{ i.name }}</small></span
                 >
-                <div class="text-secondary small">{{ i.name }}</div>
               </td>
-              <td>{{ i.sector || 'немає даних' }}</td>
-              <td class="text-end num">
-                {{ i.last_price ? fmtNumber(Number(i.last_price.close), 2) : 'немає даних' }}
+              <td class="sm">{{ i.sector || '—' }}</td>
+              <td class="num">
+                {{ i.last_price ? fmtMoney(Number(i.last_price.close), 2) : '—' }}
               </td>
               <td>
                 <SentimentBadge :view-bps="data.data.value?.signals[i.ticker]?.view_bps ?? null" />
               </td>
-              <td>
-                <ViewBadge
-                  :view-bps="data.data.value?.signals[i.ticker]?.view_bps ?? null"
-                  :confidence="data.data.value?.signals[i.ticker]?.confidence"
-                />
+              <td class="num">
+                <b
+                  ><ViewBadge
+                    :view-bps="data.data.value?.signals[i.ticker]?.view_bps ?? null"
+                    :confidence="data.data.value?.signals[i.ticker]?.confidence"
+                /></b>
               </td>
-              <td class="text-secondary small">
+              <td class="sm mut">
                 {{
                   i.last_filing
                     ? `${i.last_filing.form} · ${fmtDate(i.last_filing.filing_date)}`
-                    : 'немає даних'
+                    : '—'
                 }}
               </td>
-              <td class="text-end" @click.stop>
+              <td @click.stop>
                 <RouterLink
                   :to="{ name: 'operations', query: { buy: i.ticker } }"
                   class="btn btn-sm"
-                  >Купити</RouterLink
+                  >{{ t('common.buy') }}</RouterLink
                 >
               </td>
             </tr>
@@ -236,23 +237,15 @@ function toggleAll() {
         </table>
       </div>
     </StateBlock>
-    <div class="card-footer text-secondary small">
-      Вибрані акції передаються в «Оптимізацію» для розрахунку часток.
-    </div>
+    <div class="card-f">{{ t('screener.footer') }}</div>
   </div>
-  <div
-    v-if="ui.screenerSelection.size"
-    class="position-fixed bottom-0 start-50 translate-middle-x mb-4 card shadow px-3 py-2 d-flex flex-row align-items-center gap-3"
-    style="z-index: 1030"
-  >
+  <div class="selbar" :class="{ on: ui.screenerSelection.size > 0 }">
     <span
-      >Вибрано: <strong>{{ ui.screenerSelection.size }}</strong></span
+      >{{ t('common.selected') }}: <b>{{ ui.screenerSelection.size }}</b></span
     >
-    <button type="button" class="btn btn-sm" @click="ui.clearSelection()">Очистити</button>
-    <RouterLink
-      :to="{ name: 'portfolio', params: { tab: 'optimize' } }"
-      class="btn btn-sm btn-primary"
-      >До оптимізації →</RouterLink
-    >
+    <button type="button" class="lnk" @click="ui.clearSelection()">{{ t('common.clear') }}</button>
+    <RouterLink :to="{ name: 'portfolio', params: { tab: 'optimize' } }" class="btn btn-primary">{{
+      t('screener.toOptimize')
+    }}</RouterLink>
   </div>
 </template>

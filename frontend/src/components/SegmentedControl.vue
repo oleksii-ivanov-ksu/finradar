@@ -8,13 +8,12 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 </script>
 
 <template>
-  <div class="btn-group" role="group" :aria-label="ariaLabel">
+  <div class="seg" role="group" :aria-label="ariaLabel">
     <button
       v-for="o in options"
       :key="o.value"
       type="button"
-      class="btn btn-sm"
-      :class="o.value === modelValue ? 'btn-primary' : 'btn-outline-secondary'"
+      :class="{ on: o.value === modelValue }"
       :aria-pressed="o.value === modelValue"
       @click="emit('update:modelValue', o.value)"
     >

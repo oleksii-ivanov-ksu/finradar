@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { authApi } from '@/api/auth'
 import { errorMessage } from '@/api/errors'
@@ -14,14 +15,7 @@ import { fmtDate } from '@/utils/format'
 const ui = useUiStore()
 const store = usePortfolioStore()
 const auth = useAuthStore()
-async function setConsent(event: Event) {
-  const value = (event.target as HTMLInputElement).checked
-  auth.user = await authApi.updateMe({ research_consent: value })
-  ui.toast(
-    value ? 'Дякуємо! Взаємодії записуються знеособлено.' : 'Запис взаємодій вимкнено.',
-    'info',
-  )
-}
+const { t, locale } = useI18n()
 const profile = ref<ProfileVersion | null>(null)
 const versions = ref<ProfileVersion[]>([])
 const questions = ref<Question[]>([])
@@ -30,7 +24,6 @@ const step = ref(0)
 const answers = ref<Record<string, string | string[]>>({})
 const preview = ref<Awaited<ReturnType<typeof authApi.previewProfile>> | null>(null)
 const error = ref<string | null>(null)
-
 async function load() {
   try {
     profile.value = await authApi.profile()
@@ -40,7 +33,7 @@ async function load() {
   versions.value = await authApi.profileVersions()
 }
 onMounted(load)
-
+watch(locale, load)
 async function start() {
   questions.value = await authApi.questionnaire()
   answers.value = Object.fromEntries(questions.value.map((q) => [q.key, q.multiple ? [] : '']))
@@ -75,143 +68,146 @@ async function confirm() {
   try {
     profile.value = await authApi.submitProfile(answers.value)
     open.value = false
-    ui.toast('Профіль збережено. Відкриті пропозиції позначено як застарілі.')
+    ui.toast(t('riskProfile.toastSaved'))
     store.invalidate()
     await load()
   } catch (e) {
     error.value = errorMessage(e)
   }
 }
-const goalLabel: Record<string, string> = {
-  preserve: 'збереження капіталу',
-  income: 'регулярний дохід',
-  growth: 'зростання капіталу',
-  aggressive_growth: 'максимальне зростання',
-}
-const drawdownLabel: Record<string, string> = {
-  sell_all: 'продати все',
-  sell_part: 'продати частину',
-  hold: 'тримати, не докуповувати',
-  buy_more: 'докупити',
+async function setConsent(event: Event) {
+  const value = (event.target as HTMLInputElement).checked
+  auth.user = await authApi.updateMe({ research_consent: value })
+  ui.toast(t(value ? 'riskProfile.consentOn' : 'riskProfile.consentOff'), 'info')
 }
 </script>
 
 <template>
-  <PageHeader pretitle="Ваш профіль" title="Профіль ризику">
+  <PageHeader
+    :pretitle="t('riskProfile.pretitle')"
+    :title="t('riskProfile.title')"
+    :sub="t('riskProfile.sub')"
+  >
     <template #actions
-      ><button type="button" class="btn btn-primary" @click="start">
-        {{ profile ? 'Пройти анкету заново' : 'Заповнити анкету' }}
+      ><button type="button" class="btn" @click="start">
+        {{ profile ? t('riskProfile.redo') : t('riskProfile.fill') }}
       </button></template
     >
   </PageHeader>
-
   <div v-if="!profile" class="card">
-    <div class="card-body">
-      <h3>Профіль ще не заповнено</h3>
-      <p class="text-secondary">
-        Сім коротких питань: досвід, мета, горизонт, реакція на просадку, потреба в ліквідності,
-        виключені сектори, ліміт частки. Наприкінці ви побачите, як система вас зрозуміла, і зможете
-        підтвердити.
-      </p>
+    <div class="card-h">
+      <div class="card-title">{{ t('riskProfile.notFilledTitle') }}</div>
     </div>
+    <div class="card-b sm mut">{{ t('riskProfile.notFilledText') }}</div>
   </div>
-
-  <div v-else class="row row-cards">
-    <div class="col-lg-5">
-      <div class="card h-100">
-        <div class="card-header">
-          <h3 class="card-title">Ваш профіль: {{ profile.label }}</h3>
-          <span class="ms-2 badge bg-primary-lt text-primary">{{ profile.score }} / 100</span>
+  <div v-else class="grid g-2">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">{{ t('riskProfile.yourProfile', { label: profile.label }) }}</div>
+        <span class="badge b-azure">{{ profile.score }} / 100</span>
+      </div>
+      <div class="card-b">
+        <div class="row-sb sm">
+          <span class="mut">{{ t('riskProfile.goal') }}</span
+          ><b>{{ t(`riskProfile.goals.${profile.goal}`) }}</b>
         </div>
-        <div class="card-body">
-          <dl class="row mb-0">
-            <dt class="col-6">Мета портфеля</dt>
-            <dd class="col-6">{{ goalLabel[profile.goal] ?? profile.goal }}</dd>
-            <dt class="col-6">Горизонт</dt>
-            <dd class="col-6">≈ {{ profile.horizon_years }} р.</dd>
-            <dt class="col-6">Реакція на просадку −20 %</dt>
-            <dd class="col-6">
-              {{ drawdownLabel[profile.drawdown_reaction] ?? profile.drawdown_reaction }}
-            </dd>
-            <dt class="col-6">Виключені сектори</dt>
-            <dd class="col-6">{{ profile.excluded_sectors.join(', ') || 'немає' }}</dd>
-            <dt class="col-6">Ліміт частки позиції</dt>
-            <dd class="col-6">{{ Math.round(Number(profile.max_position_weight) * 100) }} %</dd>
-          </dl>
+        <div class="row-sb sm mt8">
+          <span class="mut">{{ t('riskProfile.horizon') }}</span
+          ><b>≈ {{ profile.horizon_years }} {{ t('riskProfile.years') }}</b>
         </div>
-        <div class="card-footer text-secondary small">
-          Версія {{ profile.version }} від {{ fmtDate(profile.created_at) }}. Попередніх версій:
-          {{ Math.max(0, versions.length - 1) }}.
+        <div class="row-sb sm mt8">
+          <span class="mut">{{ t('riskProfile.drawdown') }}</span
+          ><b>{{ t(`riskProfile.drawdowns.${profile.drawdown_reaction}`) }}</b>
+        </div>
+        <div class="row-sb sm mt8">
+          <span class="mut">{{ t('riskProfile.excluded') }}</span
+          ><b>{{ profile.excluded_sectors.join(', ') || t('riskProfile.none') }}</b>
+        </div>
+        <div class="row-sb sm mt8">
+          <span class="mut">{{ t('riskProfile.cap') }}</span
+          ><b>{{ Math.round(Number(profile.max_position_weight) * 100) }}%</b>
         </div>
       </div>
-    </div>
-    <div class="col-lg-7">
-      <div class="card h-100">
-        <div class="card-header"><h3 class="card-title">Як профіль впливає на оптимізацію</h3></div>
-        <div class="table-responsive">
-          <table class="table card-table table-vcenter">
-            <thead>
-              <tr>
-                <th>Поле профілю</th>
-                <th>Значення</th>
-                <th>Параметр оптимізатора</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in profile.explanation" :key="row.field">
-                <td>{{ row.field }}</td>
-                <td>{{ row.value }}</td>
-                <td class="text-secondary">{{ row.effect }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="card-footer text-secondary small">
-          Ярлик профілю — не оцінка людини, а набір обмежень для оптимізатора; ви завжди можете
-          змінити відповіді.
-        </div>
+      <div class="card-f">
+        {{
+          t('riskProfile.version', {
+            v: profile.version,
+            date: fmtDate(profile.created_at),
+            n: Math.max(0, versions.length - 1),
+          })
+        }}
       </div>
     </div>
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">{{ t('riskProfile.howAffects') }}</div>
+      </div>
+      <div class="card-b" style="padding: 0">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>{{ t('riskProfile.field') }}</th>
+              <th>{{ t('riskProfile.value') }}</th>
+              <th>{{ t('riskProfile.param') }}</th>
+            </tr>
+          </thead>
+          <tr v-for="row in profile.explanation" :key="row.field">
+            <td>{{ row.field }}</td>
+            <td>{{ row.value }}</td>
+            <td class="mut">{{ row.effect }}</td>
+          </tr>
+        </table>
+      </div>
+      <div class="card-f">{{ t('riskProfile.howFooter') }}</div>
+    </div>
   </div>
-  <div class="card mt-3">
-    <div class="card-body d-flex flex-wrap align-items-center gap-3">
-      <label class="form-check form-switch mb-0">
-        <input
-          class="form-check-input"
+  <div class="card mt16">
+    <div class="card-b row" style="flex-wrap: wrap; gap: 12px">
+      <label class="row sm" style="gap: 8px"
+        ><input
           type="checkbox"
           :checked="auth.user?.research_consent ?? false"
           @change="setConsent"
-        />
-        <span class="form-check-label"
-          >Дозволити знеособлений запис моїх дій для дослідження зручності системи</span
-        >
-      </label>
-      <span class="text-secondary small"
-        >Записуються лише дії в інтерфейсі (без імені, email і сум). Можна вимкнути будь-коли; на
-        роботу системи це не впливає.</span
+        />{{ t('riskProfile.consent') }}</label
       >
+      <span class="xs mut">{{ t('riskProfile.consentNote') }}</span>
     </div>
   </div>
 
   <AppModal
-    :title="preview ? 'Ось як я вас зрозумів' : `Питання ${step + 1} з ${questions.length}`"
+    :title="
+      preview
+        ? t('riskProfile.understood')
+        : t('riskProfile.question', { i: step + 1, n: questions.length })
+    "
     :open="open"
     @close="open = false"
   >
     <div v-if="!preview && current">
-      <div class="progress progress-sm mb-3">
-        <div class="progress-bar" :style="{ width: `${((step + 1) / questions.length) * 100}%` }" />
+      <div class="progress" style="margin-bottom: 12px">
+        <i
+          :style="{
+            width: `${((step + 1) / questions.length) * 100}%`,
+            background: 'var(--primary)',
+          }"
+        ></i>
       </div>
-      <h4 class="mb-3">{{ current.question }}</h4>
-      <div class="list-group">
+      <div class="card-title" style="margin-bottom: 10px">{{ current.question }}</div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
         <label
           v-for="o in current.options"
           :key="o.value"
-          class="list-group-item d-flex gap-2 align-items-center"
+          class="row sm"
+          style="
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+          "
         >
           <input
             v-if="current.multiple"
-            class="form-check-input m-0"
             type="checkbox"
             :checked="(answers[current.key] as string[]).includes(o.value)"
             @change="toggleMulti(o.value)"
@@ -219,7 +215,6 @@ const drawdownLabel: Record<string, string> = {
           <input
             v-else
             v-model="answers[current.key]"
-            class="form-check-input m-0"
             type="radio"
             :name="current.key"
             :value="o.value"
@@ -229,21 +224,21 @@ const drawdownLabel: Record<string, string> = {
       </div>
     </div>
     <div v-else-if="preview">
-      <p>
-        Профіль: <strong>{{ preview.label }}</strong> ({{ preview.score }} / 100). Перевірте, чи
-        правильно система вас зрозуміла, і підтвердьте — або поверніться й змініть відповіді.
-      </p>
-      <table class="table table-sm">
-        <tbody>
-          <tr v-for="row in preview.explanation" :key="row.field">
-            <td>{{ row.field }}</td>
-            <td>{{ row.value }}</td>
-            <td class="text-secondary">{{ row.effect }}</td>
-          </tr>
-        </tbody>
+      <div class="sm">
+        {{ t('riskProfile.profileIs') }} <b>{{ preview.label }}</b> ({{ preview.score }} / 100).
+        {{ t('riskProfile.checkText') }}
+      </div>
+      <table class="tbl mt8">
+        <tr v-for="row in preview.explanation" :key="row.field">
+          <td>{{ row.field }}</td>
+          <td>{{ row.value }}</td>
+          <td class="mut">{{ row.effect }}</td>
+        </tr>
       </table>
     </div>
-    <div v-if="error" class="alert alert-danger mt-3 mb-0" role="alert">{{ error }}</div>
+    <div v-if="error" class="alert warn mt8">
+      <div class="sm">{{ error }}</div>
+    </div>
     <template #footer>
       <button
         v-if="step > 0"
@@ -251,7 +246,7 @@ const drawdownLabel: Record<string, string> = {
         class="btn"
         @click="preview ? ((preview = null), step--) : step--"
       >
-        Назад
+        {{ t('common.back') }}
       </button>
       <button
         v-if="!preview"
@@ -260,9 +255,11 @@ const drawdownLabel: Record<string, string> = {
         :disabled="!answered"
         @click="next"
       >
-        {{ step === questions.length - 1 ? 'Показати результат' : 'Далі' }}
+        {{ step === questions.length - 1 ? t('riskProfile.showResult') : t('common.next') }}
       </button>
-      <button v-else type="button" class="btn btn-primary" @click="confirm">Підтвердити</button>
+      <button v-else type="button" class="btn btn-primary" @click="confirm">
+        {{ t('common.confirm') }}
+      </button>
     </template>
   </AppModal>
 </template>

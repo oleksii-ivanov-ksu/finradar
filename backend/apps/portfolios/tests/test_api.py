@@ -61,7 +61,7 @@ def test_transactions_valuation_and_history(user_client, monkeypatch):
             "executed_at": "2026-09-01T11:00:00Z",
         },
     )
-    assert bad.status_code == 400 and "Недостатньо" in bad.data["error"]
+    assert bad.status_code == 400 and "Insufficient" in bad.data["error"]
     ok = client.post(
         url,
         {

@@ -1,27 +1,28 @@
 <script setup lang="ts">
-import { IconSend } from '@tabler/icons-vue'
+import { IconSend, IconX } from '@tabler/icons-vue'
 import { nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { assistantApi, type ChatMessage } from '@/api/assistant'
 import { errorMessage } from '@/api/errors'
 import { track } from '@/api/research'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtDate } from '@/utils/format'
-
-const GREETING: ChatMessage = {
-  id: 'greeting',
-  role: 'assistant',
-  text: 'Вітаю! Я пояснюю рекомендації системи простою мовою і завжди посилаюся на конкретні факти зі звітності. Запитайте, наприклад: «чому в портфелі NVIDIA має таку вагу?» або «які зараз ризики?».',
-  citations: [],
-  model: '',
-  created_at: '',
-}
+import { fmtBps, fmtDate } from '@/utils/format'
 
 const ui = useUiStore()
 const portfolio = usePortfolioStore()
+const { t, locale } = useI18n()
+const greeting = (): ChatMessage => ({
+  id: 'greeting',
+  role: 'assistant',
+  text: t('sofia.greeting'),
+  citations: [],
+  model: '',
+  created_at: '',
+})
 const input = ref('')
-const messages = ref<ChatMessage[]>([GREETING])
+const messages = ref<ChatMessage[]>([greeting()])
 const sessionId = ref<string | null>(null)
 const busy = ref(false)
 const error = ref<string | null>(null)
@@ -35,12 +36,10 @@ async function ensureSession() {
   if (history.length) messages.value = history
   return session.id
 }
-
 async function scrollDown() {
   await nextTick()
   if (list.value) list.value.scrollTop = list.value.scrollHeight
 }
-
 async function send(text = input.value.trim()) {
   if (!text || busy.value) return
   input.value = ''
@@ -58,8 +57,7 @@ async function send(text = input.value.trim()) {
   await scrollDown()
   try {
     const id = await ensureSession()
-    const reply = await assistantApi.ask(id, text)
-    messages.value.push(reply)
+    messages.value.push(await assistantApi.ask(id, text))
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -67,7 +65,6 @@ async function send(text = input.value.trim()) {
     await scrollDown()
   }
 }
-
 watch(
   () => ui.sofiaOpen,
   async (open) => {
@@ -82,10 +79,10 @@ watch(
   },
 )
 watch(
-  () => [portfolio.selected?.id, portfolio.asOfDate],
+  () => [portfolio.selected?.id, portfolio.asOfDate, locale.value],
   () => {
     sessionId.value = null
-    messages.value = [GREETING]
+    messages.value = [greeting()]
   },
 )
 watch(
@@ -97,108 +94,75 @@ watch(
     }
   },
 )
-
 function sourceLine(m: ChatMessage): string {
-  const parts = m.citations.map(
-    (c, i) => `[${i + 1}] ${c.filing_type} ${c.ticker}, ${fmtDate(c.filing_date)}`,
-  )
-  return parts.length ? `Джерела: ${parts.join(' · ')} · ланцюжок: частка ← погляд ← цитати` : ''
+  return `${t('sofia.sources')}: ${m.citations.map((c, i) => `[${i + 1}] ${c.filing_type} ${c.ticker}, ${fmtDate(c.filing_date)}`).join(' · ')} · ${t('sofia.chain')}`
 }
 </script>
 
 <template>
-  <div
-    v-if="ui.sofiaOpen"
-    class="offcanvas-backdrop fade show"
-    role="presentation"
-    @click="ui.closeSofia()"
-  />
+  <div class="scrim" :class="{ on: ui.sofiaOpen }" @click="ui.closeSofia()"></div>
   <aside
-    class="offcanvas offcanvas-end sofia-panel"
-    :class="{ show: ui.sofiaOpen }"
-    tabindex="-1"
-    aria-labelledby="sofia-title"
+    class="sofia"
+    :class="{ open: ui.sofiaOpen }"
+    :aria-label="t('sofia.name')"
     :aria-hidden="!ui.sofiaOpen"
   >
-    <div class="offcanvas-header">
-      <div class="d-flex align-items-center gap-2">
-        <span class="avatar bg-purple-lt text-purple">С</span>
-        <div>
-          <h2 id="sofia-title" class="offcanvas-title mb-0">Софія</h2>
-          <div class="text-secondary small">
-            радник у контексті: {{ portfolio.selected?.name ?? 'портфель не обрано' }}
+    <div class="sofia-h">
+      <div class="sofia-av">{{ locale === 'uk' ? 'С' : 'S' }}</div>
+      <div style="flex: 1">
+        <b>{{ t('sofia.name') }}</b>
+        <div class="xs mut">
+          {{ t('sofia.context', { name: portfolio.selected?.name ?? t('sofia.noPortfolio') }) }}
+        </div>
+      </div>
+      <button
+        type="button"
+        class="icon-btn"
+        :aria-label="t('common.close')"
+        @click="ui.closeSofia()"
+      >
+        <IconX class="ic" :size="18" />
+      </button>
+    </div>
+    <div ref="list" class="sofia-msgs" aria-live="polite">
+      <div v-for="m in messages" :key="m.id" class="msg" :class="m.role === 'user' ? 'me' : 'bot'">
+        <div style="white-space: pre-wrap">{{ m.text }}</div>
+        <div v-if="m.citations.length" class="src">
+          <div>{{ sourceLine(m) }}</div>
+          <div v-for="(c, i) in m.citations" :key="`${c.view_id}-${c.position}`" class="mt4">
+            [{{ i + 1 }}]
+            <RouterLink
+              :to="{ name: 'company', params: { ticker: c.ticker } }"
+              @click="ui.closeSofia()"
+              >{{ c.ticker }}</RouterLink
+            >
+            {{ fmtBps(c.view_bps) }} ({{ t(`common.${c.confidence}`) }})<span
+              v-if="c.quote"
+              lang="en"
+            >
+              — “{{ c.quote }}”</span
+            >
+            <a v-if="c.edgar_url" :href="c.edgar_url" target="_blank" rel="noopener">EDGAR ↗</a>
           </div>
         </div>
       </div>
-      <button type="button" class="btn-close" aria-label="Закрити" @click="ui.closeSofia()" />
-    </div>
-
-    <div class="offcanvas-body d-flex flex-column">
-      <div ref="list" class="flex-fill overflow-auto mb-3" aria-live="polite">
-        <div
-          v-for="m in messages"
-          :key="m.id"
-          class="mb-2 d-flex"
-          :class="m.role === 'user' ? 'justify-content-end' : 'justify-content-start'"
-        >
-          <div
-            class="rounded p-2"
-            :class="m.role === 'user' ? 'bg-primary text-white' : 'bg-secondary-lt'"
-            style="max-width: 88%"
-          >
-            <div style="white-space: pre-wrap">{{ m.text }}</div>
-            <div v-if="m.citations.length" class="small text-secondary mt-2">
-              <div>{{ sourceLine(m) }}</div>
-              <ul class="list-unstyled mb-0 mt-1">
-                <li v-for="(c, i) in m.citations" :key="`${c.view_id}-${c.position}`" class="mt-1">
-                  [{{ i + 1 }}]
-                  <RouterLink
-                    :to="{ name: 'company', params: { ticker: c.ticker } }"
-                    @click="ui.closeSofia()"
-                    >{{ c.ticker }}</RouterLink
-                  >
-                  {{ c.view_bps > 0 ? '+' : '' }}{{ c.view_bps }} бп ({{ c.confidence }})
-                  <span v-if="c.quote" class="font-monospace" lang="en">— “{{ c.quote }}”</span>
-                  <a v-if="c.edgar_url" :href="c.edgar_url" target="_blank" rel="noopener"
-                    >EDGAR ↗</a
-                  >
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div v-if="busy" class="text-secondary small ms-1">Софія думає…</div>
-        <div v-if="error" class="alert alert-danger py-2 mt-2 mb-0" role="alert">{{ error }}</div>
+      <div v-if="busy" class="xs mut">{{ t('sofia.thinking') }}</div>
+      <div v-if="error" class="alert warn mt8">
+        <div class="sm">{{ error }}</div>
       </div>
-
-      <form class="input-group" @submit.prevent="send()">
-        <input
-          v-model="input"
-          type="text"
-          class="form-control"
-          placeholder="Запитайте про портфель…"
-          aria-label="Запитання до Софії"
-          :disabled="busy"
-        />
-        <button
-          type="submit"
-          class="btn btn-primary btn-icon"
-          aria-label="Надіслати"
-          :disabled="busy"
-        >
-          <IconSend :size="18" />
-        </button>
-      </form>
-      <p class="text-secondary small mt-2 mb-0">
-        Софія пояснює, але не змінює портфель і не дає персональних порад «купуй/продавай».
-      </p>
     </div>
+    <form class="sofia-in" @submit.prevent="send()">
+      <input
+        v-model="input"
+        type="text"
+        :placeholder="t('sofia.placeholder')"
+        :aria-label="t('sofia.placeholder')"
+        :disabled="busy"
+      />
+      <button type="submit" class="btn btn-primary" :aria-label="t('sofia.send')" :disabled="busy">
+        <IconSend class="ic" :size="18" />
+      </button>
+    </form>
+    <div class="xs mut" style="padding: 0 14px 12px">{{ t('sofia.note') }}</div>
   </aside>
 </template>
-
-<style scoped>
-.offcanvas.show {
-  visibility: visible;
-  transform: none;
-}
-</style>

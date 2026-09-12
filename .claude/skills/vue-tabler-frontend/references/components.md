@@ -1,5 +1,7 @@
 # Component inventory (from the prototype)
 
+Labels below are the prototype's Ukrainian ones; the app renders them via vue-i18n keys (EN default, UK).
+
 | Component | Purpose | Used on |
 |---|---|---|
 | `AppLayout` | topbar (brand, portfolio select, as-of chip, Софія button, bell, avatar) + 7-item nav | all |

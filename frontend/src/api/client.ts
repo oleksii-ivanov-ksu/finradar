@@ -1,5 +1,6 @@
 import axios from 'axios'
 
+import { currentLocale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
 export const api = axios.create({ baseURL: '/api', timeout: 15_000 })
@@ -9,6 +10,7 @@ api.interceptors.request.use((config) => {
   if (auth.accessToken) {
     config.headers.Authorization = `Bearer ${auth.accessToken}`
   }
+  config.headers['Accept-Language'] = currentLocale()
   return config
 })
 

@@ -19,4 +19,4 @@ class PortfolioFactory(factory.django.DjangoModelFactory):
         model = Portfolio
 
     owner = factory.SubFactory(UserFactory)
-    name = "Основний портфель"
+    name = "Main portfolio"

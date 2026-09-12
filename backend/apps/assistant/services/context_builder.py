@@ -48,10 +48,10 @@ class ContextBuilder:
         if profile is not None:
             params = ProfileService.parameters(profile)
             parts.append(
-                "ПРОФІЛЬ РИЗИКУ: "
-                f"{params.label}; ліміт частки позиції {params.max_position_weight:.0%}; "
-                f"горизонт ≈ {params.horizon_years} р.; виключені сектори: {', '.join(params.excluded_sectors) or 'немає'}; "
-                f"реакція на просадку −20 %: {params.drawdown_reaction}."
+                "RISK PROFILE: "
+                f"{params.label}; position cap {params.max_position_weight:.0%}; "
+                f"horizon ≈ {params.horizon_years} y.; excluded sectors: {', '.join(params.excluded_sectors) or 'none'}; "
+                f"reaction to a −20% drawdown: {params.drawdown_reaction}."
             )
 
         if portfolio is not None:
@@ -59,18 +59,18 @@ class ContextBuilder:
             rows = []
             for p in valuation.positions:
                 tickers.append(p.ticker)
-                weight = f"{p.weight:.1f} %" if p.weight is not None else "немає ціни"
-                pnl = f"{p.pnl_pct:+.1f} %" if p.pnl_pct is not None else "немає даних"
+                weight = f"{p.weight:.1f}%" if p.weight is not None else "no price"
+                pnl = f"{p.pnl_pct:+.1f}%" if p.pnl_pct is not None else "no data"
                 rows.append(
-                    f"- {p.ticker} ({p.name}, {p.sector or 'сектор невідомий'}): частка {weight}, результат з купівлі {pnl}"
+                    f"- {p.ticker} ({p.name}, {p.sector or 'sector unknown'}): share {weight}, result since purchase {pnl}"
                 )
             parts.append(
-                f"ПОРТФЕЛЬ «{portfolio.name}» (позиції, частки від вартості портфеля):\n"
-                + ("\n".join(rows) or "- порожній")
+                f"PORTFOLIO '{portfolio.name}' (positions, shares of portfolio value):\n"
+                + ("\n".join(rows) or "- empty")
             )
             if not valuation.complete:
                 parts.append(
-                    f"Увага: немає свіжої ціни для {', '.join(valuation.missing)} — оцінка неповна."
+                    f"Note: no fresh price for {', '.join(valuation.missing)} — the valuation is incomplete."
                 )
 
             proposal = (
@@ -85,23 +85,23 @@ class ContextBuilder:
                 )
             if proposal is not None:
                 lines = [
-                    f"- {r['ticker']}: зараз {r['base']:.1f} % → пропоновано {r['target']:.1f} % (рівні частки {r['equal']:.1f} %); {r.get('label', '')}"
+                    f"- {r['ticker']}: now {r['base']:.1f}% → proposed {r['target']:.1f}% (equal shares {r['equal']:.1f}%); {r.get('label', '')}"
                     + (
-                        f"; погляд {r['view_bps']:+d} бп ({r.get('confidence')}) [view:{r['view_id']}]"
+                        f"; view {r['view_bps']:+d} bps ({r.get('confidence')}) [view:{r['view_id']}]"
                         if r.get("view_id")
                         else ""
                     )
                     for r in proposal.reasons
                 ]
                 status = (
-                    "прийнята як цільова"
+                    "accepted as target"
                     if portfolio.active_proposal_id == proposal.id
-                    else "не прийнята"
+                    else "not accepted"
                 )
                 m = proposal.metrics
                 parts.append(
-                    f"ПРОПОЗИЦІЯ ЧАСТОК ({status}, вплив звітності: {m.get('tilt_label', '')}, "
-                    f"відхилення від рівних часток {m.get('active_share_pct', 0)} %, сигналів враховано {m.get('views_used', 0)}):\n"
+                    f"SHARE PROPOSAL ({status}, filing influence: {m.get('tilt_label', '')}, "
+                    f"deviation from equal shares {m.get('active_share_pct', 0)}%, signals used {m.get('views_used', 0)}):\n"
                     + "\n".join(lines)
                 )
 
@@ -122,16 +122,16 @@ class ContextBuilder:
                     if e.grounded
                 ][:MAX_QUOTES_PER_VIEW]
                 blocks.append(
-                    f"[view:{v.id}] {v.instrument.ticker}, {v.filing_type} від {v.filing_date.isoformat()}: погляд {v.view_bps:+d} бп, "
-                    f"впевненість {v.confidence}.\n  Обґрунтування: {v.reasoning}\n"
-                    + ("\n".join(quotes) if quotes else "  (підтверджених цитат немає)")
+                    f"[view:{v.id}] {v.instrument.ticker}, {v.filing_type} of {v.filing_date.isoformat()}: view {v.view_bps:+d} bps, "
+                    f"confidence {v.confidence}.\n  Reasoning: {v.reasoning}\n"
+                    + ("\n".join(quotes) if quotes else "  (no verified quotes)")
                 )
             if blocks:
                 parts.append(
-                    "СИГНАЛИ ЗІ ЗВІТНОСТІ (останній звіт кожної компанії, цитати перевірені в тексті першоджерела):\n"
+                    "FILING SIGNALS (latest report per company; quotes verified in the primary source text):\n"
                     + "\n".join(blocks)
                 )
 
-        text = "\n\n".join(parts) if parts else "Даних про портфель ще немає."
+        text = "\n\n".join(parts) if parts else "No portfolio data yet."
         digest = hashlib.sha256(json.dumps({"t": text}).encode()).hexdigest()[:16]
         return AssistantContext(text=text, views=views, digest=digest, tickers=tickers)

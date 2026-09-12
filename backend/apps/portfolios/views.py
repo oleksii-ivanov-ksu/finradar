@@ -2,6 +2,7 @@ from datetime import date, timedelta
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import generics, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -191,7 +192,7 @@ class ProposalDetailView(APIView):
     def get(self, request: Request, pk, proposal_id) -> Response:
         proposal = ProposalService.get(_portfolio(request, pk), proposal_id)
         if proposal is None:
-            return Response({"error": "Пропозицію не знайдено."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": _("Proposal not found.")}, status=status.HTTP_404_NOT_FOUND)
         return Response(ProposalSerializer(proposal_payload(proposal)).data)
 
 
@@ -199,7 +200,7 @@ class ProposalDecisionView(APIView):
     def post(self, request: Request, pk, proposal_id) -> Response:
         proposal = ProposalService.get(_portfolio(request, pk), proposal_id)
         if proposal is None:
-            return Response({"error": "Пропозицію не знайдено."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": _("Proposal not found.")}, status=status.HTTP_404_NOT_FOUND)
         serializer = DecisionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         key = request.headers.get("Idempotency-Key")

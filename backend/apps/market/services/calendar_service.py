@@ -72,7 +72,7 @@ class CalendarService:
                         "instrument": instrument,
                         "kind": CorporateEvent.Kind.EARNINGS,
                         "date": _day(e["date"]),
-                        "title": f"Звіт про прибутки {instrument.ticker}",
+                        "title": f"Earnings report {instrument.ticker}",
                         "payload": {
                             k: e.get(k)
                             for k in (
@@ -92,7 +92,7 @@ class CalendarService:
                         "instrument": instrument,
                         "kind": CorporateEvent.Kind.DIVIDEND,
                         "date": _day(d["date"]),
-                        "title": f"Екс-дивідендна дата {instrument.ticker}",
+                        "title": f"Ex-dividend date {instrument.ticker}",
                         "payload": {
                             k: d.get(k)
                             for k in (

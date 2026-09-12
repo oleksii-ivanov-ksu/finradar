@@ -4,6 +4,7 @@ import uuid
 
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class UserManager(BaseUserManager):
@@ -37,6 +38,9 @@ class User(AbstractUser):
     research_consent = models.BooleanField(
         default=False, help_text="Consent to log interaction events for the user study."
     )
+    language = models.CharField(
+        max_length=5, default="en", choices=[("en", "English"), ("uk", "Українська")]
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []
@@ -65,9 +69,9 @@ class InvestorProfileVersion(models.Model):
     """
 
     class RiskTolerance(models.TextChoices):
-        LOW = "low", "низька"
-        MODERATE = "moderate", "помірна"
-        HIGH = "high", "висока"
+        LOW = "low", _("low")
+        MODERATE = "moderate", _("moderate")
+        HIGH = "high", _("high")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="profile_versions")

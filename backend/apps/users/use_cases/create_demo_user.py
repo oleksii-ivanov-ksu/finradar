@@ -27,7 +27,7 @@ class CreateDemoUserUseCase:
         user = User.objects.create_user(
             email=f"demo-{token}@finradar.local",
             password=secrets.token_urlsafe(16),
-            display_name="Демо Інвестор",
+            display_name="Demo Investor",
             is_demo=True,
         )
         profile = ProfileService().create_version(user, DEMO_ANSWERS)

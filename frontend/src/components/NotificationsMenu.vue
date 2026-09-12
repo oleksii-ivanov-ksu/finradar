@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { IconBell } from '@tabler/icons-vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { notificationsApi, type Notification } from '@/api/notifications'
 import { fmtDate } from '@/utils/format'
 
 const router = useRouter()
+const { t } = useI18n()
 const open = ref(false)
 const unread = ref(0)
 const items = ref<Notification[]>([])
@@ -42,40 +44,53 @@ onBeforeUnmount(() => window.clearInterval(timer))
 </script>
 
 <template>
-  <div class="position-relative">
+  <div style="position: relative">
     <button
       type="button"
-      class="btn btn-icon btn-ghost-secondary position-relative"
-      aria-label="Сповіщення"
+      class="icon-btn"
+      :aria-label="t('nav.notifications')"
       :aria-expanded="open"
       @click="toggle"
     >
-      <IconBell :size="18" />
-      <span v-if="unread" class="badge bg-red badge-notification badge-pill">{{ unread }}</span>
+      <IconBell class="ic" :size="18" /><span v-if="unread" class="dot"></span>
     </button>
     <div
       v-if="open"
-      class="card position-absolute end-0 mt-1 shadow"
-      style="width: 360px; z-index: 1040"
+      class="card"
+      style="
+        position: absolute;
+        right: 0;
+        top: 40px;
+        width: 360px;
+        z-index: 60;
+        box-shadow: 0 8px 24px rgba(24, 36, 51, 0.12);
+      "
     >
-      <div class="card-header py-2"><h4 class="card-title mb-0">Сповіщення</h4></div>
-      <div class="list-group list-group-flush" style="max-height: 360px; overflow: auto">
+      <div class="card-h">
+        <div class="card-title">{{ t('notifications.title') }}</div>
+      </div>
+      <div style="max-height: 360px; overflow: auto">
         <button
           v-for="n in items"
           :key="n.id"
           type="button"
-          class="list-group-item list-group-item-action text-start"
+          class="newsitem"
+          style="
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+          "
           @click="go(n)"
         >
-          <div class="d-flex justify-content-between">
-            <strong class="small">{{ n.title }}</strong
-            ><span class="text-secondary small">{{ fmtDate(n.created_at) }}</span>
+          <div style="flex: 1">
+            <div class="nt">{{ n.title }}</div>
+            <div class="nm">{{ fmtDate(n.created_at) }} · {{ n.text }}</div>
           </div>
-          <div class="text-secondary small">{{ n.text }}</div>
         </button>
-        <div v-if="!items.length" class="list-group-item text-secondary small">
-          Сповіщень ще немає.
-        </div>
+        <div v-if="!items.length" class="empty">{{ t('notifications.none') }}</div>
       </div>
     </div>
   </div>

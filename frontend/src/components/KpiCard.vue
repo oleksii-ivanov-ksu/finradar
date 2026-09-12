@@ -1,18 +1,33 @@
 <script setup lang="ts">
-defineProps<{ label: string; value: string; badge?: string; badgeClass?: string; note?: string }>()
+defineProps<{
+  label: string
+  value: string
+  valueClass?: string
+  unit?: string
+  badge?: string
+  badgeClass?: string
+  trend?: 'up' | 'down' | 'flat'
+  trendText?: string
+  note?: string
+}>()
 </script>
 
 <template>
-  <div class="card card-sm h-100">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center mb-1">
-        <div class="subheader mb-0">{{ label }}</div>
-        <span v-if="badge" class="badge" :class="badgeClass ?? 'bg-secondary-lt text-secondary'">{{
-          badge
-        }}</span>
+  <div class="card kpi">
+    <div class="card-b">
+      <div class="row-sb">
+        <span class="subheader">{{ label }}</span>
+        <span v-if="trendText" class="trend" :class="trend ?? 'flat'">{{ trendText }}</span>
+        <span v-else-if="badge" class="badge" :class="badgeClass ?? 'b-gray'">{{ badge }}</span>
       </div>
-      <div class="kpi-value num">{{ value }}</div>
-      <div v-if="note" class="text-secondary small mt-1">{{ note }}</div>
+      <div class="kpi-row">
+        <span class="kpi-val" :class="valueClass">{{ value }}</span
+        ><span v-if="unit" class="mut sm">{{ unit }}</span>
+      </div>
+      <div v-if="note || $slots.note" class="kpi-note">
+        <slot name="note">{{ note }}</slot>
+      </div>
+      <slot />
     </div>
   </div>
 </template>

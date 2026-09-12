@@ -22,7 +22,7 @@ def test_ledger_updates_cash_and_positions_with_average_cost():
         instrument=nvda,
         quantity=Decimal("1"),
         price=Decimal("10"),
-    )[1].startswith("Недостатньо")
+    )[1].startswith("Insufficient")
     ledger.record(portfolio, kind="deposit", executed_at=AT, amount=Decimal("1000"))
     ledger.record(
         portfolio,
@@ -57,7 +57,7 @@ def test_ledger_updates_cash_and_positions_with_average_cost():
         quantity=Decimal("25"),
         price=Decimal("30"),
     )
-    assert row is None and "продати більше неможливо" in error
+    assert row is None and "cannot sell more" in error
     ledger.record(
         portfolio,
         kind="sell",

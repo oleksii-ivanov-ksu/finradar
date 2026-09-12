@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { IconPlus } from '@tabler/icons-vue'
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import { errorMessage } from '@/api/errors'
@@ -17,21 +19,20 @@ import { fmtDate, fmtMoney, fmtNumber } from '@/utils/format'
 const store = usePortfolioStore()
 const ui = useUiStore()
 const route = useRoute()
-
+const { t } = useI18n()
 const list = useAsync<Transaction[]>(() => portfoliosApi.transactions(store.selected!.id))
 const open = ref(false)
 const error = ref<string | null>(null)
 const form = ref({
   kind: 'buy' as TransactionKind,
   ticker: '',
-  quantity: '',
+  quantity: '1',
   price: '',
   amount: '',
   fee: '0',
   executed_at: new Date().toISOString().slice(0, 16),
   note: '',
 })
-
 onMounted(async () => {
   await store.load()
   if (store.selected) await list.run()
@@ -45,16 +46,15 @@ watch(
   () => store.selected?.id,
   () => store.selected && list.run(),
 )
-
-const kinds: { value: TransactionKind; label: string; cls: string }[] = [
-  { value: 'buy', label: 'Купівля', cls: 'bg-primary-lt text-primary' },
-  { value: 'sell', label: 'Продаж', cls: 'bg-orange-lt text-orange' },
-  { value: 'dividend', label: 'Дивіденд', cls: 'bg-green-lt text-green' },
-  { value: 'deposit', label: 'Поповнення', cls: 'bg-teal-lt text-teal' },
-  { value: 'withdrawal', label: 'Виведення', cls: 'bg-yellow-lt text-yellow' },
-  { value: 'fee', label: 'Комісія', cls: 'bg-secondary-lt text-secondary' },
-]
-const kindOf = (k: TransactionKind) => kinds.find((x) => x.value === k)!
+const kindCls: Record<TransactionKind, string> = {
+  buy: 'b-azure',
+  sell: 'b-orange',
+  dividend: 'b-green',
+  deposit: 'b-teal',
+  withdrawal: 'b-yellow',
+  fee: 'b-gray',
+}
+const kinds: TransactionKind[] = ['buy', 'sell', 'dividend', 'deposit', 'withdrawal', 'fee']
 const needsInstrument = computed(() => ['buy', 'sell', 'dividend'].includes(form.value.kind))
 const needsQty = computed(() => ['buy', 'sell'].includes(form.value.kind))
 const sum = computed(() =>
@@ -66,18 +66,17 @@ const rows = computed(() => list.data.value ?? [])
 const year = new Date().getFullYear()
 const kpi = computed(() => ({
   deposited: rows.value
-    .filter((t) => t.kind === 'deposit')
-    .reduce((s, t) => s + Number(t.amount), 0),
+    .filter((x) => x.kind === 'deposit')
+    .reduce((s, x) => s + Number(x.amount), 0),
   dividends: rows.value
-    .filter((t) => t.kind === 'dividend')
-    .reduce((s, t) => s + Number(t.amount), 0),
+    .filter((x) => x.kind === 'dividend')
+    .reduce((s, x) => s + Number(x.amount), 0),
   fees: rows.value.reduce(
-    (s, t) => s + Number(t.fee) + (t.kind === 'fee' ? -Number(t.amount) : 0),
+    (s, x) => s + Number(x.fee) + (x.kind === 'fee' ? -Number(x.amount) : 0),
     0,
   ),
-  count: rows.value.filter((t) => new Date(t.executed_at).getFullYear() === year).length,
+  count: rows.value.filter((x) => new Date(x.executed_at).getFullYear() === year).length,
 }))
-
 async function save() {
   if (!store.selected) return
   error.value = null
@@ -93,7 +92,7 @@ async function save() {
       note: form.value.note,
     })
     open.value = false
-    ui.toast('Операцію збережено.')
+    ui.toast(t('operations.toastSaved'))
     store.invalidate()
     await store.load(true)
     await list.run()
@@ -104,7 +103,10 @@ async function save() {
 </script>
 
 <template>
-  <PageHeader pretitle="Журнал" title="Операції">
+  <PageHeader
+    :pretitle="store.selected?.name ?? t('operations.pretitle')"
+    :title="t('operations.title')"
+  >
     <template #actions
       ><button
         type="button"
@@ -112,166 +114,123 @@ async function save() {
         :disabled="!store.selected"
         @click="open = true"
       >
-        Додати операцію
+        <IconPlus class="ic sm" :size="16" />{{ t('operations.add') }}
       </button></template
     >
   </PageHeader>
-  <div class="row row-cards mb-3">
-    <div class="col-sm-6 col-lg-3">
-      <KpiCard label="Вкладено" :value="fmtMoney(kpi.deposited)" />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <KpiCard label="Дивідендів отримано" :value="fmtMoney(kpi.dividends)" />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <KpiCard label="Комісій сплачено" :value="fmtMoney(kpi.fees)" />
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <KpiCard label="Операцій за рік" :value="String(kpi.count)" />
-    </div>
+  <div class="grid g-4" style="margin-bottom: 16px">
+    <KpiCard :label="t('operations.deposited')" :value="fmtMoney(kpi.deposited)" />
+    <KpiCard :label="t('operations.dividends')" :value="fmtMoney(kpi.dividends)" value-class="up" />
+    <KpiCard :label="t('operations.fees')" :value="fmtMoney(kpi.fees)" />
+    <KpiCard :label="t('operations.perYear')" :value="String(kpi.count)" />
   </div>
   <div class="card">
-    <div class="card-header">
-      <h3 class="card-title">{{ store.selected?.name ?? 'Портфель' }}</h3>
-    </div>
     <StateBlock
       :loading="list.loading.value"
       :error="list.error.value"
       :empty="!rows.length"
-      empty-text="Операцій ще немає."
+      :empty-text="t('operations.empty')"
       @retry="list.run()"
     >
-      <div class="table-responsive">
-        <table class="table table-vcenter card-table">
+      <div style="overflow-x: auto">
+        <table class="tbl">
           <thead>
             <tr>
-              <th>Дата</th>
-              <th>Тип</th>
-              <th>Актив</th>
-              <th class="text-end">К-сть</th>
-              <th class="text-end">Ціна, $</th>
-              <th class="text-end">Сума, $</th>
-              <th class="text-end">Баланс після, $</th>
-              <th>Примітка</th>
+              <th>{{ t('operations.date') }}</th>
+              <th>{{ t('operations.kind') }}</th>
+              <th>{{ t('operations.asset') }}</th>
+              <th class="num">{{ t('operations.qty') }}</th>
+              <th class="num">{{ t('operations.price') }}</th>
+              <th class="num">{{ t('operations.amount') }}</th>
+              <th class="num">{{ t('operations.balance') }}</th>
+              <th>{{ t('operations.note') }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="t in rows" :key="t.id">
-              <td class="text-secondary">{{ fmtDate(t.executed_at) }}</td>
+            <tr v-for="x in rows" :key="x.id">
+              <td>{{ fmtDate(x.executed_at) }}</td>
               <td>
-                <span class="badge" :class="kindOf(t.kind).cls">{{ kindOf(t.kind).label }}</span>
+                <span class="badge" :class="kindCls[x.kind]">{{
+                  t(`operations.kinds.${x.kind}`)
+                }}</span>
               </td>
-              <td>{{ t.ticker ?? '—' }}</td>
-              <td class="text-end num">
-                {{ Number(t.quantity) ? fmtNumber(Number(t.quantity), 0) : '—' }}
+              <td class="tick">{{ x.ticker ?? '—' }}</td>
+              <td class="num">{{ Number(x.quantity) ? fmtNumber(Number(x.quantity), 0) : '—' }}</td>
+              <td class="num">{{ Number(x.price) ? fmtMoney(Number(x.price), 2) : '—' }}</td>
+              <td class="num">
+                <b :class="Number(x.amount) >= 0 ? 'up' : ''">{{
+                  fmtMoney(Number(x.amount), 2)
+                }}</b>
               </td>
-              <td class="text-end num">
-                {{ Number(t.price) ? fmtNumber(Number(t.price), 2) : '—' }}
-              </td>
-              <td class="text-end num" :class="Number(t.amount) >= 0 ? 'text-green' : ''">
-                {{ fmtNumber(Number(t.amount), 2) }}
-              </td>
-              <td class="text-end num">{{ fmtNumber(Number(t.cash_after), 2) }}</td>
-              <td class="text-secondary small">{{ t.note }}</td>
+              <td class="num mut">{{ fmtMoney(Number(x.cash_after), 2) }}</td>
+              <td class="sm mut">{{ x.note }}</td>
             </tr>
           </tbody>
         </table>
       </div>
     </StateBlock>
   </div>
-
-  <AppModal title="Нова операція" :open="open" @close="open = false">
+  <AppModal :title="t('operations.modalTitle')" :open="open" @close="open = false">
     <form id="new-tx" @submit.prevent="save">
-      <div class="row g-2">
-        <div class="col-6">
-          <label class="form-label" for="tx-date">Дата</label
-          ><input
-            id="tx-date"
-            v-model="form.executed_at"
-            type="datetime-local"
-            class="form-control"
-            required
-          />
+      <div class="grid g-2">
+        <div class="field">
+          <label for="tx-date">{{ t('operations.date') }}</label
+          ><input id="tx-date" v-model="form.executed_at" type="datetime-local" required />
         </div>
-        <div class="col-6">
-          <label class="form-label" for="tx-kind">Тип</label
-          ><select id="tx-kind" v-model="form.kind" class="form-select">
-            <option v-for="k in kinds" :key="k.value" :value="k.value">{{ k.label }}</option>
+        <div class="field">
+          <label for="tx-kind">{{ t('operations.kind') }}</label
+          ><select id="tx-kind" v-model="form.kind">
+            <option v-for="k in kinds" :key="k" :value="k">{{ t(`operations.kinds.${k}`) }}</option>
           </select>
         </div>
-        <div v-if="needsInstrument" class="col-12">
-          <label class="form-label" for="tx-ticker">Актив (тікер)</label
-          ><input
-            id="tx-ticker"
-            v-model="form.ticker"
-            class="form-control text-uppercase"
-            required
-            placeholder="NVDA"
-          />
+      </div>
+      <div v-if="needsInstrument" class="field">
+        <label for="tx-ticker">{{ t('operations.ticker') }}</label
+        ><input
+          id="tx-ticker"
+          v-model="form.ticker"
+          required
+          placeholder="NVDA"
+          style="text-transform: uppercase"
+        />
+      </div>
+      <div v-if="needsQty" class="grid g-2">
+        <div class="field">
+          <label for="tx-qty">{{ t('operations.quantity') }}</label
+          ><input id="tx-qty" v-model="form.quantity" type="number" min="0" step="any" required />
         </div>
-        <template v-if="needsQty">
-          <div class="col-6">
-            <label class="form-label" for="tx-qty">Кількість</label
-            ><input
-              id="tx-qty"
-              v-model="form.quantity"
-              type="number"
-              min="0"
-              step="any"
-              class="form-control"
-              required
-            />
-          </div>
-          <div class="col-6">
-            <label class="form-label" for="tx-price">Ціна, $</label
-            ><input
-              id="tx-price"
-              v-model="form.price"
-              type="number"
-              min="0"
-              step="0.01"
-              class="form-control"
-              required
-            />
-          </div>
-        </template>
-        <div v-else class="col-12">
-          <label class="form-label" for="tx-amount">Сума, $</label
-          ><input
-            id="tx-amount"
-            v-model="form.amount"
-            type="number"
-            min="0"
-            step="0.01"
-            class="form-control"
-            required
-          />
-        </div>
-        <div class="col-6">
-          <label class="form-label" for="tx-fee">Комісія, $</label
-          ><input
-            id="tx-fee"
-            v-model="form.fee"
-            type="number"
-            min="0"
-            step="0.01"
-            class="form-control"
-          />
-        </div>
-        <div class="col-6">
-          <label class="form-label">Сума операції</label>
-          <div class="form-control-plaintext num">{{ fmtMoney(sum, 2) }}</div>
-        </div>
-        <div class="col-12">
-          <label class="form-label" for="tx-note">Примітка</label
-          ><input id="tx-note" v-model="form.note" class="form-control" maxlength="300" />
+        <div class="field">
+          <label for="tx-price">{{ t('operations.priceUsd') }}</label
+          ><input id="tx-price" v-model="form.price" type="number" min="0" step="0.01" required />
         </div>
       </div>
-      <div v-if="error" class="alert alert-danger mt-3 mb-0" role="alert">{{ error }}</div>
+      <div v-else class="field">
+        <label for="tx-amount">{{ t('operations.amountUsd') }}</label
+        ><input id="tx-amount" v-model="form.amount" type="number" min="0" step="0.01" required />
+      </div>
+      <div class="grid g-2">
+        <div class="field">
+          <label for="tx-fee">{{ t('operations.fee') }}</label
+          ><input id="tx-fee" v-model="form.fee" type="number" min="0" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="tx-note">{{ t('operations.note') }}</label
+          ><input id="tx-note" v-model="form.note" maxlength="300" />
+        </div>
+      </div>
+      <div class="row-sb sm">
+        <span class="mut">{{ t('operations.sum') }}</span
+        ><b>{{ fmtMoney(sum, 2) }}</b>
+      </div>
+      <div v-if="error" class="alert warn mt8">
+        <div class="sm">{{ error }}</div>
+      </div>
     </form>
-    <template #footer>
-      <button type="button" class="btn" @click="open = false">Скасувати</button>
-      <button type="submit" form="new-tx" class="btn btn-primary">Зберегти операцію</button>
-    </template>
+    <template #footer
+      ><button type="button" class="btn" @click="open = false">{{ t('common.cancel') }}</button
+      ><button type="submit" form="new-tx" class="btn btn-primary">
+        {{ t('operations.save') }}
+      </button></template
+    >
   </AppModal>
 </template>

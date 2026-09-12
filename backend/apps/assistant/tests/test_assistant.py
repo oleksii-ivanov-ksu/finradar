@@ -74,7 +74,7 @@ def test_context_has_no_pii_and_only_grounded_quotes(portfolio):
         and f"[quote:{view.id}#0]" in context.text
     )
     assert "made up" not in context.text
-    assert "помірний" in context.text and "50" in context.text  # profile and +50 % pnl
+    assert "moderate" in context.text and "50" in context.text  # profile and +50 % pnl
 
 
 def test_ask_resolves_citations_and_stores_messages(portfolio):
@@ -96,8 +96,8 @@ def test_ask_resolves_citations_and_stores_messages(portfolio):
         and message.citations[0]["ticker"] == "NVDA"
     )
     assert session.messages.count() == 2
-    assert "ЗАПИТАННЯ КОРИСТУВАЧА: Чому NVDA" in chat.prompts[0]["user"]
-    assert chat.prompts[0]["system"].startswith("Ти — Софія")
+    assert "USER QUESTION: Чому NVDA" in chat.prompts[0]["user"]
+    assert chat.prompts[0]["system"].startswith("You are Sofia")
 
 
 def test_trailing_sources_list_is_stripped(portfolio):
@@ -119,7 +119,7 @@ def test_ask_reports_provider_failure(portfolio):
 
     session = ChatService.get_or_create_session(portfolio.owner, portfolio)
     message, error = ChatService(client=Boom(), model="fake").ask(session, "?")
-    assert message is None and "недоступна" in error
+    assert message is None and "unavailable" in error
     assert ChatMessage.objects.filter(role="user").count() == 1
 
 

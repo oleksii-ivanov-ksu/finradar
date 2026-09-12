@@ -8,6 +8,7 @@ from "value is missing".
 """
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from core.models import BaseModel, PointInTimeModel
 
@@ -200,9 +201,9 @@ class CorporateEvent(BaseModel):
     """Calendar rows: earnings dates, ex-dividend dates, macro releases."""
 
     class Kind(models.TextChoices):
-        EARNINGS = "earnings", "Звіт про прибутки"
-        DIVIDEND = "dividend", "Дивіденд"
-        MACRO = "macro", "Макроподія"
+        EARNINGS = "earnings", _("Earnings report")
+        DIVIDEND = "dividend", _("Dividend")
+        MACRO = "macro", _("Macro event")
 
     instrument = models.ForeignKey(
         Instrument, on_delete=models.CASCADE, related_name="events", null=True, blank=True

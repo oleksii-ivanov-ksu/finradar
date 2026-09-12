@@ -151,7 +151,7 @@ def test_decisions_and_staleness(portfolio_with_views):
     ProfileService().create_version(portfolio.owner, DEMO_ANSWERS)
     assert ProposalService.is_stale(proposal)
     again, error = service.decide(proposal, portfolio.owner, "accept")
-    assert again is None and "застаріла" in error
+    assert again is None and "stale" in error
     assert Decision.objects.count() == 1
 
 
@@ -205,4 +205,4 @@ def test_proposal_requires_profile_and_two_positions(api_client):
     response = api_client.post(
         reverse("portfolios:proposal-list", args=[portfolio.id]), {}, format="json"
     )
-    assert response.status_code == 400 and "профіль" in response.data["error"]
+    assert response.status_code == 400 and "profile" in response.data["error"]

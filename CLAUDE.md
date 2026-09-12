@@ -20,7 +20,7 @@ porting logic into `packages/finradar_core`; never import it directly, never mod
 |---|---|---|
 | `backend/` | Django 5, DRF, SimpleJWT, Celery, django-storages (S3) | `config/` settings+celery, `core/` shared base classes, `apps/{users,market,analysis,portfolios,assistant,research}` |
 | `packages/finradar_core/` | pure Python (numpy/pandas/scipy, pydantic, rapidfuzz, openai) | analytics library, **no Django imports**, installed editable into the backend image |
-| `frontend/` | Vue 3 + TypeScript + Vite, Pinia, vue-router, Tabler, ApexCharts | UI language is Ukrainian |
+| `frontend/` | Vue 3 + TypeScript + Vite, Pinia, vue-router, vue-i18n, ApexCharts; CSS is the prototype's own (`src/styles/prototype.css`) | UI in English (default) and Ukrainian, switchable in the topbar |
 | infra | PostgreSQL 16, Redis 7, MinIO, Docker Compose | `docker-compose.yml`, `Makefile` |
 
 ## Commands — always inside Docker
@@ -83,8 +83,16 @@ transactions → `portfolio:<id>`). Tests use LocMem and clear the cache per tes
 ## Languages
 
 - Talk to the user in **Russian**.
-- UI text in **Ukrainian** (see the glossary in `finradar-domain`; no jargon like
-  "Sharpe" or "bps" on user screens — use the agreed wording).
+- UI is bilingual: **English by default, Ukrainian** via the EN/UK switch in the topbar
+  (persisted in `localStorage` and `User.language`). Every user-visible string goes
+  through vue-i18n (`frontend/src/i18n/{en,uk}.json`) — never a literal in a template.
+  Backend user-facing strings (errors, labels, notifications, Sofia) use Django gettext
+  with **English msgids**; the Ukrainian catalog is `backend/locale/uk/LC_MESSAGES/django.po`
+  (run `makemessages -l uk` after adding strings, translate, then `compilemessages`; the
+  `.mo` is committed). Requests carry `Accept-Language`; `LocaleMiddleware` picks the
+  language; notifications render under the user's saved language.
+- No jargon like "Sharpe" or "bps" on user screens — use the agreed wording from the
+  `finradar-domain` glossary (both languages).
 - Code, comments, docstrings, commit messages in **English**.
 
 ## Workflow

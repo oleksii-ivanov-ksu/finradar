@@ -1,4 +1,5 @@
 from django.contrib.auth.password_validation import validate_password
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.users.models import InvestorProfileVersion, User
@@ -11,7 +12,7 @@ class RegisterSerializer(serializers.Serializer):
 
     def validate_email(self, value: str) -> str:
         if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError("Користувач з таким email уже існує.")
+            raise serializers.ValidationError(_("A user with this email already exists."))
         return value
 
     def validate_password(self, value: str) -> str:

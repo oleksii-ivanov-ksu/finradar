@@ -1,0 +1,394 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 23:50+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
+"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
+"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
+"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+
+msgid "This company has no parsed report yet."
+msgstr "У компанії ще немає розібраного звіту."
+
+msgid "General questions"
+msgstr "Загальні питання"
+
+msgid "Empty question."
+msgstr "Порожнє запитання."
+
+#, python-format
+msgid "The assistant is temporarily unavailable (%(err)s)."
+msgstr "Помічниця тимчасово недоступна (%(err)s)."
+
+msgid "Earnings report"
+msgstr "Звіт про прибутки"
+
+msgid "Dividend"
+msgstr "Дивіденд"
+
+msgid "Macro event"
+msgstr "Макроподія"
+
+msgid "demo"
+msgstr "демо"
+
+msgid "model"
+msgstr "цільовий"
+
+msgid "imported"
+msgstr "імпортований"
+
+msgid "Buy"
+msgstr "Купівля"
+
+msgid "Sell"
+msgstr "Продаж"
+
+msgid "Deposit"
+msgstr "Поповнення"
+
+msgid "Withdrawal"
+msgstr "Виведення"
+
+msgid "Fee"
+msgstr "Комісія"
+
+msgid "queued"
+msgstr "у черзі"
+
+msgid "running"
+msgstr "обчислюється"
+
+msgid "ready"
+msgstr "готово"
+
+msgid "failed"
+msgstr "помилка"
+
+msgid "stale"
+msgstr "застаріло"
+
+msgid "accepted"
+msgstr "прийнято"
+
+msgid "rejected"
+msgstr "відхилено"
+
+msgid "deferred"
+msgstr "відкладено"
+
+msgid "restored"
+msgstr "відновлено"
+
+msgid "New filing signal"
+msgstr "Новий сигнал зі звітності"
+
+msgid "Proposal computed"
+msgstr "Пропозицію часток обчислено"
+
+msgid "Proposal is stale"
+msgstr "Пропозиція застаріла"
+
+msgid "Share limit exceeded"
+msgstr "Перевищено ліміт частки"
+
+msgid "Unknown ticker."
+msgstr "Невідомий тікер."
+
+#, python-format
+msgid "New report %(ticker)s: %(form)s of %(date)s"
+msgstr "Новий звіт %(ticker)s: %(form)s від %(date)s"
+
+#, python-format
+msgid "View %(bps)+d bps (confidence: %(conf)s). Review the proposal."
+msgstr "Погляд %(bps)+d бп (впевненість: %(conf)s). Перегляньте пропозицію."
+
+msgid "Proposal computation failed"
+msgstr "Розрахунок пропозиції не вдався"
+
+#, python-format
+msgid "Portfolio “%(name)s”: open “Optimization” to review."
+msgstr "Портфель «%(name)s»: відкрийте «Оптимізацію», щоб переглянути."
+
+msgid "Fill in the risk profile first."
+msgstr "Спочатку заповніть профіль ризику."
+
+msgid "Filing influence must be between 0 and 2."
+msgstr "Вплив звітності має бути в межах 0–2."
+
+msgid "Unknown optimization method."
+msgstr "Невідомий метод оптимізації."
+
+msgid "Optimization needs at least two allowed positions."
+msgstr "Для оптимізації потрібно щонайменше дві дозволені позиції."
+
+msgid "Not enough price history to estimate risk (60+ trading days needed)."
+msgstr "Недостатньо історії цін для оцінки ризику (потрібно 60+ торгових днів)."
+
+msgid "no fresh report — unchanged"
+msgstr "немає свіжого звіту — без змін"
+
+msgid "negative signal — unchanged"
+msgstr "негативний сигнал — без змін"
+
+msgid "weak signal — unchanged"
+msgstr "слабкий сигнал — без змін"
+
+msgid "used"
+msgstr "враховано"
+
+msgid "excluded by profile — weight 0"
+msgstr "виключено профілем — вага 0"
+
+msgid "no price history — not included"
+msgstr "немає історії цін — не включено"
+
+msgid ""
+"model estimate based on price covariance and filing views; not a forecast or "
+"a guarantee"
+msgstr ""
+"модельна оцінка на основі коваріації цін і поглядів зі звітності; не прогноз "
+"і не гарантія"
+
+msgid "Unknown action."
+msgstr "Невідома дія."
+
+msgid "Only a ready proposal can be accepted."
+msgstr "Можна прийняти лише готову пропозицію."
+
+msgid "The proposal is stale: the profile or portfolio changed. Recompute it."
+msgstr "Пропозиція застаріла: змінився профіль або портфель. Перерахуйте її."
+
+msgid "The proposal violates the profile constraints and cannot be accepted."
+msgstr "Пропозиція порушує обмеження профілю — прийняти неможливо."
+
+msgid ""
+"Views are produced by a single LLM call over the filing text and "
+"quantitative context; every quote is verified in the primary source. Shares "
+"come from Black-Litterman with a tilt only on confident positive views, "
+"within the profile constraints."
+msgstr ""
+"Погляди сформовано одним викликом LLM за текстом звіту та кількісним "
+"контекстом; кожна цитата перевірена в тексті першоджерела. Частки — Блек–"
+"Літтерман з нахилом лише за впевненими позитивними поглядами, у межах "
+"обмежень профілю."
+
+msgid "Choose an asset."
+msgstr "Оберіть актив."
+
+msgid "Quantity and price must be greater than zero."
+msgstr "Кількість і ціна мають бути більші за нуль."
+
+msgid "Enter an amount greater than zero."
+msgstr "Вкажіть суму більшу за нуль."
+
+#, python-format
+msgid "Only %(held)s %(ticker)s in the portfolio — cannot sell more."
+msgstr "У портфелі %(ticker)s лише %(held)s шт. — продати більше неможливо."
+
+#, python-format
+msgid "Insufficient funds: %(cash)s %(ccy)s available."
+msgstr "Недостатньо коштів: доступно %(cash)s %(ccy)s."
+
+msgid "Proposal not found."
+msgstr "Пропозицію не знайдено."
+
+msgid "low"
+msgstr "низька"
+
+msgid "moderate"
+msgstr "помірний"
+
+msgid "high"
+msgstr "висока"
+
+msgid "A user with this email already exists."
+msgstr "Користувач з таким email уже існує."
+
+msgid "What is your investing experience?"
+msgstr "Який у вас досвід інвестування?"
+
+msgid "Never invested yet"
+msgstr "Ще не інвестував(ла)"
+
+msgid "Deposits, government bonds or a few stocks"
+msgstr "Депозити, ОВДП або кілька акцій"
+
+msgid "I invest regularly in stocks or funds"
+msgstr "Регулярно інвестую в акції чи фонди"
+
+msgid "I work with the market professionally"
+msgstr "Професійно працюю з ринком"
+
+msgid "What is the main goal of this portfolio?"
+msgstr "Яка головна мета цього портфеля?"
+
+msgid "Protect capital from inflation"
+msgstr "Зберегти капітал від інфляції"
+
+msgid "Regular income (dividends)"
+msgstr "Регулярний дохід (дивіденди)"
+
+msgid "Capital growth"
+msgstr "Зростання капіталу"
+
+msgid "Maximum growth, I accept the risk"
+msgstr "Максимальне зростання, готовий(а) до ризику"
+
+msgid "For how long are you investing?"
+msgstr "На який строк ви інвестуєте?"
+
+msgid "Up to 1 year"
+msgstr "До 1 року"
+
+msgid "1–3 years"
+msgstr "1–3 роки"
+
+msgid "3–10 years"
+msgstr "3–10 років"
+
+msgid "Over 10 years"
+msgstr "Понад 10 років"
+
+#, no-python-format
+msgid "The portfolio fell 20% in a month. What would you do?"
+msgstr "Портфель впав на 20% за місяць. Що ви зробите?"
+
+msgid "Sell everything to avoid further losses"
+msgstr "Продам усе, щоб не втратити більше"
+
+msgid "Sell part of it"
+msgstr "Продам частину"
+
+msgid "Hold, without buying more"
+msgstr "Триматиму, не докуповуватиму"
+
+msgid "Buy more — it is an opportunity"
+msgstr "Докуплю — це можливість"
+
+msgid "Might you need this money unexpectedly?"
+msgstr "Чи можуть вам знадобитися ці гроші раптово?"
+
+msgid "Yes, quite likely"
+msgstr "Так, цілком імовірно"
+
+msgid "Maybe part of it"
+msgstr "Можливо, частина"
+
+msgid "No, these are long-term funds"
+msgstr "Ні, це довгострокові кошти"
+
+msgid "Which sectors do you want to exclude? (optional)"
+msgstr "Які сектори ви хочете виключити? (необов'язково)"
+
+msgid "Tobacco"
+msgstr "Тютюн"
+
+msgid "Gambling"
+msgstr "Гральний бізнес"
+
+msgid "Oil & gas"
+msgstr "Нафта і газ"
+
+msgid "Defense"
+msgstr "Оборона"
+
+msgid "Financials"
+msgstr "Фінанси"
+
+msgid "What is the maximum share one stock may take?"
+msgstr "Яку максимальну частку може займати одна акція?"
+
+msgid "conservative"
+msgstr "консервативний"
+
+msgid "aggressive"
+msgstr "агресивний"
+
+#, python-format
+msgid "No answer to the question “%(q)s”"
+msgstr "Немає відповіді на питання «%(q)s»"
+
+#, python-format
+msgid "Invalid answer for “%(key)s”"
+msgstr "Недопустима відповідь для «%(key)s»"
+
+msgid "monthly"
+msgstr "щомісяця"
+
+msgid "quarterly"
+msgstr "щоквартально"
+
+msgid "Risk tolerance"
+msgstr "Ризик-толерантність"
+
+#, python-format
+msgid "position cap ≤ %(cap).0f%% · trust in views σ ×%(scale).1f"
+msgstr "ліміт позиції ≤ %(cap).0f%% · довіра до поглядів σ ×%(scale).1f"
+
+msgid "Horizon"
+msgstr "Горизонт"
+
+#, python-format
+msgid "%(years)d y."
+msgstr "%(years)d р."
+
+#, python-format
+msgid "covariance window %(months)d months · rebalancing %(cadence)s"
+msgstr "вікно коваріації %(months)d міс · ребаланс %(cadence)s"
+
+msgid "Excluded sectors"
+msgstr "Виключені сектори"
+
+msgid "none"
+msgstr "немає"
+
+msgid "hard constraints: weight = 0"
+msgstr "жорсткі обмеження: вага = 0"
+
+#, no-python-format
+msgid "Reaction to a −20% drawdown"
+msgstr "Реакція на просадку −20%"
+
+msgid "stress test + alert when a cap is breached"
+msgstr "стрес-тест + сповіщення при перевищенні ліміту"
+
+msgid "The profile is not filled in yet."
+msgstr "Профіль ще не заповнено."
+
+#~ msgid "medium"
+#~ msgstr "середня"
+
+#~ msgid "off"
+#~ msgstr "вимкнено"
+
+#~ msgid "cautious"
+#~ msgstr "обережно"
+
+#~ msgid "decisive"
+#~ msgstr "рішуче"
+
+#~ msgid "sell all"
+#~ msgstr "продати все"
+
+#~ msgid "sell part"
+#~ msgstr "продати частину"
+
+#~ msgid "hold"
+#~ msgstr "тримати, не докуповувати"
+
+#~ msgid "buy more"
+#~ msgstr "докупити"

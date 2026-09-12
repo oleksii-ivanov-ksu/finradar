@@ -12,12 +12,12 @@
     "format": "eslint . --fix && prettier --write src"
   },
   "dependencies": {
-    "@tabler/core": "1.0.0",
     "@tabler/icons-vue": "3.19.0",
     "apexcharts": "3.54.1",
     "axios": "1.7.7",
     "pinia": "2.2.4",
     "vue": "3.5.12",
+    "vue-i18n": "^10.0.8",
     "vue-router": "4.4.5",
     "vue3-apexcharts": "1.7.0"
   },

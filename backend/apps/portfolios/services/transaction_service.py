@@ -4,6 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from apps.market.models import Instrument
 from apps.portfolios.models import Portfolio, Position, Transaction
@@ -24,23 +25,27 @@ class TransactionService:
         amount: Decimal | None,
     ) -> tuple[bool, str]:
         if kind in _NEEDS_INSTRUMENT and instrument is None:
-            return False, "Оберіть актив."
+            return False, _("Choose an asset.")
         if kind in _NEEDS_QTY_PRICE and (quantity <= 0 or price <= 0):
-            return False, "Кількість і ціна мають бути більші за нуль."
+            return False, _("Quantity and price must be greater than zero.")
         if kind not in _NEEDS_QTY_PRICE and (amount is None or amount <= 0):
-            return False, "Вкажіть суму більшу за нуль."
+            return False, _("Enter an amount greater than zero.")
         if kind == Transaction.Kind.SELL:
             position = portfolio.positions.filter(instrument=instrument).first()
             held = position.quantity if position else Decimal("0")
             if quantity > held:
                 return (
                     False,
-                    f"У портфелі {instrument.ticker} лише {held.normalize()} шт. — продати більше неможливо.",
+                    _("Only %(held)s %(ticker)s in the portfolio — cannot sell more.")
+                    % {"held": held.normalize(), "ticker": instrument.ticker},
                 )
         if kind in (Transaction.Kind.BUY, Transaction.Kind.WITHDRAWAL, Transaction.Kind.FEE):
             needed = (quantity * price) if kind == Transaction.Kind.BUY else amount
             if needed > portfolio.cash:
-                return False, f"Недостатньо коштів: доступно {portfolio.cash} {portfolio.currency}."
+                return False, _("Insufficient funds: %(cash)s %(ccy)s available.") % {
+                    "cash": portfolio.cash,
+                    "ccy": portfolio.currency,
+                }
         return True, ""
 
     @transaction.atomic

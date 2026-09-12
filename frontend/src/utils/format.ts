@@ -1,39 +1,66 @@
 /**
- * Ukrainian-locale formatting helpers. Numbers use a decimal comma and a non-breaking
- * space as thousands separator; dates are DD.MM.YYYY. Missing values are rendered as
- * "немає даних", never as zero.
+ * Locale-aware formatting. Ukrainian uses a decimal comma and a non-breaking space as
+ * thousands separator; English uses a point and a comma. Dates follow the locale
+ * (DD.MM.YYYY / MM/DD/YYYY). Missing values are rendered as the translated "no data",
+ * never as zero.
  */
-const NBSP = '\u00a0'
-export const NO_DATA = 'немає даних'
+import { currentLocale, i18n } from '@/i18n'
+
+const NBSP = ' '
+
+function tag(): string {
+  return currentLocale() === 'uk' ? 'uk-UA' : 'en-US'
+}
+
+export function noData(): string {
+  return i18n.global.t('common.noData')
+}
 
 export function fmtNumber(value: number | null | undefined, digits = 1): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return NO_DATA
-  return value.toLocaleString('uk-UA', {
+  if (value === null || value === undefined || Number.isNaN(value)) return noData()
+  return value.toLocaleString(tag(), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   })
 }
 
 export function fmtMoney(value: number | null | undefined, digits = 0): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return NO_DATA
-  return `$${NBSP}${fmtNumber(value, digits)}`
+  if (value === null || value === undefined || Number.isNaN(value)) return noData()
+  return currentLocale() === 'uk'
+    ? `$${NBSP}${fmtNumber(value, digits)}`
+    : `$${fmtNumber(value, digits)}`
 }
 
 export function fmtPercent(value: number | null | undefined, digits = 1, sign = false): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return NO_DATA
+  if (value === null || value === undefined || Number.isNaN(value)) return noData()
   const prefix = sign && value > 0 ? '+' : ''
-  return `${prefix}${fmtNumber(value, digits)}${NBSP}%`
+  return currentLocale() === 'uk'
+    ? `${prefix}${fmtNumber(value, digits)}${NBSP}%`
+    : `${prefix}${fmtNumber(value, digits)}%`
 }
 
 export function fmtBps(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return NO_DATA
+  if (value === null || value === undefined || Number.isNaN(value)) return noData()
   const prefix = value > 0 ? '+' : ''
-  return `${prefix}${value}${NBSP}бп`
+  return `${prefix}${value}${NBSP}${i18n.global.t('common.bps')}`
+}
+
+export function fmtPp(value: number | null | undefined, digits = 2): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return noData()
+  const prefix = value > 0 ? '+' : ''
+  return `${prefix}${fmtNumber(value, digits)}${NBSP}${i18n.global.t('common.pp')}`
 }
 
 export function fmtDate(value: string | Date | null | undefined): string {
-  if (!value) return NO_DATA
+  if (!value) return noData()
   const d = typeof value === 'string' ? new Date(value) : value
-  if (Number.isNaN(d.getTime())) return NO_DATA
-  return d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  if (Number.isNaN(d.getTime())) return noData()
+  return d.toLocaleDateString(tag(), { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
+export function fmtDateShort(value: string | Date | null | undefined): string {
+  if (!value) return noData()
+  const d = typeof value === 'string' ? new Date(value) : value
+  if (Number.isNaN(d.getTime())) return noData()
+  return d.toLocaleDateString(tag(), { day: '2-digit', month: 'short' })
 }

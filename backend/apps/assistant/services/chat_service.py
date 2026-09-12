@@ -6,6 +6,8 @@ from datetime import date
 
 from django.conf import settings
 from django.db import transaction
+from django.utils.translation import get_language
+from django.utils.translation import gettext as _
 
 from apps.assistant.models import ChatMessage, ChatSession
 from apps.assistant.services.context_builder import AssistantContext, ContextBuilder
@@ -17,25 +19,26 @@ HISTORY_TURNS = 6
 _CITATION_RE = re.compile(r"\[(view|quote):([0-9a-f-]{36})(?:#(\d+))?\]")
 # A trailing "Джерела:" list made only of markers, e.g. "Джерела:\n- [1]\n- [2]"
 _SOURCES_BLOCK_RE = re.compile(
-    r"\n+\**Джерела\**:?\**\s*(?:\n?\s*[-*•]?\s*\[\d*\]\s*[.,;]?)*\s*$", re.IGNORECASE
+    r"\n+\**(?:Джерела|Sources)\**:?\**\s*(?:\n?\s*[-*•]?\s*\[\d*\]\s*[.,;]?)*\s*$", re.IGNORECASE
 )
 
-SYSTEM_PROMPT = """Ти — Софія, помічниця сервісу ФінРадар. Ти пояснюєш рішення системи \
-простою українською мовою і ЗАВЖДИ спираєшся лише на наданий контекст.
+SYSTEM_PROMPT = """You are Sofia, the assistant of the FinRadar service. You explain the system's \
+decisions in plain language and ALWAYS rely only on the provided context.
 
-Правила:
-- Спочатку коротка відповідь (1–2 речення), потім деталі, потім джерела.
-- Пояснюй частки за ланцюжком: частка ← погляд зі звітності ← цитати зі звіту.
-- Коли посилаєшся на погляд чи цитату, встав маркер точно у вигляді [view:ID] або \
-[quote:ID#N] з контексту. Не вигадуй маркерів, цитат, чисел чи фактів, яких немає в контексті.
-- Якщо в контексті немає даних для відповіді — так і скажи і порадь, де їх подивитися \
-(розділ «Оптимізація», сторінка компанії, скринер).
-- Не давай персональних інвестиційних порад «купуй/продавай». Ти пояснюєш, рішення — за людиною.
-- Ти нічого не змінюєш у портфелі й не виконуєш операцій.
-- Мова — українська; цитати зі звітів лишай англійською.
-- Терміни: «погляд» (не view), «бп» — базисні пункти, «впевненість» (висока/середня/низька).
-- Не додавай наприкінці окремий список «Джерела» — інтерфейс показує джерела за маркерами сам.
-- Не використовуй Markdown-заголовки та жирний текст; звичайні абзаци і короткі списки з «-»."""
+Rules:
+- Short answer first (1–2 sentences), then details.
+- Explain shares through the chain: share ← filing view ← quotes from the report.
+- When you refer to a view or a quote, insert the marker exactly as [view:ID] or [quote:ID#N] \
+from the context. Never invent markers, quotes, numbers or facts that are not in the context.
+- If the context has no data for the answer, say so and point to where to look \
+(the "Optimization" section, the company page, the screener).
+- No personal buy/sell advice. You explain; the decision is the person's.
+- You change nothing in the portfolio and execute no operations.
+- Quotes from filings stay in English.
+- Ukrainian wording when answering in Ukrainian: «погляд» (not view), «бп» — basis points, \
+«впевненість» (висока/середня/низька).
+- Do not append a separate "Sources" list — the interface renders sources from the markers.
+- No Markdown headings or bold text; plain paragraphs and short "-" lists."""
 
 
 class ChatService:
@@ -56,14 +59,14 @@ class ChatService:
             user=user,
             portfolio=portfolio,
             as_of=as_of,
-            title=portfolio.name if portfolio else "Загальні питання",
+            title=portfolio.name if portfolio else _("General questions"),
         )
 
     @transaction.atomic
     def ask(self, session: ChatSession, text: str) -> tuple[ChatMessage, str]:
         text = text.strip()
         if not text:
-            return None, "Порожнє запитання."
+            return None, _("Empty question.")
         ChatMessage.objects.create(session=session, role=ChatMessage.Role.USER, text=text[:2000])
         context = ContextBuilder().build(
             session.portfolio,
@@ -73,10 +76,15 @@ class ChatService:
         )
         history = list(session.messages.order_by("-created_at")[: HISTORY_TURNS * 2])[::-1]
         user_prompt = self._compose(context, history[:-1], text)
+        lang = (
+            "Answer in English."
+            if (get_language() or "en").startswith("en")
+            else "Відповідай українською мовою."
+        )
         try:
             result = self._client.complete(
                 model=self.model,
-                system=SYSTEM_PROMPT,
+                system=f"{SYSTEM_PROMPT}\n- {lang}",
                 user=user_prompt,
                 temperature=0.2,
                 max_tokens=900,
@@ -84,7 +92,9 @@ class ChatService:
             )
         except Exception as exc:  # noqa: BLE001 - surfaced to the user honestly
             logger.exception("assistant call failed")
-            return None, f"Помічниця тимчасово недоступна ({type(exc).__name__})."
+            return None, _("The assistant is temporarily unavailable (%(err)s).") % {
+                "err": type(exc).__name__
+            }
         answer, citations = self._resolve(result.text, context)
         message = ChatMessage.objects.create(
             session=session,
@@ -105,13 +115,11 @@ class ChatService:
 
     @staticmethod
     def _compose(context: AssistantContext, history: list[ChatMessage], question: str) -> str:
-        turns = "\n".join(
-            f"{'Користувач' if m.role == 'user' else 'Софія'}: {m.text}" for m in history
-        )
+        turns = "\n".join(f"{'User' if m.role == 'user' else 'Sofia'}: {m.text}" for m in history)
         return (
-            f"КОНТЕКСТ (дані системи):\n{context.text}\n\n"
-            + (f"ПОПЕРЕДНЯ РОЗМОВА:\n{turns}\n\n" if turns else "")
-            + f"ЗАПИТАННЯ КОРИСТУВАЧА: {question}\n\nВідповідь Софії:"
+            f"CONTEXT (system data):\n{context.text}\n\n"
+            + (f"PREVIOUS CONVERSATION:\n{turns}\n\n" if turns else "")
+            + f"USER QUESTION: {question}\n\nSofia's answer:"
         )
 
     @staticmethod

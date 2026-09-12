@@ -1,86 +1,117 @@
 """Risk questionnaire and the deterministic mapping answers → optimiser parameters.
 
-The mapping is the contract shown to the user on the «Профіль ризику» screen («Як
-профіль впливає на оптимізацію»); keep the two in sync. Labels are Ukrainian because
-they are rendered verbatim by the frontend.
+The mapping is the contract shown to the user on the "Risk profile" screen ("How the
+profile affects optimisation"); keep the two in sync. Labels are English msgids
+translated via gettext.
 """
 
 from dataclasses import dataclass
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+
 QUESTIONNAIRE: list[dict] = [
     {
         "key": "experience",
-        "question": "Який у вас досвід інвестування?",
+        "question": gettext_lazy("What is your investing experience?"),
         "options": [
-            {"value": "none", "label": "Ще не інвестував(ла)", "points": 0},
-            {"value": "basic", "label": "Депозити, ОВДП або кілька акцій", "points": 8},
-            {"value": "active", "label": "Регулярно інвестую в акції чи фонди", "points": 15},
-            {"value": "pro", "label": "Професійно працюю з ринком", "points": 20},
+            {"value": "none", "label": gettext_lazy("Never invested yet"), "points": 0},
+            {
+                "value": "basic",
+                "label": gettext_lazy("Deposits, government bonds or a few stocks"),
+                "points": 8,
+            },
+            {
+                "value": "active",
+                "label": gettext_lazy("I invest regularly in stocks or funds"),
+                "points": 15,
+            },
+            {
+                "value": "pro",
+                "label": gettext_lazy("I work with the market professionally"),
+                "points": 20,
+            },
         ],
     },
     {
         "key": "goal",
-        "question": "Яка головна мета цього портфеля?",
+        "question": gettext_lazy("What is the main goal of this portfolio?"),
         "options": [
-            {"value": "preserve", "label": "Зберегти капітал від інфляції", "points": 0},
-            {"value": "income", "label": "Регулярний дохід (дивіденди)", "points": 5},
-            {"value": "growth", "label": "Зростання капіталу", "points": 12},
+            {
+                "value": "preserve",
+                "label": gettext_lazy("Protect capital from inflation"),
+                "points": 0,
+            },
+            {"value": "income", "label": gettext_lazy("Regular income (dividends)"), "points": 5},
+            {"value": "growth", "label": gettext_lazy("Capital growth"), "points": 12},
             {
                 "value": "aggressive_growth",
-                "label": "Максимальне зростання, готовий(а) до ризику",
+                "label": gettext_lazy("Maximum growth, I accept the risk"),
                 "points": 20,
             },
         ],
     },
     {
         "key": "horizon",
-        "question": "На який строк ви інвестуєте?",
+        "question": gettext_lazy("For how long are you investing?"),
         "options": [
-            {"value": "1", "label": "До 1 року", "points": 0},
-            {"value": "3", "label": "1–3 роки", "points": 6},
-            {"value": "7", "label": "3–10 років", "points": 14},
-            {"value": "15", "label": "Понад 10 років", "points": 20},
+            {"value": "1", "label": gettext_lazy("Up to 1 year"), "points": 0},
+            {"value": "3", "label": gettext_lazy("1–3 years"), "points": 6},
+            {"value": "7", "label": gettext_lazy("3–10 years"), "points": 14},
+            {"value": "15", "label": gettext_lazy("Over 10 years"), "points": 20},
         ],
     },
     {
         "key": "drawdown",
-        "question": "Портфель впав на 20 % за місяць. Що ви зробите?",
+        "question": gettext_lazy("The portfolio fell 20% in a month. What would you do?"),
         "options": [
-            {"value": "sell_all", "label": "Продам усе, щоб не втратити більше", "points": 0},
-            {"value": "sell_part", "label": "Продам частину", "points": 6},
-            {"value": "hold", "label": "Триматиму, не докуповуватиму", "points": 13},
-            {"value": "buy_more", "label": "Докуплю — це можливість", "points": 20},
+            {
+                "value": "sell_all",
+                "label": gettext_lazy("Sell everything to avoid further losses"),
+                "points": 0,
+            },
+            {"value": "sell_part", "label": gettext_lazy("Sell part of it"), "points": 6},
+            {"value": "hold", "label": gettext_lazy("Hold, without buying more"), "points": 13},
+            {
+                "value": "buy_more",
+                "label": gettext_lazy("Buy more — it is an opportunity"),
+                "points": 20,
+            },
         ],
     },
     {
         "key": "liquidity",
-        "question": "Чи можуть вам знадобитися ці гроші раптово?",
+        "question": gettext_lazy("Might you need this money unexpectedly?"),
         "options": [
-            {"value": "likely", "label": "Так, цілком імовірно", "points": 0},
-            {"value": "maybe", "label": "Можливо, частина", "points": 8},
-            {"value": "unlikely", "label": "Ні, це довгострокові кошти", "points": 20},
+            {"value": "likely", "label": gettext_lazy("Yes, quite likely"), "points": 0},
+            {"value": "maybe", "label": gettext_lazy("Maybe part of it"), "points": 8},
+            {
+                "value": "unlikely",
+                "label": gettext_lazy("No, these are long-term funds"),
+                "points": 20,
+            },
         ],
     },
     {
         "key": "excluded_sectors",
-        "question": "Які сектори ви хочете виключити? (необов'язково)",
+        "question": gettext_lazy("Which sectors do you want to exclude? (optional)"),
         "multiple": True,
         "options": [
-            {"value": "Tobacco", "label": "Тютюн"},
-            {"value": "Gambling", "label": "Гральний бізнес"},
-            {"value": "Energy", "label": "Нафта і газ"},
-            {"value": "Defense", "label": "Оборона"},
-            {"value": "Financial Services", "label": "Фінанси"},
+            {"value": "Tobacco", "label": gettext_lazy("Tobacco")},
+            {"value": "Gambling", "label": gettext_lazy("Gambling")},
+            {"value": "Energy", "label": gettext_lazy("Oil & gas")},
+            {"value": "Defense", "label": gettext_lazy("Defense")},
+            {"value": "Financial Services", "label": gettext_lazy("Financials")},
         ],
     },
     {
         "key": "max_position",
-        "question": "Яку максимальну частку може займати одна акція?",
+        "question": gettext_lazy("What is the maximum share one stock may take?"),
         "options": [
-            {"value": "0.05", "label": "5 %"},
-            {"value": "0.10", "label": "10 %"},
-            {"value": "0.15", "label": "15 %"},
-            {"value": "0.25", "label": "25 %"},
+            {"value": "0.05", "label": "5%"},
+            {"value": "0.10", "label": "10%"},
+            {"value": "0.15", "label": "15%"},
+            {"value": "0.25", "label": "25%"},
         ],
     },
 ]
@@ -103,7 +134,7 @@ class ProfileParameters:
 
     @property
     def label(self) -> str:
-        return {"low": "консервативний", "moderate": "помірний", "high": "агресивний"}[
+        return {"low": _("conservative"), "moderate": _("moderate"), "high": _("aggressive")}[
             self.risk_tolerance
         ]
 
@@ -119,9 +150,9 @@ class ProfileMapper:
                 continue
             value = answers.get(key)
             if value is None:
-                return False, f"Немає відповіді на питання «{question['question']}»"
+                return False, _("No answer to the question “%(q)s”") % {"q": question["question"]}
             if str(value) not in {o["value"] for o in question["options"]}:
-                return False, f"Недопустима відповідь для «{key}»"
+                return False, _("Invalid answer for “%(key)s”") % {"key": key}
         return True, ""
 
     @staticmethod
@@ -160,26 +191,29 @@ class ProfileMapper:
 
     @staticmethod
     def explain(params: ProfileParameters) -> list[dict[str, str]]:
-        """Rows for «Як профіль впливає на оптимізацію»."""
+        """Rows for "How the profile affects optimization"."""
+        cadence = _("monthly") if params.rebalance_frequency == "monthly" else _("quarterly")
         return [
             {
-                "field": "Ризик-толерантність",
+                "field": _("Risk tolerance"),
                 "value": params.label,
-                "effect": f"ліміт частки позиції ≤ {params.max_position_weight:.0%} · масштаб довіри до поглядів σ ×{params.sigma_scale:.1f}",
+                "effect": _("position cap ≤ %(cap).0f%% · trust in views σ ×%(scale).1f")
+                % {"cap": params.max_position_weight * 100, "scale": params.sigma_scale},
             },
             {
-                "field": "Горизонт",
-                "value": f"{params.horizon_years} р.",
-                "effect": f"вікно коваріації {params.covariance_window_months} міс · ребаланс {'щомісяця' if params.rebalance_frequency == 'monthly' else 'щоквартально'}",
+                "field": _("Horizon"),
+                "value": _("%(years)d y.") % {"years": params.horizon_years},
+                "effect": _("covariance window %(months)d months · rebalancing %(cadence)s")
+                % {"months": params.covariance_window_months, "cadence": cadence},
             },
             {
-                "field": "Виключені сектори",
-                "value": ", ".join(params.excluded_sectors) or "немає",
-                "effect": "жорсткі обмеження: вага = 0",
+                "field": _("Excluded sectors"),
+                "value": ", ".join(params.excluded_sectors) or _("none"),
+                "effect": _("hard constraints: weight = 0"),
             },
             {
-                "field": "Реакція на просадку −20 %",
-                "value": params.drawdown_reaction,
-                "effect": "стрес-тест + сповіщення при перевищенні ліміту",
+                "field": _("Reaction to a −20% drawdown"),
+                "value": _(params.drawdown_reaction.replace("_", " ")),
+                "effect": _("stress test + alert when a cap is breached"),
             },
         ]

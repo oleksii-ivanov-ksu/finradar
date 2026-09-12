@@ -9,7 +9,7 @@ pytestmark = pytest.mark.django_db
 
 def test_mapper_scores_and_maps_moderate_profile():
     params = ProfileMapper.map(DEMO_ANSWERS)
-    assert params.risk_tolerance == "moderate" and params.label == "помірний"
+    assert params.risk_tolerance == "moderate" and params.label == "moderate"
     assert params.max_position_weight == 0.15 and params.sigma_scale == 1.0
     assert params.covariance_window_months == 36 and params.rebalance_frequency == "quarterly"
     assert params.excluded_sectors == ["Tobacco", "Gambling"]

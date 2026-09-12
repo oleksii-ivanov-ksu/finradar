@@ -125,7 +125,9 @@ class ValuationService:
         for row in rows:
             weight = float(row.value / total * 100) if row.value is not None and total else None
             if weight is not None:
-                by_sector[row.sector or "Інше"] = by_sector.get(row.sector or "Інше", 0.0) + weight
+                by_sector[row.sector or "Other"] = (
+                    by_sector.get(row.sector or "Other", 0.0) + weight
+                )
             weighted.append(replace(row, weight=weight))
 
         pnl = (market_value - invested).quantize(TWO)

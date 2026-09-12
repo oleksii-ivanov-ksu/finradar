@@ -1,5 +1,6 @@
 from dataclasses import asdict
 
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -69,7 +70,9 @@ class ProfileView(APIView):
     def get(self, request: Request) -> Response:
         profile = ProfileService.current(request.user)
         if profile is None:
-            return Response({"error": "Профіль ще не заповнено."}, status=status.HTTP_404_NOT_FOUND)
+            return Response(
+                {"error": _("The profile is not filled in yet.")}, status=status.HTTP_404_NOT_FOUND
+            )
         return Response(ProfileVersionSerializer(profile).data)
 
     def post(self, request: Request) -> Response:

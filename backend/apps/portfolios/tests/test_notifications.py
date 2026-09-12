@@ -41,7 +41,7 @@ def test_new_view_notifies_holders_once(api_client):
 
     api_client.force_authenticate(holder.owner)
     data = api_client.get(reverse("portfolios:notification-list")).data
-    assert data["unread"] == 1 and data["results"][0]["title"].startswith("Новий звіт NVDA")
+    assert data["unread"] == 1 and data["results"][0]["title"].startswith("New report NVDA")
     assert (
         api_client.post(reverse("portfolios:notification-list"), {}, format="json").data["marked"]
         == 1

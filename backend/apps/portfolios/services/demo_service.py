@@ -34,7 +34,7 @@ class DemoPortfolioService:
             kind=Transaction.Kind.DEPOSIT,
             executed_at=when,
             amount=Decimal(str(spec["deposit"])),
-            note="Стартовий капітал",
+            note="Starting capital",
         )
         for row in spec["positions"]:
             instrument = Instrument.objects.filter(ticker=row["ticker"]).first()
@@ -47,7 +47,7 @@ class DemoPortfolioService:
                 instrument=instrument,
                 quantity=Decimal(str(row["quantity"])),
                 price=Decimal(str(row["price"])),
-                note="Демо-позиція",
+                note="Demo position",
             )
             if not instrument.is_tracked:
                 activate_instrument.delay(str(instrument.id))

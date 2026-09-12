@@ -4,6 +4,7 @@ and an on-demand generation trigger (asynchronous, idempotent)."""
 from datetime import UTC, date, datetime
 
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import generics, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -75,7 +76,8 @@ class GenerateViewView(APIView):
         )
         if filing is None:
             return Response(
-                {"error": "У компанії ще немає розібраного звіту."}, status=status.HTTP_409_CONFLICT
+                {"error": _("This company has no parsed report yet.")},
+                status=status.HTTP_409_CONFLICT,
             )
         existing = ViewService.existing_for(filing)
         if existing is not None and not request.data.get("force"):

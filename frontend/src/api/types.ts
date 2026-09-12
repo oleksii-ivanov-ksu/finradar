@@ -28,6 +28,7 @@ export interface User {
   initials: string
   is_demo: boolean
   research_consent: boolean
+  language: 'en' | 'uk'
   date_joined: string
 }
 

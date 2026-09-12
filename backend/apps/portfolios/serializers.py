@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.market.models import Instrument
@@ -118,7 +119,7 @@ class TransactionCreateSerializer(serializers.Serializer):
         if ticker:
             instrument = Instrument.objects.filter(ticker=ticker).first()
             if instrument is None:
-                raise serializers.ValidationError({"ticker": "Невідомий тікер."})
+                raise serializers.ValidationError({"ticker": _("Unknown ticker.")})
             attrs["instrument"] = instrument
         return attrs
 

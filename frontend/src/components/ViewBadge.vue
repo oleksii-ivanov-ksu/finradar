@@ -1,29 +1,30 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import type { Confidence } from '@/api/types'
-import { fmtBps } from '@/utils/format'
+import { fmtBps, noData } from '@/utils/format'
 
-const props = defineProps<{ viewBps: number | null; confidence?: Confidence; title?: string }>()
-
-const confidenceLabel: Record<Confidence, string> = {
-  high: 'висока',
-  medium: 'середня',
-  low: 'низька',
-}
-const color = computed(() => {
-  if (props.viewBps === null) return 'secondary'
-  if (props.viewBps > 0) return 'green'
-  if (props.viewBps < 0) return 'red'
-  return 'secondary'
-})
+const props = defineProps<{
+  viewBps: number | null | undefined
+  confidence?: Confidence
+  title?: string
+}>()
+const { t } = useI18n()
+const cls = computed(() =>
+  props.viewBps == null ? 'flat' : props.viewBps > 0 ? 'up' : props.viewBps < 0 ? 'down' : 'flat',
+)
+const arrow = computed(() =>
+  props.viewBps == null ? '' : props.viewBps > 0 ? '↑' : props.viewBps < 0 ? '↓' : '→',
+)
+const confCls: Record<Confidence, string> = { high: 'b-green', medium: 'b-yellow', low: 'b-gray' }
 </script>
 
 <template>
-  <span class="d-inline-flex align-items-center gap-1" :title="title">
-    <span class="num" :class="`text-${color}`">{{ fmtBps(viewBps) }}</span>
-    <span v-if="confidence" class="badge bg-secondary-lt text-secondary">
-      {{ confidenceLabel[confidence] }}
-    </span>
-  </span>
+  <span class="trend" :class="cls" :title="title"
+    >{{ arrow }} {{ viewBps == null ? noData() : fmtBps(viewBps) }}</span
+  >
+  <span v-if="confidence && viewBps != null" class="badge ms-1" :class="confCls[confidence]">{{
+    t(`common.${confidence}`)
+  }}</span>
 </template>

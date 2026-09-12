@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { analysisApi } from '@/api/analysis'
@@ -24,21 +25,21 @@ import ViewBadge from '@/components/ViewBadge.vue'
 import { useAsync } from '@/composables/useAsync'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtDate, fmtMoney, fmtNumber, fmtPercent } from '@/utils/format'
+import { fmtBps, fmtDate, fmtMoney, fmtNumber, fmtPercent, noData } from '@/utils/format'
 
-const TABS = [
-  { value: 'overview', label: 'Огляд' },
-  { value: 'reports', label: 'Звіти й аналіз' },
-  { value: 'financials', label: 'Фінанси' },
-  { value: 'analysts', label: 'Оцінки аналітиків' },
-]
 const route = useRoute()
 const router = useRouter()
 const store = usePortfolioStore()
 const ui = useUiStore()
+const { t, locale } = useI18n()
+const TABS = computed(() =>
+  ['overview', 'reports', 'financials', 'analysts'].map((v) => ({
+    value: v,
+    label: t(`company.tabs.${v}`),
+  })),
+)
 const tab = ref('overview')
 const search = ref('')
-
 const ticker = computed(() => String(route.params.ticker ?? '').toUpperCase())
 const instrument = useAsync<InstrumentDetail>(() => marketApi.instrument(ticker.value))
 const views = ref<InvestmentView[]>([])
@@ -48,7 +49,6 @@ const latestDetail = ref<InvestmentViewDetail | null>(null)
 const expanded = ref<string | null>(null)
 const details = ref<Record<string, InvestmentViewDetail>>({})
 const generating = ref(false)
-
 async function load() {
   if (!ticker.value) return
   latestDetail.value = null
@@ -64,7 +64,6 @@ async function load() {
 }
 onMounted(load)
 watch(ticker, load)
-
 const held = computed(() =>
   (store.valuation?.positions ?? []).find((p) => p.ticker === ticker.value),
 )
@@ -79,28 +78,31 @@ const exchangeCode = computed(() => {
 const latest = computed(() => views.value[0] ?? null)
 const timelineSeries = computed(() => [
   {
-    name: 'Погляд, бп',
+    name: `View, ${t('common.bps')}`,
     data: [...views.value]
       .slice(0, 8)
       .reverse()
-      .map((v) => ({ x: `${v.filing_type} ${fmtDate(v.filing_date)}`, y: v.view_bps })),
+      .map((v) => v.view_bps),
   },
 ])
-const timelineOptions = {
+const timelineOptions = computed(() => ({
+  colors: ['#206bc4'],
   plotOptions: {
     bar: {
-      columnWidth: '55%',
-      colors: {
-        ranges: [
-          { from: -1000, to: -1, color: '#d63939' },
-          { from: 0, to: 1000, color: '#2fb344' },
-        ],
-      },
+      columnWidth: '50%',
+      borderRadius: 3,
+      colors: { ranges: [{ from: -500, to: 0, color: '#d63939' }] },
     },
   },
-  xaxis: { labels: { rotate: -30 } },
-  yaxis: { labels: { formatter: (x: number) => `${x} бп` } },
-}
+  xaxis: {
+    categories: [...views.value]
+      .slice(0, 8)
+      .reverse()
+      .map((v) => `${v.filing_type} ${fmtDate(v.filing_date)}`),
+    labels: { style: { colors: '#667382', fontSize: '10.5px' } },
+  },
+  yaxis: { labels: { formatter: (x: number) => x.toFixed(0), style: { colors: '#667382' } } },
+}))
 const quarters = computed(() =>
   [...fundamentals.value]
     .filter((f) => f.period_end)
@@ -109,23 +111,33 @@ const quarters = computed(() =>
 )
 const finSeries = computed(() => [
   {
-    name: 'Виручка, $ млрд',
+    name: t('company.revenue'),
     type: 'column',
     data: quarters.value.map((q) => Math.round((Number(q.values.revenue ?? 0) / 1e9) * 100) / 100),
   },
   {
-    name: 'EPS, $',
+    name: t('company.eps'),
     type: 'line',
     data: quarters.value.map((q) => Number(q.values.epsDiluted ?? q.values.eps ?? 0)),
   },
 ])
 const finOptions = computed(() => ({
-  xaxis: { categories: quarters.value.map((q) => `${q.fiscal_period} ${q.fiscal_year}`) },
-  yaxis: [{ title: { text: 'Виручка, $ млрд' } }, { opposite: true, title: { text: 'EPS, $' } }],
-  legend: { show: true, position: 'top' },
-  stroke: { width: [0, 3] },
+  colors: ['#206bc4', '#f59f00'],
+  stroke: { width: [0, 2.4] },
+  plotOptions: { bar: { columnWidth: '48%', borderRadius: 3 } },
+  xaxis: {
+    categories: quarters.value.map((q) => `${q.fiscal_period} ${q.fiscal_year}`),
+    labels: { style: { colors: '#667382', fontSize: '11px' } },
+  },
+  yaxis: [
+    { labels: { formatter: (x: number) => x.toFixed(0), style: { colors: '#667382' } } },
+    {
+      opposite: true,
+      labels: { formatter: (x: number) => x.toFixed(2), style: { colors: '#667382' } },
+    },
+  ],
+  legend: { position: 'top', horizontalAlign: 'left', markers: { radius: 2 } },
 }))
-
 async function toggle(v: InvestmentView) {
   expanded.value = expanded.value === v.id ? null : v.id
   if (expanded.value)
@@ -136,12 +148,7 @@ async function generate() {
   generating.value = true
   try {
     const r = await analysisApi.generate(ticker.value)
-    ui.toast(
-      r.status === 'ready'
-        ? 'Погляд за останнім звітом уже є.'
-        : 'Аналіз останнього звіту поставлено в чергу; оновіть сторінку за хвилину.',
-      'info',
-    )
+    ui.toast(r.status === 'ready' ? t('company.toastReady') : t('company.toastQueued'), 'info')
   } finally {
     generating.value = false
   }
@@ -150,23 +157,27 @@ function go() {
   if (search.value.trim())
     router.push({ name: 'company', params: { ticker: search.value.trim().toUpperCase() } })
 }
+const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undefined
 </script>
 
 <template>
   <div v-if="!ticker" class="card">
-    <div class="card-body">
-      <h3>Компанія</h3>
-      <form class="input-group" @submit.prevent="go">
+    <div class="card-h">
+      <div class="card-title">{{ t('company.title') }}</div>
+    </div>
+    <div class="card-b">
+      <form class="search" style="max-width: 420px" @submit.prevent="go">
         <input
           v-model="search"
-          class="form-control"
-          placeholder="Введіть тікер, наприклад NVDA"
-          aria-label="Тікер"
-        /><button class="btn btn-primary" type="submit">Відкрити</button>
+          :placeholder="t('company.enterTicker')"
+          :aria-label="t('company.enterTicker')"
+        /><button class="btn btn-primary btn-sm" type="submit">{{ t('company.openBtn') }}</button>
       </form>
-      <p class="text-secondary small mt-2 mb-0">
-        Або оберіть компанію у <RouterLink :to="{ name: 'screener' }">скринері</RouterLink>.
-      </p>
+      <div class="sm mut mt8">
+        {{ t('company.orScreener') }}
+        <RouterLink :to="{ name: 'screener' }">{{ t('company.screener') }}</RouterLink
+        >.
+      </div>
     </div>
   </div>
 
@@ -175,279 +186,277 @@ function go() {
     :loading="instrument.loading.value"
     :error="instrument.error.value"
     :empty="!instrument.data.value"
-    empty-text="Компанію не знайдено."
+    :empty-text="t('company.notFound')"
     @retry="load"
   >
     <PageHeader
-      :pretitle="`${instrument.data.value?.sector || 'сектор невідомий'} · ${instrument.data.value?.industry || ''}${held ? ` · у портфелі: ${fmtPercent(held.weight, 1)}` : ''}`"
-      :title="`${instrument.data.value?.name} ${ticker}`"
+      :pretitle="`${instrument.data.value?.sector || t('company.sectorUnknown')} · ${instrument.data.value?.industry || ''}${held ? ` · ${t('company.inPortfolio', { w: fmtPercent(held.weight, 1) })}` : ''}`"
+      :title="instrument.data.value?.name ?? ''"
     >
+      <template #title
+        >{{ instrument.data.value?.name }}
+        <span class="mut" style="font-weight: 400">{{ ticker }}</span></template
+      >
       <template #actions>
-        <div class="d-flex align-items-center gap-3">
-          <div v-if="instrument.data.value?.last_price" class="text-end">
-            <div class="h2 num mb-0">
-              ${{ fmtNumber(Number(instrument.data.value.last_price.close), 2) }}
-            </div>
-            <div class="text-secondary small">
-              станом на {{ fmtDate(instrument.data.value.last_price.date) }}
-            </div>
-          </div>
-          <RouterLink :to="{ name: 'operations', query: { buy: ticker } }" class="btn btn-primary"
-            >Купити</RouterLink
-          >
-        </div>
+        <span v-if="instrument.data.value?.last_price" class="kpi-val">{{
+          fmtMoney(Number(instrument.data.value.last_price.close), 2)
+        }}</span>
+        <span v-if="instrument.data.value?.last_price" class="xs mut"
+          >{{ t('company.asOf') }} {{ fmtDate(instrument.data.value.last_price.date) }}</span
+        >
+        <RouterLink :to="{ name: 'operations', query: { buy: ticker } }" class="btn btn-sm">{{
+          t('common.buy')
+        }}</RouterLink>
       </template>
     </PageHeader>
 
-    <div class="row row-cards mb-3">
-      <div class="col-sm-6 col-lg-3">
-        <KpiCard
-          label="Капіталізація"
-          :value="
-            profile.marketCap
-              ? fmtMoney(Number(profile.marketCap) / 1e9, 1) + ' млрд'
-              : 'немає даних'
-          "
-          :note="profile.exchangeFullName ? String(profile.exchangeFullName) : undefined"
-        />
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <KpiCard
-          label="Чутливість до ринку (бета)"
-          :value="profile.beta != null ? fmtNumber(Number(profile.beta), 2) : 'немає даних'"
-          note="за даними провайдера"
-        />
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <KpiCard
-          label="Дивіденд за рік"
-          :value="
-            profile.lastDividend != null ? fmtMoney(Number(profile.lastDividend), 2) : 'немає даних'
-          "
-          note="на акцію"
-        />
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <KpiCard
-          label="Сигнал зі звітності"
-          :value="latest ? `${latest.view_bps > 0 ? '+' : ''}${latest.view_bps} бп` : 'немає даних'"
-          :badge="
-            latest
-              ? `впевненість: ${{ high: 'висока', medium: 'середня', low: 'низька' }[latest.confidence]}`
-              : undefined
-          "
-          :badge-class="
-            latest && latest.view_bps > 0 ? 'bg-green-lt text-green' : 'bg-red-lt text-red'
-          "
-          :note="
-            latest
-              ? `${latest.filing_type} від ${fmtDate(latest.filing_date)}`
-              : 'аналіз ще не виконано'
-          "
-        />
-      </div>
+    <div class="grid g-4" style="margin-bottom: 16px">
+      <KpiCard
+        :label="t('company.marketCap')"
+        :value="
+          profile.marketCap
+            ? `${fmtMoney(Number(profile.marketCap) / 1e9, 1)} ${t('company.bn')}`
+            : noData()
+        "
+        :note="profile.exchangeFullName ? String(profile.exchangeFullName) : undefined"
+      />
+      <KpiCard
+        :label="t('company.beta')"
+        :value="profile.beta != null ? fmtNumber(Number(profile.beta), 2) : noData()"
+        :note="t('company.byProvider')"
+      />
+      <KpiCard
+        :label="t('company.dividend')"
+        :value="profile.lastDividend != null ? fmtMoney(Number(profile.lastDividend), 2) : noData()"
+        :note="t('company.perShare')"
+      />
+      <KpiCard
+        :label="t('company.signal')"
+        :value="latest ? fmtBps(latest.view_bps) : noData()"
+        :value-class="
+          latest ? (latest.view_bps > 0 ? 'up' : latest.view_bps < 0 ? 'down' : '') : ''
+        "
+        :badge="
+          latest ? `${t('common.confidence')}: ${t(`common.${latest.confidence}`)}` : undefined
+        "
+        :badge-class="
+          latest?.confidence === 'high'
+            ? 'b-green'
+            : latest?.confidence === 'medium'
+              ? 'b-yellow'
+              : 'b-gray'
+        "
+        :note="
+          latest
+            ? `${latest.filing_type} · ${fmtDate(latest.filing_date)}`
+            : t('company.notAnalysed')
+        "
+      />
     </div>
 
     <SubNav v-model="tab" :tabs="TABS" />
 
-    <div v-if="tab === 'overview'" class="row row-cards">
-      <div class="col-lg-8">
-        <div class="card mb-3">
-          <div class="card-body p-0">
-            <TradingViewChart :symbol="`${exchangeCode}:${ticker}`" :height="430" />
-          </div>
+    <div v-if="tab === 'overview'">
+      <div class="card" style="margin-bottom: 16px">
+        <div class="card-h">
+          <div class="card-title">{{ t('company.priceChart') }}</div>
+          <span class="xs mut">{{ t('company.tvHint') }}</span>
         </div>
+        <div class="card-b tv-wrap" style="padding: 8px">
+          <TradingViewChart :symbol="`${exchangeCode}:${ticker}`" :height="430" :locale="locale" />
+        </div>
+      </div>
+      <div class="grid g-75">
         <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">
-              Останній звіт{{
-                latest ? ` — ${latest.filing_type} від ${fmtDate(latest.filing_date)}` : ''
-              }}
-            </h3>
-            <span class="ms-2 badge bg-azure-lt text-azure">автоматичний аналіз</span>
-            <div class="ms-auto d-flex gap-2 align-items-center">
-              <SentimentBadge :view-bps="latest?.view_bps ?? null" />
-              <a
-                v-if="latest?.edgar_url"
-                :href="latest.edgar_url"
-                target="_blank"
-                rel="noopener"
-                class="small"
-                >Першоджерело EDGAR ↗</a
-              >
+          <div class="card-h">
+            <div class="card-title">
+              {{ t('company.latestReport')
+              }}{{ latest ? ` — ${latest.filing_type} ${fmtDate(latest.filing_date)}` : '' }}
             </div>
+            <span class="badge b-teal">{{ t('company.autoAnalysis') }}</span>
           </div>
-          <div class="card-body">
+          <div class="card-b">
             <template v-if="latestDetail">
-              <h4>Обґрунтування</h4>
-              <p>{{ latestDetail.reasoning }}</p>
-              <h4>Ключові факти (з дослівними цитатами)</h4>
+              <div class="row-sb">
+                <div class="row">
+                  <span class="subheader">{{ t('company.sentiment') }}</span
+                  ><SentimentBadge :view-bps="latestDetail.view_bps" />
+                </div>
+                <a :href="latestDetail.edgar_url" target="_blank" rel="noopener" class="sm">{{
+                  t('common.edgar')
+                }}</a>
+              </div>
+              <hr class="hr" />
+              <div class="subheader">{{ t('company.reasoning') }}</div>
+              <div class="sm mt4">{{ latestDetail.reasoning }}</div>
+              <hr class="hr" />
+              <div class="subheader">{{ t('company.keyFacts') }}</div>
               <EvidenceQuote
                 v-for="e in latestDetail.evidence"
                 :key="e.position"
                 :evidence="e"
                 :edgar-url="latestDetail.edgar_url"
               />
-              <div class="d-flex align-items-center gap-2 mt-3">
-                <strong>Сигнал за цим звітом:</strong>
-                <ViewBadge
-                  :view-bps="latestDetail.view_bps"
-                  :confidence="latestDetail.confidence"
-                />
-                <span v-if="held" class="badge bg-primary-lt text-primary"
-                  >впливає на портфель</span
-                >
-                <span class="text-secondary small"
-                  >цитат підтверджено {{ latestDetail.grounding.grounded }}/{{
-                    latestDetail.grounding.total_quotes
-                  }}
-                  · модель {{ latestDetail.model }}</span
-                >
+              <hr class="hr" />
+              <div class="subheader">{{ t('company.signalForReport') }}</div>
+              <div class="row mt4">
+                <span
+                  class="kpi-val"
+                  :class="latestDetail.view_bps > 0 ? 'up' : 'down'"
+                  style="font-size: 19px"
+                  >{{ fmtBps(latestDetail.view_bps) }}</span
+                ><span class="badge b-yellow"
+                  >{{ t('common.confidence') }}: {{ t(`common.${latestDetail.confidence}`) }}</span
+                ><span v-if="held" class="badge b-green">{{ t('company.affects') }}</span>
+              </div>
+              <div class="xs mut mt4">
+                {{ t('company.quotesVerified') }} {{ latestDetail.grounding.grounded }}/{{
+                  latestDetail.grounding.total_quotes
+                }}
+                · {{ t('company.model') }} {{ latestDetail.model }}
               </div>
             </template>
-            <div v-else class="text-secondary">
-              Аналіз останнього звіту ще не виконано.
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-primary ms-2"
-                :disabled="generating"
-                @click="generate"
-              >
-                Проаналізувати
+            <div v-else class="sm mut">
+              {{ t('company.notAnalysedText') }}
+              <button type="button" class="btn btn-sm" :disabled="generating" @click="generate">
+                {{ t('company.analyse') }}
               </button>
             </div>
           </div>
-          <div class="card-footer text-secondary small">
-            Кожен факт супроводжується дослівною цитатою зі звіту та результатом її перевірки в
-            тексті першоджерела.
-          </div>
+          <div class="card-f">{{ t('company.factsFooter') }}</div>
         </div>
-      </div>
-      <div class="col-lg-4">
-        <div class="card mb-3">
-          <div class="card-header"><h3 class="card-title">Історія сигналів</h3></div>
-          <div class="card-body">
-            <ApexChart
-              v-if="views.length"
-              type="bar"
-              :series="timelineSeries"
-              :options="timelineOptions"
-              :height="240"
-            />
-            <p v-else class="text-secondary mb-0">немає даних</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3 class="card-title">Контекст</h3></div>
-          <div class="card-body small">
-            <div v-if="latestDetail?.quant" class="mb-2">
-              <div class="d-flex justify-content-between">
-                <span>EPS проти консенсусу</span
-                ><span class="num">{{
-                  latestDetail.quant.eps_surprise_pct != null
-                    ? fmtPercent(Number(latestDetail.quant.eps_surprise_pct), 1, true)
-                    : 'немає даних'
-                }}</span>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Виручка проти консенсусу</span
-                ><span class="num">{{
-                  latestDetail.quant.revenue_surprise_pct != null
-                    ? fmtPercent(Number(latestDetail.quant.revenue_surprise_pct), 1, true)
-                    : 'немає даних'
-                }}</span>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Дохідність 1М / 3М</span
-                ><span class="num"
-                  >{{ fmtPercent(latestDetail.quant.price_return_1m as number | null, 1, true) }} /
-                  {{
-                    fmtPercent(latestDetail.quant.price_return_3m as number | null, 1, true)
-                  }}</span
-                >
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Волатильність 60 дн.</span
-                ><span class="num">{{
-                  fmtPercent(latestDetail.quant.price_volatility_60d as number | null, 1)
-                }}</span>
+        <div class="grid" style="grid-template-columns: 1fr; gap: 16px; align-content: start">
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">{{ t('company.history') }}</div>
+              <span class="xs mut">{{ t('company.last8') }}</span>
+            </div>
+            <div class="card-b">
+              <div class="chart-box">
+                <ApexChart
+                  v-if="views.length"
+                  type="bar"
+                  :series="timelineSeries"
+                  :options="timelineOptions"
+                  :height="210"
+                />
+                <div v-else class="empty">{{ noData() }}</div>
               </div>
             </div>
-            <p class="text-secondary mb-0">
-              Кількісний контекст — станом на дату звіту (point-in-time), як його бачила модель.
-            </p>
+            <div class="card-f">{{ t('company.historyFooter') }}</div>
+          </div>
+          <div class="card">
+            <div class="card-h">
+              <div class="card-title">{{ t('company.context') }}</div>
+            </div>
+            <div class="card-b">
+              <div class="row-sb sm">
+                <span class="mut">{{ t('company.epsVsConsensus') }}</span
+                ><b>{{
+                  q('eps_surprise_pct') != null
+                    ? fmtPercent(Number(q('eps_surprise_pct')), 1, true)
+                    : noData()
+                }}</b>
+              </div>
+              <div class="row-sb sm mt8">
+                <span class="mut">{{ t('company.revVsConsensus') }}</span
+                ><b>{{
+                  q('revenue_surprise_pct') != null
+                    ? fmtPercent(Number(q('revenue_surprise_pct')), 1, true)
+                    : noData()
+                }}</b>
+              </div>
+              <div class="row-sb sm mt8">
+                <span class="mut">{{ t('company.ret13') }}</span
+                ><b
+                  >{{ fmtPercent(q('price_return_1m'), 1, true) }} /
+                  {{ fmtPercent(q('price_return_3m'), 1, true) }}</b
+                >
+              </div>
+              <div class="row-sb sm mt8">
+                <span class="mut">{{ t('company.vol60') }}</span
+                ><b>{{ fmtPercent(q('price_volatility_60d'), 1) }}</b>
+              </div>
+              <div class="xs mut mt8">{{ t('company.contextNote') }}</div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
     <div v-else-if="tab === 'reports'" class="card">
-      <div class="card-header">
-        <h3 class="card-title">Усі доступні звіти та вилучені дані</h3>
-        <span class="ms-2 text-secondary small">клік по рядку — цитати</span>
+      <div class="card-h">
+        <div class="card-title">{{ t('company.allReports') }}</div>
+        <span class="xs mut">{{ t('company.clickRow') }}</span>
       </div>
-      <div class="table-responsive">
-        <table class="table table-vcenter card-table">
+      <div style="overflow-x: auto">
+        <table class="tbl">
           <thead>
             <tr>
-              <th>Форма</th>
-              <th>Період</th>
-              <th>Подано</th>
-              <th>Настрій</th>
-              <th>Сигнал</th>
-              <th class="text-end">Цитат підтверджено</th>
-              <th>Джерело</th>
+              <th></th>
+              <th>{{ t('company.form') }}</th>
+              <th>{{ t('company.period') }}</th>
+              <th>{{ t('company.filed') }}</th>
+              <th>{{ t('company.sentiment') }}</th>
+              <th>{{ t('company.signalCol') }}</th>
+              <th>{{ t('company.quotesVerified') }}</th>
+              <th>{{ t('company.sourceCol') }}</th>
             </tr>
           </thead>
           <tbody>
             <template v-for="v in views" :key="v.id">
-              <tr class="cursor-pointer" @click="toggle(v)">
-                <td>{{ v.filing_type }}</td>
-                <td>{{ v.fiscal_period || '—' }}</td>
-                <td class="text-secondary">{{ fmtDate(v.filing_date) }}</td>
-                <td><SentimentBadge :view-bps="v.view_bps" /></td>
-                <td><ViewBadge :view-bps="v.view_bps" :confidence="v.confidence" /></td>
-                <td class="text-end num">
-                  {{ v.grounding.grounded ?? 0 }}/{{ v.grounding.total_quotes ?? 0 }}
+              <tr class="rowlink" @click="toggle(v)">
+                <td>
+                  <span class="xs mut">{{ expanded === v.id ? '▾' : '▸' }}</span>
                 </td>
                 <td>
-                  <span class="badge bg-secondary-lt text-secondary">{{
-                    v.source === 'research_corpus' ? 'корпус дослідження' : 'live'
+                  <b>{{ v.filing_type }}</b>
+                </td>
+                <td>{{ v.fiscal_period || '—' }}</td>
+                <td>{{ fmtDate(v.filing_date) }}</td>
+                <td><SentimentBadge :view-bps="v.view_bps" /></td>
+                <td><ViewBadge :view-bps="v.view_bps" :confidence="v.confidence" /></td>
+                <td>{{ v.grounding.grounded ?? 0 }}/{{ v.grounding.total_quotes ?? 0 }}</td>
+                <td>
+                  <span class="badge b-gray">{{
+                    v.source === 'research_corpus' ? t('company.corpus') : t('company.live')
                   }}</span>
                 </td>
               </tr>
               <tr v-if="expanded === v.id">
-                <td colspan="7" class="bg-light">
+                <td></td>
+                <td colspan="7" style="padding-top: 0">
                   <template v-if="details[v.id]"
-                    ><p class="mb-2">{{ details[v.id].reasoning }}</p>
+                    ><div class="sm mt8">{{ details[v.id].reasoning }}</div>
                     <EvidenceQuote
                       v-for="e in details[v.id].evidence"
                       :key="e.position"
                       :evidence="e"
                       :edgar-url="details[v.id].edgar_url"
                   /></template>
-                  <span v-else class="text-secondary">Завантаження…</span>
+                  <span v-else class="xs mut">{{ t('common.loading') }}</span>
                 </td>
               </tr>
             </template>
             <tr v-if="!views.length">
-              <td colspan="7" class="text-secondary">
-                Аналізу звітів ще немає. Файлінгів у базі: {{ filings.length }}.
+              <td colspan="8">
+                <div class="empty">{{ t('company.noReports', { n: filings.length }) }}</div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <div class="card-f">{{ t('company.factsFooter') }}</div>
     </div>
 
-    <div v-else-if="tab === 'financials'" class="row row-cards">
-      <div class="col-lg-7">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Виручка та EPS</h3>
-            <span class="ms-2 text-secondary small">останні 8 кварталів</span>
-          </div>
-          <div class="card-body">
+    <div v-else-if="tab === 'financials'" class="grid g-75">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">{{ t('company.revenueEps') }}</div>
+          <span class="xs mut">{{ t('company.last8q') }}</span>
+        </div>
+        <div class="card-b">
+          <div class="chart-box">
             <ApexChart
               v-if="quarters.length"
               type="line"
@@ -455,71 +464,67 @@ function go() {
               :options="finOptions"
               :height="300"
             />
-            <p v-else class="text-secondary mb-0">немає даних</p>
+            <div v-else class="empty">{{ noData() }}</div>
           </div>
         </div>
       </div>
-      <div class="col-lg-5">
-        <div class="card">
-          <div class="table-responsive">
-            <table class="table table-sm card-table table-vcenter">
-              <thead>
-                <tr>
-                  <th>Квартал</th>
-                  <th class="text-end">Виручка, $ млрд</th>
-                  <th class="text-end">EPS, $</th>
-                  <th class="text-end">Валова маржа, %</th>
-                  <th>Опубліковано</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="q in [...quarters].reverse()" :key="q.id">
-                  <td>{{ q.fiscal_period }} {{ q.fiscal_year }}</td>
-                  <td class="text-end num">
-                    {{
-                      q.values.revenue != null
-                        ? fmtNumber(Number(q.values.revenue) / 1e9, 2)
-                        : 'немає даних'
-                    }}
-                  </td>
-                  <td class="text-end num">
-                    {{ q.values.epsDiluted ?? q.values.eps ?? 'немає даних' }}
-                  </td>
-                  <td class="text-end num">
-                    {{
-                      q.values.grossProfit != null && Number(q.values.revenue)
-                        ? fmtNumber(
-                            (Number(q.values.grossProfit) / Number(q.values.revenue)) * 100,
-                            1,
-                          )
-                        : 'немає даних'
-                    }}
-                  </td>
-                  <td class="text-secondary small">{{ fmtDate(q.published_at) }}</td>
-                </tr>
-                <tr v-if="!quarters.length">
-                  <td colspan="5" class="text-secondary">немає даних</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="card-footer text-secondary small">
-            Джерело: звітність за даними провайдера ({{ quarters[0]?.currency ?? 'USD' }}). Дата
-            публікації ≠ дата періоду.
-          </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">{{ t('company.tabs.financials') }}</div>
+        </div>
+        <div style="overflow-x: auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>{{ t('company.quarter') }}</th>
+                <th class="num">{{ t('company.revenue') }}</th>
+                <th class="num">{{ t('company.eps') }}</th>
+                <th class="num">{{ t('company.grossMargin') }}</th>
+                <th>{{ t('company.published') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="qq in [...quarters].reverse()" :key="qq.id">
+                <td>{{ qq.fiscal_period }} {{ qq.fiscal_year }}</td>
+                <td class="num">
+                  {{
+                    qq.values.revenue != null
+                      ? fmtNumber(Number(qq.values.revenue) / 1e9, 2)
+                      : noData()
+                  }}
+                </td>
+                <td class="num">{{ qq.values.epsDiluted ?? qq.values.eps ?? noData() }}</td>
+                <td class="num">
+                  {{
+                    qq.values.grossProfit != null && Number(qq.values.revenue)
+                      ? fmtNumber(
+                          (Number(qq.values.grossProfit) / Number(qq.values.revenue)) * 100,
+                          1,
+                        )
+                      : noData()
+                  }}
+                </td>
+                <td class="sm mut">{{ fmtDate(qq.published_at) }}</td>
+              </tr>
+              <tr v-if="!quarters.length">
+                <td colspan="5">
+                  <div class="empty">{{ noData() }}</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-f">
+          {{ t('company.finFooter', { ccy: quarters[0]?.currency ?? 'USD' }) }}
         </div>
       </div>
     </div>
 
     <div v-else class="card">
-      <div class="card-body">
-        <h3>Оцінки аналітиків</h3>
-        <p class="text-secondary">
-          Консенсус-прогнози провайдера використовуються лише як контекст для сигналу (EPS/виручка
-          проти консенсусу в картці «Контекст»). Розподіл рекомендацій «купувати/тримати/продавати»
-          і цільові ціни в цій версії не показуються — це зовнішні дані, що не є частиною методу.
-        </p>
+      <div class="card-h">
+        <div class="card-title">{{ t('company.analystsTitle') }}</div>
       </div>
+      <div class="card-b sm mut">{{ t('company.analystsText') }}</div>
     </div>
   </StateBlock>
 </template>

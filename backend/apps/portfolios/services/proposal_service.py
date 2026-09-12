@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.analysis.services import ViewService
 from apps.market.models import Instrument
@@ -43,7 +44,7 @@ MIN_WEIGHT = 0.005
 DEFAULT_METHOD = "bl_view_tilt"  # or "bl_zscore_tilt" (research replica)
 MIN_OBSERVATIONS = 60
 USABLE_CONFIDENCE = ("medium", "high")
-TILT_WORDS = {0.0: "вимкнено", 0.5: "обережно", 1.0: "помірно", 2.0: "рішуче"}
+TILT_WORDS = {0.0: "off", 0.5: "cautious", 1.0: "moderate", 2.0: "decisive"}
 
 
 class ProposalService:
@@ -90,11 +91,11 @@ class ProposalService:
     ) -> tuple[ProposalVersion | None, str]:
         profile = portfolio.profile_version or ProfileService.current(user)
         if profile is None:
-            return None, "Спочатку заповніть профіль ризику."
+            return None, _("Fill in the risk profile first.")
         if not 0.0 <= tilt_strength <= 2.0:
-            return None, "Вплив звітності має бути в межах 0–2."
+            return None, _("Filing influence must be between 0 and 2.")
         if method not in ("bl_view_tilt", "bl_zscore_tilt"):
-            return None, "Невідомий метод оптимізації."
+            return None, _("Unknown optimization method.")
         proposal = ProposalVersion.objects.create(
             portfolio=portfolio,
             profile_version=profile,
@@ -144,7 +145,7 @@ class ProposalService:
         }
         universe = [t for t in tickers if t in instruments and t not in excluded]
         if len(universe) < 2:
-            raise ValueError("Для оптимізації потрібно щонайменше дві дозволені позиції.")
+            raise ValueError(_("Optimization needs at least two allowed positions."))
 
         constraints = PortfolioConstraints(
             max_asset_weight=params.max_position_weight,
@@ -170,7 +171,7 @@ class ProposalService:
         ]
         if len(usable) < 2:
             raise ValueError(
-                "Недостатньо історії цін для оцінки ризику (потрібно ≥ 60 торгових днів)."
+                _("Not enough price history to estimate risk (60+ trading days needed).")
             )
         prices = prices[usable].dropna()
         lookback = min(lookback_days, len(prices) - 1)
@@ -186,7 +187,7 @@ class ProposalService:
         for ticker in usable:
             view = views.get(ticker)
             if view is None:
-                reasons[ticker] = {"status": "no_view", "label": "немає свіжого звіту — без змін"}
+                reasons[ticker] = {"status": "no_view", "label": _("no fresh report — unchanged")}
                 continue
             entry = {
                 "view_id": str(view.id),
@@ -199,10 +200,10 @@ class ProposalService:
                 reasons[ticker] = {
                     **entry,
                     "status": "negative",
-                    "label": "негативний сигнал — без змін",
+                    "label": _("negative signal — unchanged"),
                 }
             elif view.confidence not in USABLE_CONFIDENCE:
-                reasons[ticker] = {**entry, "status": "weak", "label": "слабкий сигнал — без змін"}
+                reasons[ticker] = {**entry, "status": "weak", "label": _("weak signal — unchanged")}
             else:
                 dispersion = (view.quant or {}).get("dispersion")
                 sigma = calibrate_sigma(
@@ -219,7 +220,7 @@ class ProposalService:
                 reasons[ticker] = {
                     **entry,
                     "status": "used",
-                    "label": "враховано",
+                    "label": _("used"),
                     "sigma": round(sigma, 4),
                 }
 
@@ -267,13 +268,13 @@ class ProposalService:
         target_weights = {t: round(w * 100, 2) for t, w in target_raw.items()}
         for ticker in excluded:
             target_weights[ticker] = 0.0
-            reasons[ticker] = {"status": "excluded", "label": "виключено профілем — вага 0"}
+            reasons[ticker] = {"status": "excluded", "label": _("excluded by profile — weight 0")}
         for ticker in universe:
             if ticker not in usable and ticker not in target_weights:
                 target_weights[ticker] = 0.0
                 reasons[ticker] = {
                     "status": "no_prices",
-                    "label": "немає історії цін — не включено",
+                    "label": _("no price history — not included"),
                 }
 
         cash_raw = max(0.0, 1.0 - sum(target_raw.values()))
@@ -326,7 +327,7 @@ class ProposalService:
 
         return {
             "tilt_strength": tilt,
-            "tilt_label": TILT_WORDS.get(tilt, "обережно" if tilt < 1 else "рішуче"),
+            "tilt_label": _(TILT_WORDS.get(tilt, "cautious" if tilt < 1 else "decisive")),
             "views_used": views_used,
             "return_per_risk_equal": ratio(equal),
             "return_per_risk_target": ratio(target),
@@ -334,7 +335,9 @@ class ProposalService:
             "expected_return_target_pct": round(float(target @ mu) * 100, 2),
             "volatility_target_pct": round(float(np.sqrt(target @ cov @ target)) * 100, 2),
             "active_share_pct": round(float(0.5 * np.abs(target - equal).sum()) * 100, 2),
-            "basis": "модельна оцінка на основі коваріації цін і поглядів зі звітності; не прогноз і не гарантія",
+            "basis": _(
+                "model estimate based on price covariance and filing views; not a forecast or a guarantee"
+            ),
         }
 
     # --- decisions -------------------------------------------------------------------
@@ -344,14 +347,18 @@ class ProposalService:
         self, proposal: ProposalVersion, user, action: str, reason: str = ""
     ) -> tuple[Decision | None, str]:
         if action not in Decision.Action.values:
-            return None, "Невідома дія."
+            return None, _("Unknown action.")
         if action in (Decision.Action.ACCEPT, Decision.Action.RESTORE):
             if proposal.status != ProposalVersion.Status.READY:
-                return None, "Можна прийняти лише готову пропозицію."
+                return None, _("Only a ready proposal can be accepted.")
             if self.is_stale(proposal):
-                return None, "Пропозиція застаріла: змінився профіль або портфель. Перерахуйте її."
+                return None, _(
+                    "The proposal is stale: the profile or portfolio changed. Recompute it."
+                )
             if not proposal.constraints.get("feasible", False):
-                return None, "Пропозиція порушує обмеження профілю — прийняти неможливо."
+                return None, _(
+                    "The proposal violates the profile constraints and cannot be accepted."
+                )
             portfolio = proposal.portfolio
             portfolio.active_proposal = proposal
             portfolio.save(update_fields=["active_proposal", "updated_at"])

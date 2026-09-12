@@ -1,12 +1,14 @@
 ---
 name: vue-tabler-frontend
-description: Frontend conventions for FinRadar's Vue 3 + TypeScript + Tabler app - Composition API with <script setup>, Pinia stores, typed API layer, Tabler classes and icons, ApexCharts/TradingView wrappers, uk-UA number/date formatting, mandatory loading/empty/error states, accessibility, and the plain-Ukrainian wording rules that replace finance jargon. Use for ANY file under frontend/.
+description: Frontend conventions for FinRadar's Vue 3 + TypeScript app - Composition API with <script setup>, Pinia stores, typed API layer, the prototype's own CSS classes (prototype.css) and Tabler icons, ApexCharts/TradingView wrappers, vue-i18n (EN default + UK) with locale-aware number/date formatting, mandatory loading/empty/error states, accessibility, and the plain-language wording rules that replace finance jargon. Use for ANY file under frontend/.
 ---
 
-# Vue 3 + Tabler frontend
+# Vue 3 frontend (prototype CSS)
 
-Stack: Vue 3.5, TypeScript, Vite, Pinia, vue-router 4, `@tabler/core` CSS,
-`@tabler/icons-vue`, `vue3-apexcharts`, axios. UI language: **Ukrainian**. Reference UI:
+Stack: Vue 3.5, TypeScript, Vite, Pinia, vue-router 4, vue-i18n, `@tabler/icons-vue`,
+`vue3-apexcharts`, axios. Styling is the prototype's CSS copied verbatim into
+`src/styles/prototype.css` (no Tabler CSS). UI languages: **English (default) and
+Ukrainian**, switched in the topbar. Reference UI:
 `docs/prototype/finradar.html` and `docs/UI_SPEC.md`. Component inventory:
 `references/components.md`. API conventions: `references/api-conventions.md`.
 
@@ -22,19 +24,30 @@ Stack: Vue 3.5, TypeScript, Vite, Pinia, vue-router 4, `@tabler/core` CSS,
    typed DTOs - components never call axios directly.
 4. **Routing**: routes in `src/router/index.ts`, lazy `component: () => import(...)`,
    `meta.requiresAuth`. Deep links must work (`/company/NVDA`, `/portfolio/optimize`).
-5. **Styling**: Tabler utility/component classes (`card`, `badge bg-green-lt`, `table
-   table-vcenter`, `page-header`, `offcanvas`). Custom CSS only in `src/styles/app.css`
-   or scoped blocks for things Tabler lacks. Colours come from Tabler tokens
-   (`--tblr-green` etc.), never hard-coded hex.
+5. **Styling**: the prototype's classes from `src/styles/prototype.css` — `.topbar`,
+   `.mainnav .nav-link`, `.page .page-head .pretitle .page-title`, `.subnav`, `.seg`,
+   `.card .card-h .card-b .card-f`, `.grid .g-2/.g-3/.g-4/.g-83/.g-38`, `.kpi .kpi-row
+   .kpi-val .kpi-note`, `.tbl .num .tick`, `.badge .b-green/.b-red/.b-azure/...`,
+   `.trend .up/.down`, `.btn .btn-primary .btn-sm .btn-sofia`, `.alert .warn/.good`,
+   `.quote`, `.sofia*`, `.modal*`, `.toast`. Markup must match the prototype block for
+   the same screen (open `docs/prototype/finradar.html` and copy its structure). Small
+   additions only in `src/styles/app.css`; colours from the CSS variables in
+   `prototype.css` (`--blue`, `--green`, `--muted`, …), never hard-coded hex.
 6. **Icons**: `@tabler/icons-vue` (`<IconSparkles :size="16" />`). No inline SVG.
 7. **Charts**: `vue3-apexcharts` through a thin wrapper component; series typed; every
    chart has a text summary next to it and, where it matters, a table view. TradingView
    Advanced Chart via `TradingViewChart.vue` that injects the embed script per symbol
-   (`locale: "uk"`, `timezone: "Europe/Kiev"`).
-8. **Formatting**: only `src/utils/format.ts` (`fmtNumber`, `fmtMoney`, `fmtPercent`,
-   `fmtBps`, `fmtDate`). Decimal comma, non-breaking-space thousands, `DD.MM.YYYY`,
-   `$ 48 250`, `+85 бп`. Missing value → «немає даних», never `0`.
-9. **Tables**: sortable columns, units in headers («Ціна, $», «Δ, п.п.»), `tfoot` totals
+   (`locale` from the current i18n locale, `timezone: "Europe/Kiev"`).
+8. **i18n**: every visible string is `t('ns.key')` from `src/i18n/{en,uk}.json`
+   (namespaces per screen: `portfolio`, `screener`, `optimize`, `sofia`, …). Add the
+   key to BOTH files in the same change. Backend strings arrive already localised
+   (axios sends `Accept-Language`); re-fetch on locale change when the payload contains
+   text (`watch(locale, load)`).
+9. **Formatting**: only `src/utils/format.ts` (`fmtNumber`, `fmtMoney`, `fmtPercent`,
+   `fmtBps`, `fmtPp`, `fmtDate`, `noData`) — locale-aware: `uk` → decimal comma,
+   NBSP thousands, `DD.MM.YYYY`, `$ 48 250`, `+85 бп`; `en` → `$48,250`, `+85 bps`,
+   `MM/DD/YYYY`. Missing value → `noData()`, never `0`.
+10. **Tables**: sortable columns, units in headers («Ціна, $», «Δ, п.п.»), `tfoot` totals
    where the prototype has them, and three explicit states: loading (skeleton),
    empty («Нічого не знайдено — послабте фільтри.»), error (message + retry).
    Row click → detail; on narrow screens keep company + weight + status.

@@ -48,12 +48,12 @@ def check_feasibility(
         and sectors.get(t) not in constraints.excluded_sectors
     ]
     if not allowed:
-        return "Усі активи виключено обмеженнями — портфель неможливо побудувати."
+        return "All assets are excluded by the constraints; the portfolio cannot be built."
     max_investable = min(1.0, len(allowed) * constraints.max_asset_weight)
     if max_investable + constraints.max_cash < 1.0 - WEIGHT_SUM_TOLERANCE:
         return (
-            f"Ліміт частки {constraints.max_asset_weight:.0%} на {len(allowed)} дозволених активів "
-            f"дає щонайбільше {max_investable:.0%} інвестицій; решту неможливо розмістити."
+            f"A {constraints.max_asset_weight:.0%} position cap on {len(allowed)} allowed assets "
+            f"invests at most {max_investable:.0%}; the remainder cannot be placed."
         )
     return None
 
@@ -70,7 +70,9 @@ def check_constraints(
     total = sum(weights.values()) + cash
     if abs(total - 1.0) > WEIGHT_SUM_TOLERANCE:
         violations.append(
-            Violation("sum", "portfolio", total, 1.0, f"Сума часток і готівки {total:.6f} ≠ 1.")
+            Violation(
+                "sum", "portfolio", total, 1.0, f"Weights plus cash sum to {total:.6f}, not 1."
+            )
         )
 
     if (
@@ -84,7 +86,7 @@ def check_constraints(
                 "cash",
                 cash,
                 constraints.max_cash,
-                f"Готівка {cash:.2%} поза межами [{constraints.min_cash:.0%}, {constraints.max_cash:.0%}].",
+                f"Cash {cash:.2%} is outside [{constraints.min_cash:.0%}, {constraints.max_cash:.0%}].",
             )
         )
 
@@ -94,7 +96,9 @@ def check_constraints(
         by_sector[sector] = by_sector.get(sector, 0.0) + weight
         if constraints.long_only and weight < -WEIGHT_SUM_TOLERANCE:
             violations.append(
-                Violation("short", ticker, weight, 0.0, f"{ticker}: від'ємна частка не дозволена.")
+                Violation(
+                    "short", ticker, weight, 0.0, f"{ticker}: negative weight is not allowed."
+                )
             )
         if ticker in constraints.excluded_tickers and abs(weight) > WEIGHT_SUM_TOLERANCE:
             violations.append(
@@ -103,7 +107,7 @@ def check_constraints(
                     ticker,
                     weight,
                     0.0,
-                    f"{ticker} виключено з портфеля, але частка {weight:.2%}.",
+                    f"{ticker} is excluded but has weight {weight:.2%}.",
                 )
             )
         if sector in constraints.excluded_sectors and abs(weight) > WEIGHT_SUM_TOLERANCE:
@@ -113,7 +117,7 @@ def check_constraints(
                     ticker,
                     weight,
                     0.0,
-                    f"{ticker}: сектор «{sector}» виключено, але частка {weight:.2%}.",
+                    f"{ticker}: sector '{sector}' is excluded but has weight {weight:.2%}.",
                 )
             )
         if weight > constraints.max_asset_weight + WEIGHT_SUM_TOLERANCE:
@@ -123,7 +127,7 @@ def check_constraints(
                     ticker,
                     weight,
                     constraints.max_asset_weight,
-                    f"{ticker}: частка {weight:.2%} перевищує ліміт {constraints.max_asset_weight:.0%}.",
+                    f"{ticker}: weight {weight:.2%} exceeds the {constraints.max_asset_weight:.0%} cap.",
                 )
             )
 
@@ -135,7 +139,7 @@ def check_constraints(
                     sector,
                     weight,
                     constraints.max_sector_weight,
-                    f"Сектор «{sector}»: {weight:.2%} перевищує ліміт {constraints.max_sector_weight:.0%}.",
+                    f"Sector '{sector}': {weight:.2%} exceeds the {constraints.max_sector_weight:.0%} cap.",
                 )
             )
 

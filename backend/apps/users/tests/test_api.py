@@ -56,7 +56,7 @@ def test_profile_flow(api_client):
     preview = api_client.post(
         reverse("users:profile-preview"), {"answers": DEMO_ANSWERS}, format="json"
     )
-    assert preview.status_code == 200 and preview.data["label"] == "помірний"
+    assert preview.status_code == 200 and preview.data["label"] == "moderate"
     created = api_client.post(reverse("users:profile"), {"answers": DEMO_ANSWERS}, format="json")
     assert (
         created.status_code == 201 and created.data["version"] == 1 and created.data["explanation"]

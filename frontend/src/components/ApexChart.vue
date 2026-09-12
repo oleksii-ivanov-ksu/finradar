@@ -1,36 +1,29 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-/** Thin wrapper: Tabler colours, sane defaults, one place to change chart styling. */
-const TBL_COLORS = [
-  '#206bc4',
-  '#2fb344',
-  '#f76707',
-  '#ae3ec9',
-  '#0ca678',
-  '#f59f00',
-  '#d63939',
-  '#4299e1',
-]
-
+/** ApexCharts with the prototype's base options (Inter, no toolbar, dashed grid). */
+const TBL = { primary: '#206bc4', muted: '#667382', grid: '#e6e7e9' }
 const props = defineProps<{
   type: 'area' | 'line' | 'bar' | 'donut' | 'scatter'
   series: unknown[]
   options?: Record<string, unknown>
   height?: number
 }>()
-
 const merged = computed(() => ({
-  chart: { toolbar: { show: false }, animations: { enabled: false }, fontFamily: 'inherit' },
-  colors: TBL_COLORS,
+  chart: {
+    fontFamily: 'Inter,system-ui,sans-serif',
+    toolbar: { show: false },
+    animations: { enabled: false },
+    parentHeightOffset: 0,
+  },
+  grid: { borderColor: TBL.grid, strokeDashArray: 3 },
+  tooltip: { theme: 'light' },
+  colors: [TBL.primary, TBL.muted],
   dataLabels: { enabled: false },
-  stroke: { width: 2, curve: 'smooth' },
-  grid: { strokeDashArray: 4 },
-  legend: { show: props.type !== 'donut' ? false : true, position: 'bottom' },
   ...(props.options ?? {}),
 }))
 </script>
 
 <template>
-  <apexchart :type="type" :height="height ?? 300" :options="merged" :series="series" />
+  <apexchart :type="type" :height="height ?? 290" :options="merged" :series="series" />
 </template>
