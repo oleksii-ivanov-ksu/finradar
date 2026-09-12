@@ -120,6 +120,21 @@ export interface Filing {
   sections_found: string[]
   source: string
 }
+export interface AnalystEstimate {
+  id: string
+  period_end: string
+  period_type: 'quarter' | 'annual'
+  eps_avg: number | null
+  eps_low: number | null
+  eps_high: number | null
+  revenue_avg: number | null
+  revenue_low: number | null
+  revenue_high: number | null
+  num_analysts_eps: number | null
+  num_analysts_revenue: number | null
+  retrieved_at: string
+  source: string
+}
 export interface FundamentalRecord {
   id: string
   statement: 'income' | 'balance' | 'cash_flow'

@@ -8,8 +8,6 @@ export interface Toast {
 }
 
 export const useUiStore = defineStore('ui', () => {
-  const sofiaOpen = ref(false)
-  const sofiaPendingQuestion = ref<string | null>(null)
   const toasts = ref<Toast[]>([])
   /** Tickers picked in the screener to be sent to the optimiser. */
   const screenerSelection = ref<Set<string>>(new Set())
@@ -19,13 +17,6 @@ export const useUiStore = defineStore('ui', () => {
   /** Bumped after every saved operation so lists can reload. */
   const operationsVersion = ref(0)
 
-  function openSofia(question?: string) {
-    sofiaOpen.value = true
-    if (question) sofiaPendingQuestion.value = question
-  }
-  function closeSofia() {
-    sofiaOpen.value = false
-  }
   function openOperation(preset?: { ticker?: string; kind?: 'buy' | 'sell' }) {
     operationPreset.value = preset ?? null
     operationOpen.value = true
@@ -53,8 +44,6 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   return {
-    sofiaOpen,
-    sofiaPendingQuestion,
     toasts,
     screenerSelection,
     operationOpen,
@@ -63,8 +52,6 @@ export const useUiStore = defineStore('ui', () => {
     openOperation,
     closeOperation,
     operationSaved,
-    openSofia,
-    closeSofia,
     toast,
     toggleSelection,
     clearSelection,

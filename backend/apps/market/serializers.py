@@ -1,6 +1,13 @@
 from rest_framework import serializers
 
-from apps.market.models import CorporateEvent, Filing, FundamentalRecord, Instrument, PriceBar
+from apps.market.models import (
+    AnalystEstimate,
+    CorporateEvent,
+    Filing,
+    FundamentalRecord,
+    Instrument,
+    PriceBar,
+)
 
 
 class InstrumentListSerializer(serializers.ModelSerializer):
@@ -105,4 +112,25 @@ class CorporateEventSerializer(serializers.ModelSerializer):
     class Meta:
         model = CorporateEvent
         fields = ["id", "ticker", "kind", "date", "title", "country", "impact", "payload"]
+        read_only_fields = fields
+
+
+class AnalystEstimateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AnalystEstimate
+        fields = [
+            "id",
+            "period_end",
+            "period_type",
+            "eps_avg",
+            "eps_low",
+            "eps_high",
+            "revenue_avg",
+            "revenue_low",
+            "revenue_high",
+            "num_analysts_eps",
+            "num_analysts_revenue",
+            "retrieved_at",
+            "source",
+        ]
         read_only_fields = fields

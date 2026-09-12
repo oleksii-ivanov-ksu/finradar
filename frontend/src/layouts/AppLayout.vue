@@ -18,15 +18,12 @@ import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
 import AddOperationModal from '@/components/AddOperationModal.vue'
 import NotificationsMenu from '@/components/NotificationsMenu.vue'
-import SofiaPanel from '@/components/SofiaPanel.vue'
 import ToastStack from '@/components/ToastStack.vue'
 import { setLocale, type Locale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { usePortfolioStore } from '@/stores/portfolio'
-import { useUiStore } from '@/stores/ui'
 import { fmtDate } from '@/utils/format'
 
-const ui = useUiStore()
 const auth = useAuthStore()
 const portfolio = usePortfolioStore()
 const router = useRouter()
@@ -40,6 +37,7 @@ const nav = [
   { name: 'calendar', key: 'nav.calendar', icon: IconCalendar },
   { name: 'company', key: 'nav.company', icon: IconBuilding },
   { name: 'risk-profile', key: 'nav.riskProfile', icon: IconShield },
+  { name: 'sofia', key: 'nav.sofia', icon: IconSparkles },
 ]
 
 onMounted(async () => {
@@ -103,9 +101,9 @@ function logout() {
           UK
         </button>
       </div>
-      <button type="button" class="btn-sofia" @click="ui.openSofia()">
+      <RouterLink :to="{ name: 'sofia' }" class="btn-sofia" style="text-decoration: none">
         <IconSparkles class="ic sm" :size="16" />{{ t('nav.sofia') }}
-      </button>
+      </RouterLink>
       <NotificationsMenu />
       <div class="avatar" :title="auth.user?.email">{{ auth.initials }}</div>
       <button type="button" class="icon-btn" :aria-label="t('nav.logout')" @click="logout">
@@ -133,7 +131,6 @@ function logout() {
     <RouterView />
   </main>
 
-  <SofiaPanel />
   <AddOperationModal />
   <ToastStack />
 </template>

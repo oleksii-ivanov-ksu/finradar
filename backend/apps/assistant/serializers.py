@@ -4,9 +4,23 @@ from apps.assistant.models import ChatMessage, ChatSession
 
 
 class ChatSessionSerializer(serializers.ModelSerializer):
+    portfolio_name = serializers.CharField(source="portfolio.name", read_only=True, default="")
+    message_count = serializers.IntegerField(read_only=True, default=0)
+    last_message_at = serializers.DateTimeField(read_only=True, default=None)
+
     class Meta:
         model = ChatSession
-        fields = ["id", "portfolio", "as_of", "title", "created_at", "updated_at"]
+        fields = [
+            "id",
+            "portfolio",
+            "portfolio_name",
+            "as_of",
+            "title",
+            "message_count",
+            "last_message_at",
+            "created_at",
+            "updated_at",
+        ]
         read_only_fields = fields
 
 

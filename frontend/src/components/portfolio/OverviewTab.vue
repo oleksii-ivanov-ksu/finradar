@@ -21,12 +21,10 @@ import SegmentedControl from '@/components/SegmentedControl.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { useAsync } from '@/composables/useAsync'
 import { usePortfolioStore } from '@/stores/portfolio'
-import { useUiStore } from '@/stores/ui'
 import { fmtDateShort, fmtMoney, fmtNumber, fmtPercent } from '@/utils/format'
 
 const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
-const ui = useUiStore()
 const { t, locale } = useI18n()
 const bench = ref<'SPY' | 'QQQ'>('SPY')
 const period = ref<'1m' | '1y' | '3y'>('1y')
@@ -48,6 +46,8 @@ const ytd = useAsync<History>(() => portfoliosApi.history(props.portfolio.id, 'y
 const year = useAsync<History>(() => portfoliosApi.history(props.portfolio.id, '1y', 'SPY'))
 const profile = ref<ProfileVersion | null>(null)
 const proposal = ref<Proposal | null>(null)
+/** Latest computed-but-not-accepted proposal: shown as a preview when nothing is active. */
+const latestProposal = ref<Proposal | null>(null)
 const signals = ref<InvestmentView[]>([])
 const events = ref<CalendarEvent[]>([])
 
@@ -61,6 +61,10 @@ async function loadAll() {
   proposal.value = props.portfolio.active_proposal_id
     ? await portfoliosApi.proposal(props.portfolio.id, props.portfolio.active_proposal_id)
     : null
+  latestProposal.value = proposal.value
+    ? null
+    : ((await portfoliosApi.proposals(props.portfolio.id)).find((p) => p.status === 'ready') ??
+      null)
   signals.value = await analysisApi.signals(store.asOfDate)
   const today = new Date().toISOString().slice(0, 10)
   const tickers = (valuation.data.value?.positions ?? []).map((p) => p.ticker).join(',')
@@ -108,6 +112,7 @@ const realised = computed(() => {
   const annual = mp * 252 * 100
   return {
     vol,
+    annual,
     returnPerRisk: vol > 0 ? annual / vol : null,
     beta: varB > 0 ? cov / varB : null,
   }
@@ -241,12 +246,26 @@ const donutOptions = computed(() => ({
       :value="
         proposal?.metrics.expected_return_target_pct != null
           ? fmtPercent(proposal.metrics.expected_return_target_pct, 1)
-          : t('common.noData')
+          : latestProposal?.metrics.expected_return_target_pct != null
+            ? fmtPercent(latestProposal.metrics.expected_return_target_pct, 1)
+            : realised
+              ? fmtPercent(realised.annual, 1, true)
+              : t('common.noData')
       "
-      :unit="proposal ? t('portfolio.kpi.annual') : undefined"
-      :badge="t('portfolio.kpi.byReports')"
-      badge-class="b-purple"
-      :note="proposal ? t('common.modelEstimate') : t('portfolio.kpi.expectedNote')"
+      :unit="proposal || latestProposal || realised ? t('portfolio.kpi.annual') : undefined"
+      :badge="
+        proposal || latestProposal ? t('portfolio.kpi.byReports') : t('portfolio.kpi.realised')
+      "
+      :badge-class="proposal || latestProposal ? 'b-purple' : 'b-gray'"
+      :note="
+        proposal
+          ? t('common.modelEstimate')
+          : latestProposal
+            ? t('portfolio.kpi.expectedPreview')
+            : realised
+              ? t('portfolio.kpi.expectedRealised')
+              : t('portfolio.kpi.expectedNote')
+      "
     />
     <KpiCard
       :label="t('portfolio.kpi.risk')"
@@ -410,14 +429,9 @@ const donutOptions = computed(() => ({
                   limit: fmtPercent(maxWeight, 0),
                 })
               }}
-              <a
-                href="#"
-                @click.prevent="
-                  ui.openSofia(
-                    `${locale === 'uk' ? 'Чому' : 'Why does'} ${p.ticker} ${locale === 'uk' ? 'має таку вагу?' : 'have this weight?'}`,
-                  )
-                "
-                >{{ t('portfolio.attention.why') }}</a
+              <RouterLink
+                :to="{ name: 'sofia', query: { q: t('sofia.q.weight', { ticker: p.ticker }) } }"
+                >{{ t('portfolio.attention.why') }}</RouterLink
               >
             </div>
           </div>

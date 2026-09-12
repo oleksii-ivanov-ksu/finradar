@@ -12,6 +12,7 @@ import type {
   InstrumentDetail,
   InvestmentView,
   InvestmentViewDetail,
+  AnalystEstimate,
 } from '@/api/types'
 import ApexChart from '@/components/ApexChart.vue'
 import EvidenceQuote from '@/components/EvidenceQuote.vue'
@@ -19,6 +20,7 @@ import KpiCard from '@/components/KpiCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import SentimentBadge from '@/components/SentimentBadge.vue'
 import StateBlock from '@/components/StateBlock.vue'
+import SegmentedControl from '@/components/SegmentedControl.vue'
 import SubNav from '@/components/SubNav.vue'
 import TradingViewChart from '@/components/TradingViewChart.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
@@ -45,6 +47,8 @@ const instrument = useAsync<InstrumentDetail>(() => marketApi.instrument(ticker.
 const views = ref<InvestmentView[]>([])
 const filings = ref<Filing[]>([])
 const fundamentals = ref<FundamentalRecord[]>([])
+const estimates = ref<AnalystEstimate[]>([])
+const estPeriod = ref<'quarter' | 'annual'>('quarter')
 const latestDetail = ref<InvestmentViewDetail | null>(null)
 const expanded = ref<string | null>(null)
 const details = ref<Record<string, InvestmentViewDetail>>({})
@@ -54,16 +58,30 @@ async function load() {
   latestDetail.value = null
   await instrument.run()
   if (!instrument.data.value) return
-  ;[views.value, filings.value, fundamentals.value] = await Promise.all([
+  ;[views.value, filings.value, fundamentals.value, estimates.value] = await Promise.all([
     analysisApi.instrumentViews(ticker.value, store.asOfDate),
     marketApi.filings(ticker.value),
     marketApi.fundamentals(ticker.value),
+    marketApi.estimates(ticker.value, estPeriod.value),
   ])
   if (views.value[0]) latestDetail.value = await analysisApi.view(views.value[0].id)
   await store.loadValuation()
 }
 onMounted(load)
 watch([ticker, locale], load)
+watch(estPeriod, async () => {
+  estimates.value = await marketApi.estimates(ticker.value, estPeriod.value)
+})
+const lastActual = computed(() => {
+  const q = quarters.value[0]
+  return q
+    ? {
+        period: q.period_end,
+        eps: Number(q.values.epsDiluted ?? q.values.eps ?? 0),
+        revenue: Number(q.values.revenue ?? 0),
+      }
+    : null
+})
 const held = computed(() =>
   (store.valuation?.positions ?? []).find((p) => p.ticker === ticker.value),
 )
@@ -366,6 +384,11 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
                     : noData()
                 }}</b>
               </div>
+              <div v-if="q('surprise_source') === 'calendar'" class="xs mut mt4">
+                {{
+                  t('company.surpriseFromCalendar', { date: fmtDate(String(q('surprise_date'))) })
+                }}
+              </div>
               <div class="row-sb sm mt8">
                 <span class="mut">{{ t('company.ret13') }}</span
                 ><b
@@ -523,8 +546,67 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
     <div v-else class="card">
       <div class="card-h">
         <div class="card-title">{{ t('company.analystsTitle') }}</div>
+        <SegmentedControl
+          v-model="estPeriod"
+          :options="[
+            { value: 'quarter', label: t('company.estQuarterly') },
+            { value: 'annual', label: t('company.estAnnual') },
+          ]"
+        />
       </div>
-      <div class="card-b sm mut">{{ t('company.analystsText') }}</div>
+      <div style="overflow-x: auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>{{ t('company.period') }}</th>
+              <th class="num">{{ t('company.epsLow') }}</th>
+              <th class="num">{{ t('company.epsAvg') }}</th>
+              <th class="num">{{ t('company.epsHigh') }}</th>
+              <th class="num">{{ t('company.revenueAvg') }}</th>
+              <th class="num">{{ t('company.revenueRange') }}</th>
+              <th class="num">{{ t('company.analystsCount') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="e in estimates" :key="e.id">
+              <td>
+                <b>{{ fmtDate(e.period_end) }}</b>
+                <span v-if="new Date(e.period_end) < new Date()" class="xs mut">
+                  · {{ t('company.reported') }}</span
+                >
+              </td>
+              <td class="num mut">{{ e.eps_low != null ? fmtNumber(e.eps_low, 2) : '—' }}</td>
+              <td class="num">
+                <b>{{ e.eps_avg != null ? fmtNumber(e.eps_avg, 2) : '—' }}</b>
+              </td>
+              <td class="num mut">{{ e.eps_high != null ? fmtNumber(e.eps_high, 2) : '—' }}</td>
+              <td class="num">
+                <b>{{ e.revenue_avg != null ? fmtNumber(e.revenue_avg / 1e9, 1) : '—' }}</b>
+              </td>
+              <td class="num mut">
+                {{ e.revenue_low != null ? fmtNumber(e.revenue_low / 1e9, 1) : '—' }} –
+                {{ e.revenue_high != null ? fmtNumber(e.revenue_high / 1e9, 1) : '—' }}
+              </td>
+              <td class="num mut">
+                {{ e.num_analysts_eps ?? '—' }} / {{ e.num_analysts_revenue ?? '—' }}
+              </td>
+            </tr>
+            <tr v-if="!estimates.length">
+              <td colspan="7">
+                <div class="empty">{{ t('company.noEstimates') }}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-f">
+        <span v-if="lastActual"
+          >{{ t('company.lastReported', { period: fmtDate(lastActual.period) }) }}: EPS
+          {{ fmtNumber(lastActual.eps, 2) }} · {{ t('company.revenue') }}
+          {{ fmtNumber(lastActual.revenue / 1e9, 1) }} {{ t('company.bn') }} ·
+        </span>
+        {{ t('company.analystsText') }}
+      </div>
     </div>
   </StateBlock>
 </template>

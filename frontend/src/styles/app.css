@@ -35,3 +35,21 @@
 /* text-only button styled as a link (used for "Recompute", "Why?", etc.) */
 button.lnk{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-size:13px;cursor:pointer}
 button.lnk:hover{text-decoration:underline}
+
+/* Sofia page */
+.chat-card{display:flex;flex-direction:column;min-height:640px;height:calc(100vh - 230px)}
+.chat-card .sofia-h{border-radius:var(--r) var(--r) 0 0}
+.chat-msgs{min-height:0}
+.chat-list{display:flex;flex-direction:column}
+.chat-item{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--border);cursor:pointer}
+.chat-item:first-child{border-top:0}
+.chat-item:hover{background:#f8fafc}
+.chat-item.on{background:var(--primary-bg,#eef4ff);box-shadow:inset 3px 0 0 var(--blue)}
+.chat-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:86%}
+.chips .btn{white-space:normal;text-align:left}
+
+.msg .md p{margin:0 0 6px}
+.msg .md p:last-child{margin-bottom:0}
+.msg .md ul{margin:4px 0 6px;padding-left:18px}
+.msg .md li{margin:2px 0}

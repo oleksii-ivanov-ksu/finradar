@@ -49,18 +49,17 @@ class ChatService:
         self.model = model or settings.LLM_ASSISTANT_MODEL
 
     @staticmethod
-    def get_or_create_session(user, portfolio, as_of: date | None = None) -> ChatSession:
+    def create_session(user, portfolio, as_of: date | None = None) -> ChatSession:
+        return ChatSession.objects.create(user=user, portfolio=portfolio, as_of=as_of, title="")
+
+    @classmethod
+    def get_or_create_session(cls, user, portfolio, as_of: date | None = None) -> ChatSession:
         session = (
             ChatSession.objects.filter(user=user, portfolio=portfolio, as_of=as_of)
             .order_by("-updated_at")
             .first()
         )
-        return session or ChatSession.objects.create(
-            user=user,
-            portfolio=portfolio,
-            as_of=as_of,
-            title=portfolio.name if portfolio else _("General questions"),
-        )
+        return session or cls.create_session(user, portfolio, as_of)
 
     @transaction.atomic
     def ask(self, session: ChatSession, text: str) -> tuple[ChatMessage, str]:
@@ -68,6 +67,10 @@ class ChatService:
         if not text:
             return None, _("Empty question.")
         ChatMessage.objects.create(session=session, role=ChatMessage.Role.USER, text=text[:2000])
+        if not session.title:
+            # The first question names the conversation in the session list.
+            session.title = text[:120]
+            session.save(update_fields=["title"])
         context = ContextBuilder().build(
             session.portfolio,
             session.user,

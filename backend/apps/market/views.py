@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.market.models import Instrument
 from apps.market.serializers import (
+    AnalystEstimateSerializer,
     CorporateEventSerializer,
     FilingSerializer,
     FundamentalRecordSerializer,
@@ -126,6 +127,24 @@ class InstrumentFundamentalsView(generics.ListAPIView):
             params.get("statement"),
             params.get("period_type"),
         )
+
+
+class InstrumentEstimatesView(APIView):
+    """``?period_type=quarter|annual`` — consensus estimates: the last reported period and
+    the next eight, oldest first (provider data, context only)."""
+
+    def get(self, request: Request, ticker: str) -> Response:
+        instrument = _instrument_or_404(ticker)
+        period_type = request.query_params.get("period_type", "quarter")
+        today = date.today()
+        past = instrument.estimates.filter(period_type=period_type, period_end__lt=today).order_by(
+            "-period_end"
+        )[:2]
+        future = instrument.estimates.filter(
+            period_type=period_type, period_end__gte=today
+        ).order_by("period_end")[:8]
+        rows = sorted([*past, *future], key=lambda e: e.period_end)
+        return Response(AnalystEstimateSerializer(rows, many=True).data)
 
 
 class EventListView(generics.ListAPIView):

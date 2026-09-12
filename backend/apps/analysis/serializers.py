@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.analysis.models import Evidence, InvestmentView, MethodRun
+from apps.market.models import CorporateEvent
 
 
 class EvidenceSerializer(serializers.ModelSerializer):
@@ -38,6 +39,45 @@ class ViewListSerializer(serializers.ModelSerializer):
 
 class ViewDetailSerializer(ViewListSerializer):
     evidence = EvidenceSerializer(many=True, read_only=True)
+    quant = serializers.SerializerMethodField()
+
+    @staticmethod
+    def get_quant(view: InvestmentView) -> dict:
+        """The quant context as the model saw it; when the earnings surprise was not
+        available at generation time, fill it from the provider's earnings calendar
+        (latest report on or before the view date) and say so via ``surprise_source``."""
+        quant = dict(view.quant or {})
+        if (
+            quant.get("eps_surprise_pct") is not None
+            and quant.get("revenue_surprise_pct") is not None
+        ):
+            return quant
+        event = (
+            CorporateEvent.objects.filter(
+                instrument=view.instrument,
+                kind=CorporateEvent.Kind.EARNINGS,
+                date__lte=view.view_date,
+            )
+            .order_by("-date")
+            .first()
+        )
+        if event is None:
+            return quant
+        payload = event.payload or {}
+        for key, actual, estimate in (
+            ("eps_surprise_pct", "epsActual", "epsEstimated"),
+            ("revenue_surprise_pct", "revenueActual", "revenueEstimated"),
+        ):
+            if quant.get(key) is None and payload.get(actual) and payload.get(estimate):
+                quant[key] = round(
+                    (float(payload[actual]) - float(payload[estimate]))
+                    / abs(float(payload[estimate]))
+                    * 100,
+                    2,
+                )
+                quant["surprise_source"] = "calendar"
+                quant["surprise_date"] = event.date.isoformat()
+        return quant
 
     class Meta(ViewListSerializer.Meta):
         fields = [

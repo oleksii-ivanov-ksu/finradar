@@ -139,7 +139,7 @@ def test_api_session_and_messages(api_client, portfolio, monkeypatch):
     again = api_client.post(
         reverse("assistant:session"), {"portfolio_id": str(portfolio.id)}, format="json"
     ).data
-    assert session["id"] == again["id"] and session["title"] == portfolio.name
+    assert session["id"] == again["id"] and session["title"] == ""
     reply = api_client.post(
         reverse("assistant:messages", args=[session["id"]]), {"text": "Чому?"}, format="json"
     )
@@ -149,6 +149,7 @@ def test_api_session_and_messages(api_client, portfolio, monkeypatch):
         and reply.data["text"] == "Відповідь [1]"
     )
     assert len(api_client.get(reverse("assistant:messages", args=[session["id"]])).data) == 2
+    assert api_client.get(reverse("assistant:session")).data[0]["title"] == "Чому?"
     other = PortfolioFactory()
     assert (
         api_client.post(
@@ -156,3 +157,31 @@ def test_api_session_and_messages(api_client, portfolio, monkeypatch):
         ).status_code
         == 404
     )
+
+
+@pytest.mark.django_db
+def test_session_list_new_clear_and_delete(api_client):
+    portfolio = PortfolioFactory()
+    api_client.force_authenticate(portfolio.owner)
+    first = api_client.post(
+        reverse("assistant:session"), {"portfolio_id": str(portfolio.id)}, format="json"
+    ).data
+    fresh = api_client.post(
+        reverse("assistant:session"),
+        {"portfolio_id": str(portfolio.id), "new": True},
+        format="json",
+    ).data
+    assert fresh["id"] != first["id"] and fresh["title"] == ""
+    listed = api_client.get(reverse("assistant:session"), {"portfolio": str(portfolio.id)}).data
+    assert {s["id"] for s in listed} == {first["id"], fresh["id"]}
+    assert listed[0]["message_count"] == 0 and listed[0]["portfolio_name"] == portfolio.name
+    ChatMessage.objects.create(session_id=fresh["id"], role="user", text="hello")
+    assert api_client.delete(reverse("assistant:messages", args=[fresh["id"]])).status_code == 204
+    assert ChatMessage.objects.filter(session_id=fresh["id"]).count() == 0
+    assert (
+        api_client.delete(reverse("assistant:session-detail", args=[fresh["id"]])).status_code
+        == 204
+    )
+    from apps.assistant.models import ChatSession
+
+    assert not ChatSession.objects.filter(id=fresh["id"]).exists()

@@ -102,7 +102,10 @@
       "volatility": "volatility",
       "returnPerRisk": "Return per unit of risk",
       "riskNote": "The risk estimate appears once a year of value history is available",
-      "marketSensitivity": "market sensitivity"
+      "marketSensitivity": "market sensitivity",
+      "realised": "realised",
+      "expectedPreview": "Per the latest computed proposal (not accepted yet)",
+      "expectedRealised": "Annualised return of the portfolio over the last year"
     },
     "chart": {
       "title": "Portfolio vs benchmark",
@@ -462,9 +465,21 @@
     "published": "Published",
     "finFooter": "Source: financial statements per the data provider ({ccy}). Publication date ≠ period date.",
     "analystsTitle": "Analyst estimates",
-    "analystsText": "The provider's consensus estimates are used only as context for the signal (EPS/revenue vs consensus in the “Context” card). Buy/hold/sell distributions and price targets are external data and not part of the method; they are not shown in this version.",
+    "analystsText": "Provider consensus, context only: the method uses it solely for the EPS/revenue surprise in the “Context” card. Recommendations and price targets are not part of the method and are not shown.",
     "toastReady": "A view for the latest report already exists.",
-    "toastQueued": "Analysis of the latest report queued; refresh the page in a minute."
+    "toastQueued": "Analysis of the latest report queued; refresh the page in a minute.",
+    "surpriseFromCalendar": "from the provider's earnings calendar ({date}); not seen by the model",
+    "estQuarterly": "Quarterly",
+    "estAnnual": "Annual",
+    "epsLow": "EPS low, $",
+    "epsAvg": "EPS consensus, $",
+    "epsHigh": "EPS high, $",
+    "revenueAvg": "Revenue consensus, $ bn",
+    "revenueRange": "Revenue range, $ bn",
+    "analystsCount": "Analysts (EPS / rev.)",
+    "reported": "reported",
+    "noEstimates": "No consensus estimates from the provider for this company.",
+    "lastReported": "Last reported quarter ({period})"
   },
   "riskProfile": {
     "pretitle": "Your profile",
@@ -555,7 +570,26 @@
     "thinking": "Sofia is thinking…",
     "sources": "Sources",
     "chain": "chain: share ← view ← quotes",
-    "note": "Sofia explains but never changes the portfolio and gives no personal buy/sell advice."
+    "note": "Sofia explains but never changes the portfolio and gives no personal buy/sell advice.",
+    "pageSub": "Ask about the portfolio, proposals and filings. Every answer cites concrete quotes from reports.",
+    "newChat": "New chat",
+    "chats": "Chats",
+    "noChats": "No chats yet — ask the first question.",
+    "msgs": "msgs",
+    "asOf": "as of",
+    "delete": "Delete chat",
+    "clear": "Clear",
+    "cleared": "Chat cleared.",
+    "deleted": "Chat deleted.",
+    "untitled": "New chat",
+    "aboutTitle": "What Sofia can do",
+    "about1": "Explains why a position has its weight, what the latest filings say about your companies, what changed in a proposal, and how the risk profile limits the optimiser. Answers only from the system's data with citations by ID.",
+    "q": {
+      "weight": "Why does {ticker} have this weight?",
+      "risks": "What are the main risks in the portfolio now?",
+      "changes": "What changed in the latest proposal and why?",
+      "profile": "How does my risk profile limit the optimisation?"
+    }
   },
   "notifications": {
     "title": "Notifications",

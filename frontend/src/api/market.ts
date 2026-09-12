@@ -6,6 +6,7 @@ import type {
   InstrumentDetail,
   Page,
   PriceBar,
+  AnalystEstimate,
 } from '@/api/types'
 
 export interface InstrumentQuery {
@@ -36,5 +37,11 @@ export const marketApi = {
         Page<FundamentalRecord>
       >(`/market/instruments/${ticker}/fundamentals/`, { params: { statement, period_type, page_size: 12 } })
       .then((r) => r.data.results),
+  estimates: (ticker: string, period_type = 'quarter') =>
+    api
+      .get<AnalystEstimate[]>(`/market/instruments/${ticker}/estimates/`, {
+        params: { period_type },
+      })
+      .then((r) => r.data),
   sectors: () => api.get<{ sectors: string[] }>('/market/sectors/').then((r) => r.data.sectors),
 }
