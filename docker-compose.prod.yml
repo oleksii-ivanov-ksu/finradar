@@ -1,7 +1,8 @@
 # Production overrides: `docker compose -f docker-compose.yml -f docker-compose.prod.yml …`
 # Code is baked into the images (no source bind mounts), gunicorn instead of runserver,
 # nothing is published to the host except the API on 127.0.0.1:8000 (nginx proxies it),
-# and the frontend service becomes a one-shot `vite build` into ./frontend/dist that nginx serves.
+# the frontend service becomes a one-shot `vite build` into ./frontend/dist that nginx serves,
+# and filings go to an external S3 bucket (DigitalOcean Spaces) instead of the local MinIO.
 # See docs/DEPLOY.md.
 
 x-prod-backend: &prod-backend
@@ -11,6 +12,11 @@ x-prod-backend: &prod-backend
     DJANGO_SETTINGS_MODULE: config.settings.production
   volumes: !override
     - ./backend/staticfiles:/app/backend/staticfiles
+  depends_on: !override
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
 
 services:
   db:
@@ -21,9 +27,13 @@ services:
     restart: unless-stopped
     ports: !override []
 
+  # MinIO is development-only: production uses an external S3 bucket (AWS_* in .env)
   minio:
-    restart: unless-stopped
+    profiles: [local-s3]
     ports: !override []
+
+  minio-init:
+    profiles: [local-s3]
 
   backend:
     <<: *prod-backend

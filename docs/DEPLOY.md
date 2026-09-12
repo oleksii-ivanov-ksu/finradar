@@ -11,7 +11,8 @@ Cloudflare ──► nginx (80/443, host)
                  └─ app.fin-radar.net  → same dist  +  /api|/admin → 127.0.0.1:8000
                                                         /static → backend/staticfiles
 docker compose (docker-compose.yml + docker-compose.prod.yml)
-   backend (gunicorn) · worker · worker-ingest · beat · db · redis · minio
+   backend (gunicorn) · worker · worker-ingest · beat · db · redis
+   filings → DigitalOcean Spaces (S3, bucket `fin-radar`, region fra1)
 ```
 
 ## Server layout
@@ -34,7 +35,9 @@ in the `docker` group.
 Overrides for production: code baked into the images (no source bind mounts), one shared
 `finradar-backend` image for backend/workers/beat, `gunicorn` instead of `runserver`,
 `DJANGO_SETTINGS_MODULE=config.settings.production`, `restart: unless-stopped`, no ports
-published except `127.0.0.1:8000`, and the `frontend` service turned into a one-shot
+published except `127.0.0.1:8000`, MinIO moved to the `local-s3` profile (production stores
+filings in an external S3 bucket — `AWS_S3_ENDPOINT_URL`, `AWS_S3_REGION_NAME`,
+`AWS_STORAGE_BUCKET_NAME` and the keys in `.env`), and the `frontend` service turned into a one-shot
 `npm run build` (with `VITE_LANDING_HOST` / `VITE_APP_ORIGIN` from `.env`) into
 `./frontend/dist`.
 
@@ -45,7 +48,7 @@ committed ref:
 
 1. `git archive <ref>` → `/opt/finradar/src.new`, previous `dist`/`staticfiles` copied over so
    nginx keeps serving during the rebuild, `.env` symlinked, directories swapped.
-2. `compose build backend frontend`, `up -d db redis minio minio-init`.
+2. `compose build backend frontend`, `up -d db redis`.
 3. `manage.py migrate`, `collectstatic`, then `up -d backend worker worker-ingest beat`.
 4. `compose run --rm frontend` (vite build) — `--seed` additionally runs `seed_universe`
    and `setup_periodic_tasks` on the first deploy.
@@ -74,6 +77,6 @@ cloudflare.com/ips).
 - Logs: `./deploy.sh logs backend` (or any service).
 - Django shell / commands: `./deploy.sh ssh`, then `cd /opt/finradar/src && docker compose
   -f docker-compose.yml -f docker-compose.prod.yml exec backend python manage.py …`.
-- Backups: `pg_dump` from the `db` container and the `miniodata` volume (filings). Nothing
-  else on the server holds state.
+- Backups: `pg_dump` from the `db` container; filings live in the S3 bucket. Nothing else
+  on the server holds state.
 - Rollback: `./deploy.sh <previous sha>`.
