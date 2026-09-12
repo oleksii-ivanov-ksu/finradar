@@ -59,6 +59,16 @@ sectors, valuation, history) are cached with `versioned_key(namespace, ...)`; in
 `bump(namespace)` when the underlying data changes (new view → `signals`, syncs → `market`,
 transactions → `portfolio:<id>`). Tests use LocMem and clear the cache per test.
 
+## Universe
+
+The system is scoped to the **100 research companies** of the dissertation corpus
+(`backend/config/data/universe_default.json`, tag `research`, plus SPY/QQQ benchmarks).
+`make seed` marks them tracked and untracks everything else; the screener, syncs, the
+pipeline and Sofia work only within the universe. Their 2006–2025 history (prices,
+fundamentals, estimates, filings, one-stage views with corpus grounding) is loaded by
+`make import-corpus` and `manage.py import_research_views --no-reground`; live FMP data
+and new filings are layered on top. Do not add companies outside the corpus without asking.
+
 ## Domain invariants (details in `finradar-domain`)
 
 - Point-in-time: models with temporal meaning use `core.models.PointInTimeModel`

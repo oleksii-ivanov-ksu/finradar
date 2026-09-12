@@ -19,11 +19,15 @@ MDA = (
 
 
 def test_seed_universe_creates_tracked_instruments_and_default_universe():
+    outsider = InstrumentFactory(ticker="ZZZ", is_tracked=True)
     universe = InstrumentService().seed_universe()
     assert universe.is_default
-    assert universe.instruments.count() == 141
-    aapl = Instrument.objects.get(ticker="AAPL")
-    assert aapl.is_tracked and aapl.sector == "Information Technology" and aapl.cik == "0000320193"
+    assert universe.instruments.count() == 100  # the research corpus
+    mmm = Instrument.objects.get(ticker="MMM")
+    assert mmm.is_tracked and mmm.sector == "Industrials" and mmm.cik == "0000066740"
+    assert Instrument.objects.get(ticker="SPY").is_tracked  # benchmarks stay tracked
+    outsider.refresh_from_db()
+    assert not outsider.is_tracked  # anything outside the universe is untracked
 
 
 def test_sync_instrument_list_upserts_and_deactivates():

@@ -298,7 +298,7 @@
     "reviewNote": "Review the changes in the table below, then apply or reject."
   },
   "screener": {
-    "pretitle": "{n} companies · views from the latest 10-K/10-Q",
+    "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",
     "title": "Screener",
     "search": "Ticker or name…",
     "allSectors": "All sectors",

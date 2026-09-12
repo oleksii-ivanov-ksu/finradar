@@ -20,7 +20,7 @@ from finradar_core.pipeline.llm import ChatResult, ChatUsage
 
 pytestmark = pytest.mark.django_db
 
-DEMO_TICKERS = ["NVDA", "MSFT", "AAPL", "JPM", "JNJ", "XOM", "PG", "CAT"]
+DEMO_TICKERS = ["AMZN", "CAT", "CVX", "BAC", "TXN", "WMT", "AMGN", "NFLX"]
 
 
 def _seed_prices(instruments, days=300):
@@ -52,7 +52,7 @@ class FakeChat:
     def complete(self, **kwargs):
         marker = f"[view:{self.view_ids[0]}]" if self.view_ids else ""
         return ChatResult(
-            text=f"Коротко: NVDA має найбільшу частку через сильний погляд {marker}.",
+            text=f"Коротко: AMZN має найбільшу частку через сильний погляд {marker}.",
             finish_reason="stop",
             usage=ChatUsage(10, 5),
         )
@@ -61,7 +61,7 @@ class FakeChat:
 def test_full_investor_flow(api_client, monkeypatch):
     instruments = [
         InstrumentFactory(
-            ticker=t, sector="Technology" if t in ("NVDA", "MSFT", "AAPL") else "Other"
+            ticker=t, sector="Technology" if t in ("AMZN", "TXN", "NFLX") else "Other"
         )
         for t in DEMO_TICKERS
     ]
@@ -69,7 +69,7 @@ def test_full_investor_flow(api_client, monkeypatch):
     from apps.market import tasks as market_tasks
 
     monkeypatch.setattr(market_tasks.activate_instrument, "delay", lambda *a: None)
-    nvda_view = InvestmentViewFactory(
+    amzn_view = InvestmentViewFactory(
         instrument=instruments[0],
         view_bps=150,
         confidence="high",
@@ -77,9 +77,9 @@ def test_full_investor_flow(api_client, monkeypatch):
         view_date=date.today() - timedelta(days=9),
         available_at=datetime.now(UTC) - timedelta(days=9),
     )
-    EvidenceFactory(view=nvda_view, position=0, quote="Data Center revenue was $89.0 billion")
+    EvidenceFactory(view=amzn_view, position=0, quote="Data Center revenue was $89.0 billion")
     chat = FakeChat()
-    chat.view_ids.append(str(nvda_view.id))
+    chat.view_ids.append(str(amzn_view.id))
 
     class FakeService(ChatService):
         def __init__(self):
@@ -97,9 +97,9 @@ def test_full_investor_flow(api_client, monkeypatch):
     ).data
     assert valuation["complete"] and len(valuation["positions"]) == 8
 
-    # the screener shows the NVDA signal
+    # the screener shows the AMZN signal
     signals = api_client.get(reverse("analysis:signal-list")).data
-    assert [s["ticker"] for s in signals] == ["NVDA"]
+    assert [s["ticker"] for s in signals] == ["AMZN"]
 
     # F2: proposal (computed synchronously here), then accepted — no trades created
     from apps.portfolios import tasks as portfolio_tasks
@@ -117,12 +117,12 @@ def test_full_investor_flow(api_client, monkeypatch):
     detail = api_client.get(
         reverse("portfolios:proposal-detail", args=[portfolio["id"], proposal.id])
     ).data
-    assert detail["status"] == "ready" and detail["target_weights"]["NVDA"] == max(
+    assert detail["status"] == "ready" and detail["target_weights"]["AMZN"] == max(
         detail["target_weights"].values()
     )
     by_ticker = {r["ticker"]: r for r in detail["reasons"]}
-    assert by_ticker["NVDA"]["status"] == "used" and by_ticker["NVDA"]["view_id"] == str(
-        nvda_view.id
+    assert by_ticker["AMZN"]["status"] == "used" and by_ticker["AMZN"]["view_id"] == str(
+        amzn_view.id
     )
     accepted = api_client.post(
         reverse("portfolios:proposal-decide", args=[portfolio["id"], proposal.id]),
@@ -141,8 +141,8 @@ def test_full_investor_flow(api_client, monkeypatch):
 
     # the report traces weight -> view -> grounded quote
     report = api_client.get(reverse("portfolios:portfolio-report", args=[portfolio["id"]])).data
-    nvda = next(p for p in report["positions"] if p["ticker"] == "NVDA")
-    assert nvda["target_weight"] == detail["target_weights"]["NVDA"] and nvda["view"]["evidence"][
+    amzn = next(p for p in report["positions"] if p["ticker"] == "AMZN")
+    assert amzn["target_weight"] == detail["target_weights"]["AMZN"] and amzn["view"]["evidence"][
         0
     ]["quote"].startswith("Data Center")
 
@@ -152,10 +152,10 @@ def test_full_investor_flow(api_client, monkeypatch):
     ).data
     reply = api_client.post(
         reverse("assistant:messages", args=[session["id"]]),
-        {"text": "Чому NVDA має таку вагу?"},
+        {"text": "Чому AMZN має таку вагу?"},
         format="json",
     ).data
-    assert reply["citations"][0]["ticker"] == "NVDA" and "[1]" in reply["text"]
+    assert reply["citations"][0]["ticker"] == "AMZN" and "[1]" in reply["text"]
 
     # research events are stored only after consent
     assert (

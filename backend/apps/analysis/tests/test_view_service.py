@@ -169,3 +169,28 @@ def test_corpus_import_without_filing_marks_evidence_unverified(tmp_path):
     )
     assert CorpusViewImporter(tmp_path).import_instrument(instrument) == 1
     assert Evidence.objects.get().method == Evidence.Method.UNVERIFIED
+
+
+def test_corpus_import_keeps_research_grounding_when_all_quotes_grounded(tmp_path):
+    instrument = InstrumentFactory(ticker="ZZY")
+    folder = tmp_path / "ZZY"
+    folder.mkdir()
+    (folder / "view_2010-01-01_FY_2009.json").write_text(
+        json.dumps(
+            {
+                "ticker": "ZZY",
+                "view_date": "2010-01-02",
+                "filing_type": "10-K",
+                "filing_date": "2010-01-01",
+                "view_bps": 50,
+                "confidence": "medium",
+                "reasoning": "r",
+                "supporting_quotes": ["q1", "q2"],
+                "grounding": {"total_quotes": 3, "grounded": 2, "dropped": 1, "threshold": 90.0},
+            }
+        )
+    )
+    assert CorpusViewImporter(tmp_path).import_instrument(instrument) == 1
+    rows = list(Evidence.objects.order_by("position"))
+    assert [r.method for r in rows] == [Evidence.Method.CORPUS] * 2
+    assert all(r.grounded and r.score == 90.0 for r in rows)

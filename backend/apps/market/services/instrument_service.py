@@ -112,7 +112,14 @@ class InstrumentService:
                 },
             )
         universe.instruments.set(instruments)
+        # The system is scoped to the universe: anything outside it (benchmarks aside)
+        # stops being tracked so syncs, the screener and the pipeline stay within it.
+        keep = {i.pk for i in instruments} | set(
+            Instrument.objects.filter(is_etf=True, is_tracked=True).values_list("pk", flat=True)
+        )
+        Instrument.objects.filter(is_tracked=True).exclude(pk__in=keep).update(is_tracked=False)
         bump("market")
+        bump("signals")
         logger.info("universe %s seeded with %d instruments", universe, len(instruments))
         return universe
 

@@ -1,27 +1,7 @@
 {
- "version": "2026-09-12",
- "description": "Default FinRadar universe: 100 research companies (S&P 500, 2006-2025 corpus) + 52 large caps from the UI prototype.",
+ "version": "2026-09-12-research",
+ "description": "FinRadar universe: the 100 S&P 500 companies of the dissertation research corpus (2006-2025 filings, one-stage views).",
  "instruments": [
-  {
-   "ticker": "AAPL",
-   "name": "Apple Inc.",
-   "sector": "Information Technology",
-   "sub_industry": "Technology Hardware, Storage & Peripherals",
-   "cik": "0000320193",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "ABBV",
-   "name": "AbbVie",
-   "sector": "Health Care",
-   "sub_industry": "Biotechnology",
-   "cik": "0001551152",
-   "tags": [
-    "prototype"
-   ]
-  },
   {
    "ticker": "ABT",
    "name": "Abbott Laboratories",
@@ -29,7 +9,7 @@
    "sub_industry": "Health Care Equipment",
    "cik": "0000001800",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -39,7 +19,7 @@
    "sub_industry": "Multi-Utilities",
    "cik": "0001002910",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -49,7 +29,7 @@
    "sub_industry": "Electric Utilities",
    "cik": "0000004904",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -59,7 +39,7 @@
    "sub_industry": "Independent Power Producers & Energy Traders",
    "cik": "0000874761",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -69,7 +49,7 @@
    "sub_industry": "Life & Health Insurance",
    "cik": "0000004977",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -79,7 +59,7 @@
    "sub_industry": "Multi-line Insurance",
    "cik": "0000005272",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -89,7 +69,7 @@
    "sub_industry": "Multi-line Insurance",
    "cik": "0001267238",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -99,7 +79,7 @@
    "sub_industry": "Insurance Brokers",
    "cik": "0000354190",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -109,7 +89,7 @@
    "sub_industry": "Internet Services & Infrastructure",
    "cik": "0001086222",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -119,7 +99,7 @@
    "sub_industry": "Specialty Chemicals",
    "cik": "0000915913",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -129,7 +109,7 @@
    "sub_industry": "Health Care Supplies",
    "cik": "0001097149",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -139,17 +119,7 @@
    "sub_industry": "Property & Casualty Insurance",
    "cik": "0000899051",
    "tags": [
-    "research_core"
-   ]
-  },
-  {
-   "ticker": "AMD",
-   "name": "Advanced Micro Devices",
-   "sector": "Information Technology",
-   "sub_industry": "Semiconductors",
-   "cik": "0000002488",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -159,7 +129,7 @@
    "sub_industry": "Electrical Components & Equipment",
    "cik": "0001037868",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -169,7 +139,7 @@
    "sub_industry": "Biotechnology",
    "cik": "0000318154",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -179,7 +149,7 @@
    "sub_industry": "Asset Management & Custody Banks",
    "cik": "0000820027",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -189,8 +159,7 @@
    "sub_industry": "Broadline Retail",
    "cik": "0001018724",
    "tags": [
-    "research_core",
-    "prototype"
+    "research"
    ]
   },
   {
@@ -200,7 +169,7 @@
    "sub_industry": "Insurance Brokers",
    "cik": "0000315293",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -210,7 +179,7 @@
    "sub_industry": "Building Products",
    "cik": "0000091142",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -220,7 +189,7 @@
    "sub_industry": "Electronic Components",
    "cik": "0000820313",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -230,17 +199,7 @@
    "sub_industry": "Multi-Family Residential REITs",
    "cik": "0000915912",
    "tags": [
-    "research_holdout"
-   ]
-  },
-  {
-   "ticker": "AVGO",
-   "name": "Broadcom",
-   "sector": "Information Technology",
-   "sub_industry": "Semiconductors",
-   "cik": "0001730168",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -250,7 +209,7 @@
    "sub_industry": "Consumer Finance",
    "cik": "0000004962",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -260,8 +219,7 @@
    "sub_industry": "Aerospace & Defense",
    "cik": "0000012927",
    "tags": [
-    "research_holdout",
-    "prototype"
+    "research"
    ]
   },
   {
@@ -271,8 +229,7 @@
    "sub_industry": "Diversified Banks",
    "cik": "0000070858",
    "tags": [
-    "research_core",
-    "prototype"
+    "research"
    ]
   },
   {
@@ -282,7 +239,7 @@
    "sub_industry": "Biotechnology",
    "cik": "0000875045",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -292,7 +249,7 @@
    "sub_industry": "Hotels, Resorts & Cruise Lines",
    "cik": "0001075531",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -302,17 +259,7 @@
    "sub_industry": "Building Products",
    "cik": "0001316835",
    "tags": [
-    "research_core"
-   ]
-  },
-  {
-   "ticker": "BLK",
-   "name": "BlackRock",
-   "sector": "Financials",
-   "sub_industry": "Asset Management & Custody Banks",
-   "cik": "0002012383",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -322,7 +269,7 @@
    "sub_industry": "Pharmaceuticals",
    "cik": "0000014272",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -332,7 +279,7 @@
    "sub_industry": "Insurance Brokers",
    "cik": "0000079282",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -342,7 +289,7 @@
    "sub_industry": "Health Care Equipment",
    "cik": "0000885725",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -352,7 +299,7 @@
    "sub_industry": "Office REITs",
    "cik": "0001037540",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -362,7 +309,7 @@
    "sub_industry": "Diversified Banks",
    "cik": "0000831001",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -372,8 +319,7 @@
    "sub_industry": "Construction Machinery & Heavy Transportation Equipment",
    "cik": "0000018230",
    "tags": [
-    "research_holdout",
-    "prototype"
+    "research"
    ]
   },
   {
@@ -383,7 +329,7 @@
    "sub_industry": "Property & Casualty Insurance",
    "cik": "0000896159",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -393,7 +339,7 @@
    "sub_industry": "Real Estate Services",
    "cik": "0001138118",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -403,7 +349,7 @@
    "sub_industry": "Telecom Tower REITs",
    "cik": "0001051470",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -413,7 +359,7 @@
    "sub_industry": "Fertilizers & Agricultural Chemicals",
    "cik": "0001324404",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -423,7 +369,7 @@
    "sub_industry": "Household Products",
    "cik": "0000313927",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -433,7 +379,7 @@
    "sub_industry": "Air Freight & Logistics",
    "cik": "0001043277",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -443,7 +389,7 @@
    "sub_industry": "Property & Casualty Insurance",
    "cik": "0000020286",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -453,7 +399,7 @@
    "sub_industry": "Household Products",
    "cik": "0000021665",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -463,7 +409,7 @@
    "sub_industry": "Cable & Satellite",
    "cik": "0001166691",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -473,7 +419,7 @@
    "sub_industry": "Financial Exchanges & Data",
    "cik": "0001156375",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -483,7 +429,7 @@
    "sub_industry": "Restaurants",
    "cik": "0001058090",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -493,7 +439,7 @@
    "sub_industry": "Construction Machinery & Heavy Transportation Equipment",
    "cik": "0000026172",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -503,7 +449,7 @@
    "sub_industry": "Multi-Utilities",
    "cik": "0000811156",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -513,7 +459,7 @@
    "sub_industry": "Managed Health Care",
    "cik": "0001071739",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -523,7 +469,7 @@
    "sub_industry": "Multi-Utilities",
    "cik": "0001130310",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -533,7 +479,7 @@
    "sub_industry": "Consumer Finance",
    "cik": "0000927628",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -543,18 +489,7 @@
    "sub_industry": "Oil & Gas Exploration & Production",
    "cik": "0001163165",
    "tags": [
-    "research_core",
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "COST",
-   "name": "Costco",
-   "sector": "Consumer Staples",
-   "sub_industry": "Consumer Staples Merchandise Retail",
-   "cik": "0000909832",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -564,7 +499,7 @@
    "sub_industry": "Multi-Family Residential REITs",
    "cik": "0000906345",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -574,17 +509,7 @@
    "sub_industry": "Life Sciences Tools & Services",
    "cik": "0001100682",
    "tags": [
-    "research_holdout"
-   ]
-  },
-  {
-   "ticker": "CRM",
-   "name": "Salesforce",
-   "sector": "Information Technology",
-   "sub_industry": "Application Software",
-   "cik": "0001108524",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -594,7 +519,7 @@
    "sub_industry": "Real Estate Services",
    "cik": "0001057352",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -604,7 +529,7 @@
    "sub_industry": "IT Consulting & Other Services",
    "cik": "0001058290",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -614,7 +539,7 @@
    "sub_industry": "Health Care Services",
    "cik": "0000064803",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -624,8 +549,7 @@
    "sub_industry": "Integrated Oil & Gas",
    "cik": "0000093410",
    "tags": [
-    "research_core",
-    "prototype"
+    "research"
    ]
   },
   {
@@ -635,7 +559,7 @@
    "sub_industry": "Multi-Utilities",
    "cik": "0000715957",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -645,17 +569,7 @@
    "sub_industry": "Passenger Airlines",
    "cik": "0000027904",
    "tags": [
-    "research_holdout"
-   ]
-  },
-  {
-   "ticker": "DE",
-   "name": "Deere & Company",
-   "sector": "Industrials",
-   "sub_industry": "Agricultural & Farm Machinery",
-   "cik": "0000315189",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -665,17 +579,7 @@
    "sub_industry": "Health Care Services",
    "cik": "0001022079",
    "tags": [
-    "research_holdout"
-   ]
-  },
-  {
-   "ticker": "DIS",
-   "name": "Walt Disney Company (The)",
-   "sector": "Communication Services",
-   "sub_industry": "Movies & Entertainment",
-   "cik": "0001744489",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -685,7 +589,7 @@
    "sub_industry": "Industrial Machinery & Supplies & Components",
    "cik": "0000029905",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -695,7 +599,7 @@
    "sub_industry": "Restaurants",
    "cik": "0001286681",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -705,7 +609,7 @@
    "sub_industry": "Multi-Utilities",
    "cik": "0000936340",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -715,7 +619,7 @@
    "sub_industry": "Health Care Services",
    "cik": "0000927066",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -725,7 +629,7 @@
    "sub_industry": "Oil & Gas Exploration & Production",
    "cik": "0001090012",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -735,7 +639,7 @@
    "sub_industry": "Specialty Chemicals",
    "cik": "0000031462",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -745,7 +649,7 @@
    "sub_industry": "Electric Utilities",
    "cik": "0000827052",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -755,7 +659,7 @@
    "sub_industry": "Managed Health Care",
    "cik": "0001156039",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -765,7 +669,7 @@
    "sub_industry": "Specialty Chemicals",
    "cik": "0000915389",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -775,7 +679,7 @@
    "sub_industry": "Oil & Gas Exploration & Production",
    "cik": "0000821189",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -785,7 +689,7 @@
    "sub_industry": "Multi-Family Residential REITs",
    "cik": "0000906107",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -795,7 +699,7 @@
    "sub_industry": "Insurance Brokers",
    "cik": "0000922621",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -805,7 +709,7 @@
    "sub_industry": "Health Care Equipment",
    "cik": "0001099800",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -815,7 +719,7 @@
    "sub_industry": "Air Freight & Logistics",
    "cik": "0000746515",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -825,7 +729,7 @@
    "sub_industry": "Hotels, Resorts & Cruise Lines",
    "cik": "0001324424",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -835,7 +739,7 @@
    "sub_industry": "Automobile Manufacturers",
    "cik": "0000037996",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -845,7 +749,7 @@
    "sub_industry": "Trading Companies & Distributors",
    "cik": "0000815556",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -855,7 +759,7 @@
    "sub_industry": "Transaction & Payment Processing Services",
    "cik": "0001136893",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -865,7 +769,7 @@
    "sub_industry": "Retail REITs",
    "cik": "0000034903",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -875,18 +779,7 @@
    "sub_industry": "Aerospace & Defense",
    "cik": "0000040545",
    "tags": [
-    "research_core",
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "GOOGL",
-   "name": "Alphabet Inc. (Class A)",
-   "sector": "Communication Services",
-   "sub_industry": "Interactive Media & Services",
-   "cik": "0001652044",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -896,7 +789,7 @@
    "sub_industry": "Distributors",
    "cik": "0000040987",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -906,17 +799,7 @@
    "sub_industry": "Consumer Electronics",
    "cik": "0001121788",
    "tags": [
-    "research_holdout"
-   ]
-  },
-  {
-   "ticker": "GS",
-   "name": "Goldman Sachs",
-   "sector": "Financials",
-   "sub_industry": "Investment Banking & Brokerage",
-   "cik": "0000886982",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -926,77 +809,7 @@
    "sub_industry": "Industrial Machinery & Supplies & Components",
    "cik": "0000277135",
    "tags": [
-    "research_holdout"
-   ]
-  },
-  {
-   "ticker": "HD",
-   "name": "Home Depot (The)",
-   "sector": "Consumer Discretionary",
-   "sub_industry": "Home Improvement Retail",
-   "cik": "0000354950",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "HON",
-   "name": "Honeywell",
-   "sector": "Industrials",
-   "sub_industry": "Industrial Conglomerates",
-   "cik": "0000773840",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "INTC",
-   "name": "Intel",
-   "sector": "Information Technology",
-   "sub_industry": "Semiconductors",
-   "cik": "0000050863",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "JNJ",
-   "name": "Johnson & Johnson",
-   "sector": "Health Care",
-   "sub_industry": "Pharmaceuticals",
-   "cik": "0000200406",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "JPM",
-   "name": "JPMorgan Chase",
-   "sector": "Financials",
-   "sub_industry": "Diversified Banks",
-   "cik": "0000019617",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "KO",
-   "name": "Coca-Cola Company (The)",
-   "sector": "Consumer Staples",
-   "sub_industry": "Soft Drinks & Non-alcoholic Beverages",
-   "cik": "0000021344",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "LIN",
-   "name": "Linde plc",
-   "sector": "Materials",
-   "sub_industry": "Industrial Gases",
-   "cik": "0001707925",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1006,37 +819,7 @@
    "sub_industry": "Distributors",
    "cik": "0001065696",
    "tags": [
-    "research_core"
-   ]
-  },
-  {
-   "ticker": "LLY",
-   "name": "Lilly (Eli)",
-   "sector": "Health Care",
-   "sub_industry": "Pharmaceuticals",
-   "cik": "0000059478",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "LMT",
-   "name": "Lockheed Martin",
-   "sector": "Industrials",
-   "sub_industry": "Aerospace & Defense",
-   "cik": "0000936468",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "MA",
-   "name": "Mastercard",
-   "sector": "Financials",
-   "sub_industry": "Transaction & Payment Processing Services",
-   "cik": "0001141391",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1046,7 +829,7 @@
    "sub_industry": "Hotels, Resorts & Cruise Lines",
    "cik": "0001048286",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -1056,27 +839,7 @@
    "sub_industry": "Building Products",
    "cik": "0000062996",
    "tags": [
-    "research_core"
-   ]
-  },
-  {
-   "ticker": "MCD",
-   "name": "McDonald's",
-   "sector": "Consumer Discretionary",
-   "sub_industry": "Restaurants",
-   "cik": "0000063908",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "META",
-   "name": "Meta Platforms",
-   "sector": "Communication Services",
-   "sub_industry": "Interactive Media & Services",
-   "cik": "0001326801",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1086,7 +849,7 @@
    "sub_industry": "Industrial Conglomerates",
    "cik": "0000066740",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -1096,7 +859,7 @@
    "sub_industry": "Tobacco",
    "cik": "0000764180",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -1106,57 +869,7 @@
    "sub_industry": "Semiconductors",
    "cik": "0001280452",
    "tags": [
-    "research_holdout"
-   ]
-  },
-  {
-   "ticker": "MRK",
-   "name": "Merck & Co.",
-   "sector": "Health Care",
-   "sub_industry": "Pharmaceuticals",
-   "cik": "0000310158",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "MS",
-   "name": "Morgan Stanley",
-   "sector": "Financials",
-   "sub_industry": "Investment Banking & Brokerage",
-   "cik": "0000895421",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "MSFT",
-   "name": "Microsoft",
-   "sector": "Information Technology",
-   "sub_industry": "Systems Software",
-   "cik": "0000789019",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "NEE",
-   "name": "NextEra Energy",
-   "sector": "Utilities",
-   "sub_industry": "Multi-Utilities",
-   "cik": "0000753308",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "NEM",
-   "name": "Newmont",
-   "sector": "Materials",
-   "sub_industry": "Gold",
-   "cik": "0001164727",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1166,78 +879,7 @@
    "sub_industry": "Movies & Entertainment",
    "cik": "0001065280",
    "tags": [
-    "research_core",
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "NKE",
-   "name": "Nike, Inc.",
-   "sector": "Consumer Discretionary",
-   "sub_industry": "Apparel, Accessories & Luxury Goods",
-   "cik": "0000320187",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "NVDA",
-   "name": "Nvidia",
-   "sector": "Information Technology",
-   "sub_industry": "Semiconductors",
-   "cik": "0001045810",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "ORCL",
-   "name": "Oracle Corporation",
-   "sector": "Information Technology",
-   "sub_industry": "Application Software",
-   "cik": "0001341439",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "PEP",
-   "name": "PepsiCo",
-   "sector": "Consumer Staples",
-   "sub_industry": "Soft Drinks & Non-alcoholic Beverages",
-   "cik": "0000077476",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "PFE",
-   "name": "Pfizer",
-   "sector": "Health Care",
-   "sub_industry": "Pharmaceuticals",
-   "cik": "0000078003",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "PG",
-   "name": "Procter & Gamble",
-   "sector": "Consumer Staples",
-   "sub_industry": "Personal Care Products",
-   "cik": "0000080424",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "PLD",
-   "name": "Prologis",
-   "sector": "Real Estate",
-   "sub_industry": "Industrial REITs",
-   "cik": "0001045609",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1247,7 +889,7 @@
    "sub_industry": "Hotels, Resorts & Cruise Lines",
    "cik": "0000884887",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -1257,7 +899,7 @@
    "sub_industry": "Retail REITs",
    "cik": "0000910606",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -1267,17 +909,7 @@
    "sub_industry": "Specialty Chemicals",
    "cik": "0000089800",
    "tags": [
-    "research_core"
-   ]
-  },
-  {
-   "ticker": "SLB",
-   "name": "Schlumberger",
-   "sector": "Energy",
-   "sub_industry": "Oil & Gas Equipment & Services",
-   "cik": "0000087347",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1287,7 +919,7 @@
    "sub_industry": "Health Care Equipment",
    "cik": "0000310764",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -1297,27 +929,7 @@
    "sub_industry": "Diversified Banks",
    "cik": "0000092230",
    "tags": [
-    "research_core"
-   ]
-  },
-  {
-   "ticker": "TMO",
-   "name": "Thermo Fisher Scientific",
-   "sector": "Health Care",
-   "sub_industry": "Life Sciences Tools & Services",
-   "cik": "0000097745",
-   "tags": [
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "TSLA",
-   "name": "Tesla, Inc.",
-   "sector": "Consumer Discretionary",
-   "sub_industry": "Automobile Manufacturers",
-   "cik": "0001318605",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1327,7 +939,7 @@
    "sub_industry": "Semiconductors",
    "cik": "0000097476",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -1337,17 +949,7 @@
    "sub_industry": "Application Software",
    "cik": "0000860731",
    "tags": [
-    "research_core"
-   ]
-  },
-  {
-   "ticker": "UNH",
-   "name": "UnitedHealth Group",
-   "sector": "Health Care",
-   "sub_industry": "Managed Health Care",
-   "cik": "0000731766",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1357,18 +959,7 @@
    "sub_industry": "Air Freight & Logistics",
    "cik": "0001090727",
    "tags": [
-    "research_holdout",
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "V",
-   "name": "Visa Inc.",
-   "sector": "Financials",
-   "sub_industry": "Transaction & Payment Processing Services",
-   "cik": "0001403161",
-   "tags": [
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1378,7 +969,7 @@
    "sub_industry": "Oil & Gas Refining & Marketing",
    "cik": "0001035002",
    "tags": [
-    "research_holdout"
+    "research"
    ]
   },
   {
@@ -1388,8 +979,7 @@
    "sub_industry": "Integrated Telecommunication Services",
    "cik": "0000732712",
    "tags": [
-    "research_core",
-    "prototype"
+    "research"
    ]
   },
   {
@@ -1399,7 +989,7 @@
    "sub_industry": "Health Care REITs",
    "cik": "0000766704",
    "tags": [
-    "research_core"
+    "research"
    ]
   },
   {
@@ -1409,18 +999,7 @@
    "sub_industry": "Consumer Staples Merchandise Retail",
    "cik": "0000104169",
    "tags": [
-    "research_core",
-    "prototype"
-   ]
-  },
-  {
-   "ticker": "XOM",
-   "name": "ExxonMobil",
-   "sector": "Energy",
-   "sub_industry": "Integrated Oil & Gas",
-   "cik": "0000034088",
-   "tags": [
-    "prototype"
+    "research"
    ]
   }
  ],

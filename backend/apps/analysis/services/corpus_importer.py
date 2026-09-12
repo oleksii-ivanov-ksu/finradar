@@ -80,13 +80,25 @@ class CorpusViewImporter:
             retrieved_at=timezone.now(),
         )
         self._store_evidence(
-            view, payload.get("supporting_quotes", []), filing if reground else None
+            view,
+            payload.get("supporting_quotes", []),
+            filing if reground else None,
+            corpus_grounding=payload.get("grounding") or {},
         )
         return True
 
     @staticmethod
-    def _store_evidence(view: InvestmentView, quotes: list[str], filing: Filing | None) -> None:
+    def _store_evidence(
+        view: InvestmentView,
+        quotes: list[str],
+        filing: Filing | None,
+        corpus_grounding: dict | None = None,
+    ) -> None:
         validator = None
+        corpus_grounding = corpus_grounding or {}
+        # The research pipeline already dropped ungrounded quotes: when it reports every
+        # remaining quote as grounded we keep that verdict instead of "unverified".
+        corpus_verified = bool(quotes) and corpus_grounding.get("grounded") == len(quotes)
         if filing is not None and filing.status == Filing.Status.PARSED:
             sections = FilingService().load_sections(filing)
             if sections:
@@ -100,9 +112,13 @@ class CorpusViewImporter:
                         view=view,
                         position=i,
                         quote=quote,
-                        grounded=False,
-                        score=0.0,
-                        method=Evidence.Method.UNVERIFIED,
+                        grounded=corpus_verified,
+                        score=float(corpus_grounding.get("threshold") or 0.0)
+                        if corpus_verified
+                        else 0.0,
+                        method=Evidence.Method.CORPUS
+                        if corpus_verified
+                        else Evidence.Method.UNVERIFIED,
                     )
                 )
             else:

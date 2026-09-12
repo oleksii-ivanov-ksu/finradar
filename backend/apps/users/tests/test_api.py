@@ -32,7 +32,7 @@ def test_register_and_me(api_client):
 
 
 def test_demo_login_seeds_profile_and_portfolio(api_client, monkeypatch):
-    for ticker in ("NVDA", "MSFT", "AAPL", "JPM", "JNJ", "XOM", "PG", "CAT"):
+    for ticker in ("AMZN", "CAT", "CVX", "BAC", "TXN", "WMT", "AMGN", "NFLX"):
         InstrumentFactory(ticker=ticker, is_tracked=False)
     from apps.market import tasks
 

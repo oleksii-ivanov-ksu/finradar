@@ -105,6 +105,7 @@ class Evidence(BaseModel):
         NONE = "none", "Not found"
         EMPTY = "empty", "Empty"
         UNVERIFIED = "unverified", "Not verified (document unavailable)"
+        CORPUS = "corpus", "Verified by the research pipeline"
 
     view = models.ForeignKey(InvestmentView, on_delete=models.CASCADE, related_name="evidence")
     position = models.PositiveSmallIntegerField()
