@@ -45,6 +45,7 @@ class Command(BaseCommand):
             users.append(user)
         if options["demo_older_than"] is not None:
             users.extend(service.stale_demo_users(options["demo_older_than"]))
+        users = list({u.pk: u for u in users}.values())  # an e-mail may also be a stale demo
         if not users:
             raise CommandError("nothing to delete: give e-mails and/or --demo-older-than DAYS")
 
