@@ -267,7 +267,8 @@
       "negative": "negative signal — not lifted",
       "no_view": "no fresh report — not lifted",
       "excluded": "excluded by profile — weight 0",
-      "no_prices": "no price history — not included"
+      "no_prices": "no price history — not included",
+      "dropped": "removed by you — sell all"
     },
     "chain": "Chain:",
     "share": "share",
@@ -331,8 +332,13 @@
       "unallocated": "Part of the invested capital left in cash because position caps prevent investing it all.",
       "model": "Signals: the number of filing views used. Profile: the version of your risk profile applied. As of: the data snapshot the computation used.",
       "lowerReturnTitle": "Why lower than current?",
-      "lowerReturn": "Your strongest position exceeds the profile's position cap ({cap}), so the proposal must move part of it into positions with lower expected return. That is a risk-profile effect, not the signals: the signals alone add {gain} against equal shares."
-    }
+      "lowerReturn": "Your strongest position exceeds the profile's position cap ({cap}), so the proposal must move part of it into positions with lower expected return. That is a risk-profile effect, not the signals: the signals alone add {gain} against equal shares.",
+      "remove": "Click a position to exclude it from the next proposal: its share becomes 0 and the proposal shows it as a full sale. The freed capital is redistributed among the remaining positions by the same rules. Click again to keep it."
+    },
+    "removeTitle": "Positions to remove",
+    "removeHint": "Remove from the portfolio in this proposal (sell all)",
+    "keepHint": "Keep this position",
+    "willSell": "Will be sold in full:"
   },
   "screener": {
     "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",

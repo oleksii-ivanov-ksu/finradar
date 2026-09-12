@@ -273,7 +273,7 @@ export interface ProposalReason {
   delta_pp: number
   action?: 'buy' | 'sell' | 'hold'
   trade_amount?: number
-  status?: 'used' | 'weak' | 'negative' | 'no_view' | 'excluded' | 'no_prices'
+  status?: 'used' | 'weak' | 'negative' | 'no_view' | 'excluded' | 'no_prices' | 'dropped'
   label?: string
   view_id?: string
   view_bps?: number
@@ -310,7 +310,12 @@ export interface Proposal {
   id: string
   status: 'queued' | 'running' | 'ready' | 'failed' | 'stale'
   as_of: string
-  params: { tilt_strength: number; extra_tickers: string[]; method: string }
+  params: {
+    tilt_strength: number
+    extra_tickers: string[]
+    drop_tickers?: string[]
+    method: string
+  }
   profile_version_id: string
   profile_version_number: number
   universe: string[]

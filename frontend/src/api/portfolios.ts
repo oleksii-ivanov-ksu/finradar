@@ -49,7 +49,12 @@ export const portfoliosApi = {
     api.get<Proposal>(`/portfolios/${id}/proposals/${proposalId}/`).then((r) => r.data),
   createProposal: (
     id: string,
-    data: { tilt_strength: number; extra_tickers?: string[]; as_of?: string | null },
+    data: {
+      tilt_strength: number
+      extra_tickers?: string[]
+      drop_tickers?: string[]
+      as_of?: string | null
+    },
   ) =>
     api
       .post<{

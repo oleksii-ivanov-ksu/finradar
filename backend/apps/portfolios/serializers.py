@@ -131,6 +131,9 @@ class ProposalCreateSerializer(serializers.Serializer):
     extra_tickers = serializers.ListField(
         child=serializers.CharField(), required=False, default=list
     )
+    drop_tickers = serializers.ListField(
+        child=serializers.CharField(), required=False, default=list
+    )
     as_of = serializers.DateField(required=False, allow_null=True, default=None)
     method = serializers.ChoiceField(
         choices=["bl_view_tilt", "bl_zscore_tilt"], required=False, default="bl_view_tilt"

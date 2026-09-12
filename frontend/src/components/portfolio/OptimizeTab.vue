@@ -44,6 +44,13 @@ const viewDetails = ref<Record<string, InvestmentViewDetail>>({})
 const signals = ref<InvestmentView[]>([])
 let timer: number | undefined
 const extraTickers = computed(() => [...ui.screenerSelection])
+/** Positions the investor wants to close in the next proposal (sold in full). */
+const dropTickers = ref<string[]>([])
+function toggleDrop(ticker: string) {
+  dropTickers.value = dropTickers.value.includes(ticker)
+    ? dropTickers.value.filter((t) => t !== ticker)
+    : [...dropTickers.value, ticker]
+}
 const dCls = (d: number) => (Math.abs(d) < 0.05 ? 'flat' : d > 0 ? 'up' : 'down')
 
 async function load() {
@@ -61,6 +68,7 @@ async function load() {
   await store.loadValuation()
   if (current.value?.params.tilt_strength !== undefined)
     tilt.value = Math.round(current.value.params.tilt_strength * 10)
+  dropTickers.value = current.value?.params.drop_tickers ?? []
 }
 onMounted(load)
 watch(() => [props.portfolio.id, locale.value], load)
@@ -74,6 +82,7 @@ async function compute() {
     const { id } = await portfoliosApi.createProposal(props.portfolio.id, {
       tilt_strength: tiltValue.value,
       extra_tickers: extraTickers.value,
+      drop_tickers: dropTickers.value,
       as_of: store.asOfDate,
     })
     window.clearInterval(timer)
@@ -224,6 +233,31 @@ const changes = computed(() => {
           <div v-if="extraTickers.length" class="row-sb sm mt8">
             <span class="mut">{{ t('optimize.fromScreener') }}</span
             ><b>{{ extraTickers.join(', ') }}</b>
+          </div>
+          <hr class="hr" />
+          <div class="subheader">
+            {{ t('optimize.removeTitle') }}<InfoTip :text="t('optimize.tips.remove')" />
+          </div>
+          <div class="chips mt8" style="max-width: none">
+            <button
+              v-for="p in store.valuation?.positions ?? []"
+              :key="p.ticker"
+              type="button"
+              class="chip"
+              :class="{ off: dropTickers.includes(p.ticker) }"
+              :aria-pressed="dropTickers.includes(p.ticker)"
+              :title="
+                dropTickers.includes(p.ticker) ? t('optimize.keepHint') : t('optimize.removeHint')
+              "
+              @click="toggleDrop(p.ticker)"
+            >
+              <span class="chip-x">{{ dropTickers.includes(p.ticker) ? '+' : '×' }}</span
+              >{{ p.ticker }}
+            </button>
+          </div>
+          <div v-if="dropTickers.length" class="sm mt8">
+            <span class="mut">{{ t('optimize.willSell') }}</span>
+            <b class="down">{{ dropTickers.join(', ') }}</b>
           </div>
           <div v-if="error" class="alert warn mt12">
             <div class="sm">{{ error }}</div>

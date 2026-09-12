@@ -392,3 +392,6 @@ msgstr "Профіль ще не заповнено."
 
 #~ msgid "buy more"
 #~ msgstr "докупити"
+
+msgid "removed by you — sell all"
+msgstr "прибрано вами — продати все"

@@ -86,6 +86,7 @@ class ProposalService:
         *,
         tilt_strength: float = 1.0,
         extra_tickers: list[str] | None = None,
+        drop_tickers: list[str] | None = None,
         as_of: date | None = None,
         method: str = DEFAULT_METHOD,
     ) -> tuple[ProposalVersion | None, str]:
@@ -104,6 +105,7 @@ class ProposalService:
             params={
                 "tilt_strength": tilt_strength,
                 "extra_tickers": [t.upper() for t in extra_tickers or []],
+                "drop_tickers": [t.upper() for t in drop_tickers or []],
                 "method": method,
             },
             portfolio_snapshot_at=timezone.now(),
@@ -145,18 +147,20 @@ class ProposalService:
         tickers = sorted(set(base) | set(proposal.params.get("extra_tickers", [])))
         instruments = {i.ticker: i for i in Instrument.objects.filter(ticker__in=tickers)}
         sectors = {t: instruments[t].sector for t in tickers if t in instruments}
+        # Positions the investor chose to close in this proposal: weight 0, sold in full.
+        dropped = {t for t in proposal.params.get("drop_tickers", []) if t in base}
         excluded = {
             t
             for t in tickers
             if t in profile.excluded_tickers or sectors.get(t) in params.excluded_sectors
         }
-        universe = [t for t in tickers if t in instruments and t not in excluded]
+        universe = [t for t in tickers if t in instruments and t not in excluded | dropped]
         if len(universe) < 2:
             raise ValueError(_("Optimization needs at least two allowed positions."))
 
         constraints = PortfolioConstraints(
             max_asset_weight=params.max_position_weight,
-            excluded_tickers=frozenset(profile.excluded_tickers),
+            excluded_tickers=frozenset(set(profile.excluded_tickers) | dropped),
             excluded_sectors=frozenset(params.excluded_sectors),
             max_cash=1.0,
         )
@@ -284,6 +288,9 @@ class ProposalService:
         for ticker in excluded:
             target_weights[ticker] = 0.0
             reasons[ticker] = {"status": "excluded", "label": _("excluded by profile — weight 0")}
+        for ticker in dropped:
+            target_weights[ticker] = 0.0
+            reasons[ticker] = {"status": "dropped", "label": _("removed by you — sell all")}
         for ticker in universe:
             if ticker not in usable and ticker not in target_weights:
                 target_weights[ticker] = 0.0

@@ -206,3 +206,21 @@ def test_proposal_requires_profile_and_two_positions(api_client):
         reverse("portfolios:proposal-list", args=[portfolio.id]), {}, format="json"
     )
     assert response.status_code == 400 and "profile" in response.data["error"]
+
+
+def test_dropped_position_gets_zero_weight_and_full_sale(portfolio_with_views):
+    portfolio = portfolio_with_views
+    service = ProposalService()
+    proposal, error = service.create(
+        portfolio, portfolio.owner, tilt_strength=1.0, as_of=AS_OF, drop_tickers=["ccc"]
+    )
+    assert error == "" and proposal.params["drop_tickers"] == ["CCC"]
+    ok, error = service.compute(proposal)
+    assert ok, error
+    proposal.refresh_from_db()
+    by_ticker = {r["ticker"]: r for r in proposal.reasons}
+    assert proposal.target_weights["CCC"] == 0.0
+    assert by_ticker["CCC"]["status"] == "dropped" and by_ticker["CCC"]["action"] == "sell"
+    assert by_ticker["CCC"]["trade_amount"] < 0 and by_ticker["CCC"]["base"] > 0
+    assert abs(sum(proposal.target_weights.values()) - 100) <= 0.05
+    assert proposal.constraints["feasible"] is True

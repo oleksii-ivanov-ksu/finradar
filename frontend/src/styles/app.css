@@ -89,3 +89,10 @@ button.lnk:hover{text-decoration:underline}
 .tip:hover .tip-box,.tip:focus-within .tip-box,.tip.pinned .tip-box{opacity:1;visibility:visible;transform:none}
 .tip-title{display:block;margin-bottom:3px;font-weight:600}
 .num .tip{margin-left:2px}
+
+/* keep/remove chips in the optimiser */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text,#1f2937)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip .chip-x{font-weight:400;color:var(--muted)}
+.chip.off{background:var(--red-bg,#f9dcdc);border-color:transparent;color:var(--red,#d63939);text-decoration:line-through}
+.chip.off .chip-x{color:inherit}
