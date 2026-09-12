@@ -21,11 +21,13 @@ QUESTIONNAIRE_VERSION = "2.0"
 BANDS = ("defensive", "cautious", "balanced", "growth", "aggressive")
 BAND_THRESHOLDS = (20, 40, 60, 80)  # composite ≥ threshold → next band
 BAND_DEFAULTS: dict[str, dict[str, float]] = {
-    "defensive": {"cap": 0.08, "sector": 0.25, "sigma": 1.5, "tilt": 0.0},
-    "cautious": {"cap": 0.10, "sector": 0.30, "sigma": 1.25, "tilt": 0.5},
-    "balanced": {"cap": 0.15, "sector": 0.35, "sigma": 1.0, "tilt": 1.0},
-    "growth": {"cap": 0.20, "sector": 0.40, "sigma": 0.85, "tilt": 1.0},
-    "aggressive": {"cap": 0.25, "sector": 0.50, "sigma": 0.7, "tilt": 1.0},
+    # ``cash`` is the buffer a level keeps out of the market by default (the liquidity answer
+    # can only raise it): a cautious person should not be fully invested in equities.
+    "defensive": {"cap": 0.08, "sector": 0.25, "sigma": 1.5, "tilt": 0.0, "cash": 0.20},
+    "cautious": {"cap": 0.10, "sector": 0.30, "sigma": 1.25, "tilt": 0.5, "cash": 0.10},
+    "balanced": {"cap": 0.15, "sector": 0.35, "sigma": 1.0, "tilt": 1.0, "cash": 0.05},
+    "growth": {"cap": 0.20, "sector": 0.40, "sigma": 0.85, "tilt": 1.0, "cash": 0.0},
+    "aggressive": {"cap": 0.25, "sector": 0.50, "sigma": 0.7, "tilt": 1.0, "cash": 0.0},
 }
 BAND_TO_TOLERANCE = {
     "defensive": "low",
@@ -748,7 +750,7 @@ class ProfileMapper:
         defaults = BAND_DEFAULTS[band]
         horizon = int(_float(answers.get("horizon")) or 1)
         liquidity = str(answers.get("liquidity_need", "likely"))
-        default_cash = {"likely": 0.10, "maybe": 0.05}.get(liquidity, 0.0)
+        default_cash = max({"likely": 0.10, "maybe": 0.05}.get(liquidity, 0.0), defaults["cash"])
 
         overrides: dict[str, float] = {}
         cap = _float(answers.get("max_position"))
@@ -894,8 +896,10 @@ class ProfileMapper:
                 "key": "min_cash_weight",
                 "field": _("Minimum cash"),
                 "value": f"{params.min_cash_weight * 100:.0f}%",
-                "effect": _("checked against the portfolio; shown when breached"),
-                "sources": ["min_cash", "liquidity_need"],
+                "effect": _(
+                    "cash buffer the optimiser keeps out of the market; checked on the portfolio"
+                ),
+                "sources": ["min_cash", "liquidity_need", "self_word", "wealth_share"],
                 "override": params.overrides.get("min_cash_weight"),
             },
             {

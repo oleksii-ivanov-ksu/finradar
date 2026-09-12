@@ -37,7 +37,7 @@ CAUTIOUS = {
     "goal": "preserve",
     "max_position": "0.08",
     "max_sector": "0.25",
-    "min_cash": "0.10",
+    "min_cash": "0.20",
 }
 BOLD = {
     **DEMO_ANSWERS,
@@ -60,6 +60,7 @@ BOLD = {
     "goal": "aggressive_growth",
     "max_position": "0.25",
     "max_sector": "0.50",
+    "min_cash": "0",
 }
 
 
@@ -78,8 +79,8 @@ def test_extremes_and_overrides():
     cautious = ProfileMapper.map(CAUTIOUS)
     assert cautious.band == "defensive" and cautious.score == 0
     assert cautious.sigma_scale == 1.5 and cautious.default_tilt == 0.0
-    assert cautious.min_cash_weight == 0.10 and cautious.loss_aversion is None
-    assert cautious.overrides == {}  # 8 % / 25 % / 10 % are the defensive defaults
+    assert cautious.min_cash_weight == 0.20 and cautious.loss_aversion is None
+    assert cautious.overrides == {}  # 8 % / 25 % / 20 % cash are the defensive defaults
     bold = ProfileMapper.map(BOLD)
     assert bold.band == "aggressive" and bold.score == 100
     assert bold.covariance_window_months == 60 and bold.knowledge_score == 100

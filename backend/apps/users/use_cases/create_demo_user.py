@@ -40,7 +40,7 @@ DEMO_ANSWERS = {
     "excluded_tickers": [],
     "max_position": "0.15",
     "max_sector": "0.35",
-    "min_cash": "0",
+    "min_cash": "0.05",
 }
 
 

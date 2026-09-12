@@ -52,6 +52,7 @@ def portfolio_with_views():
             "excluded_sectors": ["Tobacco"],
             "max_position": "0.25",
             "max_sector": "1",
+            "min_cash": "0",
         },
     )
     portfolio.profile_version = profile
@@ -333,6 +334,7 @@ def test_recompute_after_applying_finds_nothing_to_trade(portfolio_with_views):
             "excluded_sectors": ["Tobacco"],
             "max_position": "0.15",
             "max_sector": "1",
+            "min_cash": "0",
         },
     )
     portfolio.profile_version = profile

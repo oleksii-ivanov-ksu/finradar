@@ -326,7 +326,7 @@ Each flag: `severity` (block / warn / info), `jump_to` keys, `accepted: bool` if
 | aggressive | 25 % | 50 % | 0.7 | 1.0 (the person may choose 2.0) | | quarterly / monthly if horizon ≤ 1 y |
 
 Other mappings: covariance window 12 / 36 / 60 months for horizon ≤ 1 / ≤ 7 / > 7 y (unchanged);
-`min_cash` from F6 (default 10 % if liquidity = likely, 5 % if maybe, 0 otherwise);
+`min_cash` from F6 (default = max(band buffer 20/10/5/0/0 %, liquidity: likely 10 %, maybe 5 %));
 `excluded_sectors`, `excluded_industries`, `excluded_tickers` → hard zero; stress-test threshold on
 the overview = the C3 range floor (instead of a fixed −20 %) with the λ sentence («втрата $X для
 вас відчувається як приблизно $λ·X упущеного прибутку»); `alert_cadence` → notification digest

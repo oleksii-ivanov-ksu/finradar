@@ -412,8 +412,6 @@
       "report": "Report {form} of {date}",
       "period": "period {p}",
       "viewDate": "assessed {d}",
-      "grounding": "quotes verified {g} of {n}",
-      "model": "model {m}",
       "reasoning": "Model reasoning",
       "quotes": "Verbatim quotes ({n})",
       "noQuotes": "No quote survived verification — the confidence was lowered.",

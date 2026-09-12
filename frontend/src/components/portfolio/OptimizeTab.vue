@@ -543,10 +543,7 @@ const changes = computed(() => {
             ><span><ViewBadge :view-bps="s.view_bps" :confidence="s.confidence" /></span>
           </div>
           <div class="xs mut mt4">
-            {{ t('common.source') }}: {{ s.filing_type }} {{ fmtDate(s.filing_date) }} ·
-            {{ t('optimize.quotesVerified') }} {{ s.grounding.grounded ?? 0 }}/{{
-              s.grounding.total_quotes ?? 0
-            }}
+            {{ t('common.source') }}: {{ s.filing_type }} {{ fmtDate(s.filing_date) }}
           </div>
         </div>
       </div>

@@ -562,12 +562,6 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
                   >{{ t('common.confidence') }}: {{ t(`common.${latestDetail.confidence}`) }}</span
                 ><span v-if="held" class="badge b-green">{{ t('company.affects') }}</span>
               </div>
-              <div class="xs mut mt4">
-                {{ t('company.quotesVerified') }} {{ latestDetail.grounding.grounded }}/{{
-                  latestDetail.grounding.total_quotes
-                }}
-                · {{ t('company.model') }} {{ latestDetail.model }}
-              </div>
             </template>
             <div v-else class="sm mut">
               {{ t('company.notAnalysedText') }}
@@ -761,7 +755,6 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
               <th>{{ t('company.filed') }}</th>
               <th>{{ t('company.sentiment') }}</th>
               <th>{{ t('company.signalCol') }}</th>
-              <th>{{ t('company.quotesVerified') }}</th>
               <th>{{ t('company.sourceCol') }}</th>
             </tr>
           </thead>
@@ -778,7 +771,6 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
                 <td>{{ fmtDate(v.filing_date) }}</td>
                 <td><SentimentBadge :view-bps="v.view_bps" /></td>
                 <td><ViewBadge :view-bps="v.view_bps" :confidence="v.confidence" /></td>
-                <td>{{ v.grounding.grounded ?? 0 }}/{{ v.grounding.total_quotes ?? 0 }}</td>
                 <td>
                   <span class="badge b-gray">{{
                     v.source === 'research_corpus' ? t('company.corpus') : t('company.live')
@@ -787,7 +779,7 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
               </tr>
               <tr v-if="expanded === v.id">
                 <td></td>
-                <td colspan="7" style="padding-top: 0">
+                <td colspan="6" style="padding-top: 0">
                   <template v-if="details[v.id]"
                     ><div class="sm mt8">{{ details[v.id].reasoning }}</div>
                     <EvidenceQuote
@@ -801,7 +793,7 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
               </tr>
             </template>
             <tr v-if="!views.length">
-              <td colspan="8">
+              <td colspan="7">
                 <div class="empty">{{ t('company.noReports', { n: filings.length }) }}</div>
               </td>
             </tr>

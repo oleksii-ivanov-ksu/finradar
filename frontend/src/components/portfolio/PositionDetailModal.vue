@@ -50,7 +50,6 @@ watch(
 )
 const delta = computed(() => (props.row ? props.row.target - props.row.base : 0))
 const dCls = (d: number) => (Math.abs(d) < 0.05 ? 'flat' : d > 0 ? 'up' : 'down')
-const grounded = computed(() => detail.value?.grounding ?? {})
 </script>
 
 <template>
@@ -132,15 +131,6 @@ const grounded = computed(() => detail.value?.grounding ?? {})
             <div class="row xs mut" style="gap: 14px; flex-wrap: wrap">
               <span>{{ t('optimize.detail.period', { p: detail.fiscal_period || '—' }) }}</span>
               <span>{{ t('optimize.detail.viewDate', { d: fmtDate(detail.view_date) }) }}</span>
-              <span v-if="grounded.total_quotes != null">{{
-                t('optimize.detail.grounding', {
-                  g: grounded.grounded ?? 0,
-                  n: grounded.total_quotes,
-                })
-              }}</span>
-              <span>{{
-                t('optimize.detail.model', { m: detail.model || detail.architecture_id })
-              }}</span>
             </div>
             <div class="subheader mt8">{{ t('optimize.detail.reasoning') }}</div>
             <p class="sm">{{ detail.reasoning }}</p>

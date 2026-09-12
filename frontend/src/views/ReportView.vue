@@ -163,10 +163,7 @@ function print() {
               :edgar-url="p.view.edgar_url"
             />
             <div class="xs mut mt4">
-              {{ t('report.verified') }} {{ p.view.grounding.grounded ?? 0 }}/{{
-                p.view.grounding.total_quotes ?? 0
-              }}
-              · {{ t('report.model') }} {{ p.view.model }} · {{ t('report.source') }}:
+              {{ t('report.source') }}:
               {{ p.view.source === 'research_corpus' ? t('report.corpus') : t('report.live') }} ·
               <a :href="p.view.edgar_url">{{ p.view.edgar_url }}</a>
             </div>

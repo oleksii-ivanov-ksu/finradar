@@ -45,8 +45,9 @@ view; never present facts from a two-stage run as intermediate steps of a one-st
 
 Implementation rules: links are **IDs** (`ProposalVersion → InvestmentView → Evidence →
 Filing`), never text search. A saved proposal reproduces without re-calling the LLM.
-Show three verification states separately: «цитату знайдено», «зміст перевірено / не
-перевірено», «оцінка моделі».
+Verification states (`Evidence.method`, `grounding`) are stored and available via the API,
+but the UI shows plain quotes with the EDGAR link only — the owner removed the per-quote
+badges and the «N of M verified» counters from all screens (2026-09-12).
 
 ## 3. From views to weights (Black-Litterman)
 
@@ -93,8 +94,11 @@ capacity: `composite = 0.75·min(tol, cap) + 0.25·min(tol, cap, knowledge + 30)
 |---|---|---|---|---|
 | defensive / cautious / balanced / growth / aggressive | 8 / 10 / 15 / 20 / 25 % | 25 / 30 / 35 / 40 / 50 % | 1.5 / 1.25 / 1.0 / 0.85 / 0.7 | 0 / 0.5 / 1 / 1 / 1 |
 
-Horizon → covariance window (12 / 36 / 60 months) and cadence; liquidity → default minimum
-cash; excluded sectors / industry screens / tickers → weight 0; the comfortable one-year range
+Default cash buffer per band: 20 / 10 / 5 / 0 / 0 % — the liquidity answer can only raise it
+(likely 10 %, maybe 5 %); the person may still choose another minimum (recorded as an override).
+
+Horizon → covariance window (12 / 36 / 60 months) and cadence; band + liquidity → default
+minimum cash; excluded sectors / industry screens / tickers → weight 0; the comfortable one-year range
 (C3) → stress-test threshold. Explicit limit answers override band defaults (`overrides`,
 shown as «ваш вибір»). Consistency flags (`short_horizon_equities` is blocking) must be
 accepted to save. The profile is **versioned** (`InvestorProfileVersion`); a new version is
