@@ -96,3 +96,8 @@ button.lnk:hover{text-decoration:underline}
 .chip .chip-x{font-weight:400;color:var(--muted)}
 .chip.off{background:var(--red-bg,#f9dcdc);border-color:transparent;color:var(--red,#d63939);text-decoration:line-through}
 .chip.off .chip-x{color:inherit}
+
+.chip.add{background:var(--green-bg,#daf0de);border-color:transparent;color:var(--green,#2fb344)}
+.chip.add:hover{color:var(--red,#d63939);background:var(--red-bg,#f9dcdc)}
+.btn.btn-added{background:var(--green-bg,#daf0de);border-color:transparent;color:var(--green,#2fb344)}
+.btn.btn-added:hover{background:var(--red-bg,#f9dcdc);color:var(--red,#d63939)}

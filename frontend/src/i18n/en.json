@@ -285,7 +285,7 @@
     "company": "Company",
     "signal": "Filing signal",
     "addToSelection": "Add to selection",
-    "added": "Added ✓",
+    "added": "Added ✓ · click to remove",
     "noCandidates": "no candidates with a confident positive signal",
     "candidatesFooter": "Candidates: not in the portfolio, positive view with at least medium confidence.",
     "toastApplied": "Weights applied as targets. No trades were created — this is a plan, not an operation.",
@@ -338,7 +338,9 @@
     "removeTitle": "Positions to remove",
     "removeHint": "Remove from the portfolio in this proposal (sell all)",
     "keepHint": "Keep this position",
-    "willSell": "Will be sold in full:"
+    "willSell": "Will be sold in full:",
+    "removeFromSelection": "Remove from the proposal",
+    "clearAdded": "clear all"
   },
   "screener": {
     "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",

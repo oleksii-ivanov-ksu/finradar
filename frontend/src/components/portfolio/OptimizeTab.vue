@@ -230,9 +230,25 @@ const changes = computed(() => {
             <span class="mut">{{ t('optimize.excluded') }}</span
             ><b>{{ profile?.excluded_sectors.join(', ') || t('optimize.none') }}</b>
           </div>
-          <div v-if="extraTickers.length" class="row-sb sm mt8">
-            <span class="mut">{{ t('optimize.fromScreener') }}</span
-            ><b>{{ extraTickers.join(', ') }}</b>
+          <div v-if="extraTickers.length" class="mt8">
+            <div class="row-sb sm">
+              <span class="mut">{{ t('optimize.fromScreener') }}</span>
+              <button type="button" class="lnk" @click="ui.clearSelection()">
+                {{ t('optimize.clearAdded') }}
+              </button>
+            </div>
+            <div class="chips mt4" style="max-width: none">
+              <button
+                v-for="ticker in extraTickers"
+                :key="ticker"
+                type="button"
+                class="chip add"
+                :title="t('optimize.removeFromSelection')"
+                @click="ui.toggleSelection(ticker)"
+              >
+                {{ ticker }}<span class="chip-x">×</span>
+              </button>
+            </div>
           </div>
           <hr class="hr" />
           <div class="subheader">
@@ -690,7 +706,9 @@ const changes = computed(() => {
               <button
                 type="button"
                 class="btn btn-sm"
-                :disabled="ui.screenerSelection.has(s.ticker)"
+                :class="{ 'btn-added': ui.screenerSelection.has(s.ticker) }"
+                :aria-pressed="ui.screenerSelection.has(s.ticker)"
+                :title="ui.screenerSelection.has(s.ticker) ? t('optimize.removeFromSelection') : ''"
                 @click="ui.toggleSelection(s.ticker)"
               >
                 {{
