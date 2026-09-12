@@ -168,7 +168,8 @@ CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 CELERY_TASK_DEFAULT_QUEUE = "default"
 CELERY_TASK_ROUTES = {
     "assistant.finish_action": {"queue": "default"},
-    "users.purge_demo_accounts": {"queue": "ingest"},
+    "portfolios.demo_deposit": {"queue": "default"},
+    "portfolios.demo_rebalance": {"queue": "default"},
     "market.sync_instrument_list": {"queue": "ingest"},
     "market.sync_universe": {"queue": "ingest"},
     "market.sync_prices": {"queue": "ingest"},
@@ -214,8 +215,9 @@ RESEARCH_DATA_DIR = Path("/research-data")
 # Accounts are issued by the author on request during the research phase; self-registration
 # stays available for local development and tests only.
 USERS_SELF_REGISTRATION = env.bool("USERS_SELF_REGISTRATION", default=False)
-# Throw-away demo accounts are purged with all their data after this many days.
-DEMO_ACCOUNT_TTL_DAYS = env.int("DEMO_ACCOUNT_TTL_DAYS", default=7)
+# The shared read-only demo account every "Try the demo" visitor signs into; its portfolio
+# lives on its own (portfolios.demo_deposit / demo_rebalance in the beat schedule).
+DEMO_ACCOUNT_EMAIL = env("DEMO_ACCOUNT_EMAIL", default="demo@finradar.local")
 
 # --- Logging (never log secrets; see core.logging_filters) -------------------
 # Console always (Docker captures it). In production LOG_DIR names a bind-mounted directory

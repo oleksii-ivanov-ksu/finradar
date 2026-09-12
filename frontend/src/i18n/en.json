@@ -74,7 +74,7 @@
     "password": "Password",
     "demo": "Try the demo without an account",
     "noAccount": "No account? Access is by request — write to",
-    "demoNote": "Demo mode: a virtual portfolio, no real money and no broker.",
+    "demoNote": "Demo: one shared read-only account with a sample portfolio, reset nightly. No real money, no broker.",
     "loginFailed": "Could not sign in. Check your email and password."
   },
   "portfolio": {
@@ -1859,7 +1859,7 @@
       {
         "title": "3. Accounts and acceptable use",
         "paragraphs": [
-          "Accounts are issued by the author on request (see the contact below); there is no public self-registration. You may also use the demo login, which creates a temporary account with a sample portfolio. You are responsible for keeping your credentials confidential and for all activity under your account.",
+          "Accounts are issued by the author on request (see the contact below); there is no public self-registration. You may also use the demo login, which signs you into one shared, read-only demo account with a sample portfolio: everything you see there is visible to other visitors too, and it is reset every night. You are responsible for keeping your credentials confidential and for all activity under your account.",
           "You agree not to: attempt to gain unauthorised access to the System or its data; overload, probe or disrupt the service; scrape or redistribute third-party data displayed in the System; use the System for any unlawful purpose; or attempt to manipulate the AI assistant into ignoring its safeguards."
         ]
       },

@@ -1,4 +1,4 @@
-from apps.users.use_cases.create_demo_user import CreateDemoUserUseCase
+from apps.users.use_cases.create_demo_user import DemoLoginUseCase
 from apps.users.use_cases.register_user import (
     RegisterUserInput,
     RegisterUserOutput,
@@ -6,7 +6,7 @@ from apps.users.use_cases.register_user import (
 )
 
 __all__ = [
-    "CreateDemoUserUseCase",
+    "DemoLoginUseCase",
     "RegisterUserInput",
     "RegisterUserOutput",
     "RegisterUserUseCase",

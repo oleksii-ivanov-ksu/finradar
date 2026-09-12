@@ -103,8 +103,12 @@ nginx logs are the stock `/var/log/nginx/*.log`. Durable task history lives in t
 
 - Accounts: `manage.py delete_user <email…> [--dry-run] [--yes] [--force]` removes a user
   with every linked row (portfolios, proposals, decisions, chats, actions, profile versions,
-  pseudonymous research events); `--demo-older-than DAYS` targets stale demo accounts. The
-  beat task `users.purge_demo_accounts` does the latter nightly (`DEMO_ACCOUNT_TTL_DAYS`, 7).
+  pseudonymous research events). "Try the demo" signs every visitor into the one shared
+  read-only account `DEMO_ACCOUNT_EMAIL` (created on first use with a profile, a seeded
+  portfolio and introductory chats). Its portfolio lives on through beat: a 100–200 $ deposit
+  daily (`portfolios.demo_deposit`), the method computed, accepted and applied on weekdays
+  after the price sync (`portfolios.demo_rebalance`), and on Mondays one company swapped
+  for a strong fresh signal (`rotate: true`, never more than 10 holdings).
 - Logs: `./deploy.sh logs backend` (live, any service) or `less /opt/finradar/logs/worker-ingest.log`.
 - Django shell / commands: `./deploy.sh ssh`, then `cd /opt/finradar/src && docker compose
   -f docker-compose.yml -f docker-compose.prod.yml exec backend python manage.py …`.

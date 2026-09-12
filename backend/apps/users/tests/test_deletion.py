@@ -1,4 +1,3 @@
-from datetime import timedelta
 from io import StringIO
 
 import pytest
@@ -11,7 +10,6 @@ from apps.portfolios.tests.factories import PortfolioFactory, UserFactory
 from apps.research.models import InteractionEvent, research_id_for
 from apps.users.models import InvestorProfileVersion, User
 from apps.users.services import AccountDeletionService, ProfileService
-from apps.users.tasks import purge_demo_accounts
 from apps.users.use_cases.create_demo_user import DEMO_ANSWERS
 
 pytestmark = pytest.mark.django_db
@@ -51,17 +49,6 @@ def test_keep_research_events():
     assert InteractionEvent.objects.filter(research_id=rid).count() == 1
 
 
-def test_purge_demo_users_respects_age_and_demo_flag():
-    old_demo = _user_with_everything(is_demo=True)
-    User.objects.filter(pk=old_demo.pk).update(date_joined=timezone.now() - timedelta(days=10))
-    fresh_demo = _user_with_everything(is_demo=True)
-    real = _user_with_everything()
-    User.objects.filter(pk=real.pk).update(date_joined=timezone.now() - timedelta(days=30))
-    assert purge_demo_accounts(7) == 1
-    assert not User.objects.filter(pk=old_demo.pk).exists()
-    assert User.objects.filter(pk__in=[fresh_demo.pk, real.pk]).count() == 2
-
-
 def test_command_dry_run_yes_and_superuser_guard():
     user = _user_with_everything(email="gone@example.com")
     admin = UserFactory(email="root@example.com", is_superuser=True, is_staff=True)
@@ -75,12 +62,3 @@ def test_command_dry_run_yes_and_superuser_guard():
     call_command("delete_user", "GONE@example.com", "--yes", stdout=StringIO())
     assert not User.objects.filter(pk=user.pk).exists()
     assert User.objects.filter(pk=admin.pk).exists()
-
-
-def test_command_purges_demo_accounts():
-    demo = _user_with_everything(is_demo=True)
-    User.objects.filter(pk=demo.pk).update(date_joined=timezone.now() - timedelta(days=8))
-    out = StringIO()
-    call_command("delete_user", "--demo-older-than", "7", "--yes", stdout=out)
-    assert "deleted 1 user(s)" in out.getvalue()
-    assert not User.objects.filter(pk=demo.pk).exists()

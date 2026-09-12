@@ -40,15 +40,17 @@ def test_register_and_me(api_client):
     assert duplicate.status_code == 400
 
 
-def test_demo_login_seeds_profile_and_portfolio(api_client, monkeypatch):
+def test_demo_login_is_one_shared_account(api_client, monkeypatch, settings):
     for ticker in ("AMZN", "CAT", "CVX", "BAC", "TXN", "WMT", "AMGN", "NFLX"):
         InstrumentFactory(ticker=ticker, is_tracked=False)
     from apps.market import tasks
 
     monkeypatch.setattr(tasks.activate_instrument, "delay", lambda *a: None)
     response = api_client.post(reverse("users:demo-login"))
-    assert response.status_code == 201 and response.data["user"]["is_demo"] is True
-    user = User.objects.get(email=response.data["user"]["email"])
+    assert response.status_code == 200 and response.data["user"]["is_demo"] is True
+    assert response.data["user"]["email"] == settings.DEMO_ACCOUNT_EMAIL
+    user = User.objects.get(email=settings.DEMO_ACCOUNT_EMAIL)
+    assert not user.has_usable_password()  # reachable only through the demo login
     portfolio = Portfolio.objects.get(owner=user)
     assert (
         portfolio.positions.count() == 8
@@ -56,12 +58,17 @@ def test_demo_login_seeds_profile_and_portfolio(api_client, monkeypatch):
         and portfolio.profile_version.risk_tolerance == "moderate"
     )
     # a read-only demo cannot talk to Sofia, so it arrives with seeded conversations
+    # (four per UI language)
     sessions = list(user.chat_sessions.order_by("created_at"))
-    assert len(sessions) == 4
+    assert len(sessions) == 8
     first = list(sessions[0].messages.all())
     assert [m.role for m in first] == ["user", "assistant"]
     assert first[1].blocks[0]["type"] == "text" and first[1].model == "demo-seed"
     assert any(b["type"] == "position_list" for b in first[1].blocks)
+    # a second visitor gets the very same account: nothing new is created
+    again = api_client.post(reverse("users:demo-login"))
+    assert again.status_code == 200 and again.data["user"]["email"] == user.email
+    assert User.objects.filter(is_demo=True).count() == 1 and user.portfolios.count() == 1
 
 
 def test_profile_flow(api_client):

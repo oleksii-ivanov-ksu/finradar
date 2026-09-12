@@ -10,11 +10,8 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import QuerySet
-from django.utils import timezone
 
 from apps.assistant.models import AssistantAction, ChatSession
 from apps.portfolios.models import Decision, Notification, Portfolio, ProposalVersion
@@ -67,11 +64,3 @@ class AccountDeletionService:
         user.delete()
         logger.info("deleted user %s: %s", report.email, report.counts)
         return report
-
-    def stale_demo_users(self, older_than_days: int) -> QuerySet[User]:
-        """Throw-away demo accounts created before the cut-off, oldest first."""
-        cutoff = timezone.now() - timedelta(days=older_than_days)
-        return User.objects.filter(is_demo=True, date_joined__lt=cutoff).order_by("date_joined")
-
-    def purge_demo_users(self, older_than_days: int) -> list[DeletionReport]:
-        return [self.delete(user) for user in self.stale_demo_users(older_than_days)]

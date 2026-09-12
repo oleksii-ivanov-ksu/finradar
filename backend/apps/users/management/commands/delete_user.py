@@ -1,8 +1,7 @@
-"""Delete users with all their data — by e-mail, or every demo account older than N days.
+"""Delete users with all their data.
 
-    manage.py delete_user alice@example.com bob@example.com --yes
-    manage.py delete_user --demo-older-than 7 --dry-run
-    manage.py delete_user --demo-older-than 7 --yes
+    manage.py delete_user alice@example.com bob@example.com --dry-run
+    manage.py delete_user alice@example.com --yes
 
 Portfolios, positions, transactions, proposals, decisions, notifications, Sofia chats and
 actions, risk-profile versions and pseudonymous research events are removed together with
@@ -16,16 +15,10 @@ from apps.users.services import AccountDeletionService, DeletionReport
 
 
 class Command(BaseCommand):
-    help = "Delete users and everything linked to them (by e-mail or stale demo accounts)"
+    help = "Delete users and everything linked to them"
 
     def add_arguments(self, parser: CommandParser) -> None:
-        parser.add_argument("emails", nargs="*", help="e-mail addresses of the users to delete")
-        parser.add_argument(
-            "--demo-older-than",
-            type=int,
-            metavar="DAYS",
-            help="also delete every demo account created more than DAYS days ago",
-        )
+        parser.add_argument("emails", nargs="+", help="e-mail addresses of the users to delete")
         parser.add_argument("--dry-run", action="store_true", help="only report what would go")
         parser.add_argument("--yes", action="store_true", help="do not ask for confirmation")
         parser.add_argument("--force", action="store_true", help="allow deleting superusers")
@@ -43,11 +36,9 @@ class Command(BaseCommand):
             if user is None:
                 raise CommandError(f"no user with e-mail {email}")
             users.append(user)
-        if options["demo_older_than"] is not None:
-            users.extend(service.stale_demo_users(options["demo_older_than"]))
-        users = list({u.pk: u for u in users}.values())  # an e-mail may also be a stale demo
+        users = list({u.pk: u for u in users}.values())
         if not users:
-            raise CommandError("nothing to delete: give e-mails and/or --demo-older-than DAYS")
+            raise CommandError("nothing to delete: give at least one e-mail")
 
         superusers = [u.email for u in users if u.is_superuser]
         if superusers and not options["force"]:

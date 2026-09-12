@@ -31,7 +31,7 @@ from apps.users.services import (
 )
 from apps.users.services.compliance_service import ComplianceService
 from apps.users.services.outcomes_service import OutcomesService
-from apps.users.use_cases import CreateDemoUserUseCase, RegisterUserInput, RegisterUserUseCase
+from apps.users.use_cases import DemoLoginUseCase, RegisterUserInput, RegisterUserUseCase
 
 
 def _auth_payload(output) -> dict:
@@ -61,15 +61,15 @@ class RegisterView(APIView):
 
 
 class DemoLoginView(APIView):
-    """Creates a fresh demo user with a seeded portfolio and returns tokens."""
+    """Signs the visitor into the shared, read-only demo account and returns tokens."""
 
     permission_classes = [AllowAny]
     authentication_classes: list = []
 
     def post(self, request: Request) -> Response:
         return Response(
-            _auth_payload(CreateDemoUserUseCase().execute(get_language() or "en")),
-            status=status.HTTP_201_CREATED,
+            _auth_payload(DemoLoginUseCase().execute(get_language() or "en")),
+            status=status.HTTP_200_OK,
         )
 
 

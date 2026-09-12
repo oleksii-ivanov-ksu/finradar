@@ -10,7 +10,7 @@ portfolio's target. Demo mode: last closes are not execution prices, shares are 
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from typing import Any
@@ -81,6 +81,33 @@ def _hash(operations: list[PlannedOperation]) -> str:
         [[o.ticker, o.side, o.quantity, o.price] for o in operations], separators=(",", ":")
     )
     return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _trim_buys(ops: list[PlannedOperation], shortfall: Decimal) -> list[PlannedOperation]:
+    """Reduce buys (largest first) by ``shortfall`` so the plan fits the available cash."""
+    trimmed: list[PlannedOperation] = []
+    for op in sorted(ops, key=lambda o: Decimal(o.amount)):  # buys are negative: largest first
+        if op.side != "buy" or shortfall <= 0:
+            trimmed.append(op)
+            continue
+        amount, price = -Decimal(op.amount), Decimal(op.price)
+        cut = min(shortfall, amount)
+        quantity = ((amount - cut) / price).quantize(SHARE_PLACES, rounding=ROUND_DOWN)
+        new_amount = (quantity * price).quantize(TWO)
+        shortfall -= amount - new_amount
+        if quantity <= 0:
+            continue
+        qty_before = Decimal(op.quantity_before)
+        trimmed.append(
+            replace(
+                op,
+                quantity=str(quantity.normalize()),
+                amount=str(-new_amount),
+                quantity_after=str((qty_before + quantity).normalize()),
+            )
+        )
+    trimmed.sort(key=lambda o: (0 if o.side == "sell" else 1, o.ticker))
+    return trimmed
 
 
 class ProposalApplyService:
@@ -175,6 +202,12 @@ class ProposalApplyService:
         sell_total = sum((Decimal(o.amount) for o in ops if o.side == "sell"), Decimal("0"))
         buy_total = sum((-Decimal(o.amount) for o in ops if o.side == "buy"), Decimal("0"))
         cash_after = (portfolio.cash + sell_total - buy_total).quantize(TWO)
+        if cash_after < 0 and -cash_after <= MIN_TRADE_AMOUNT:
+            # Rounding and skipped dust sells can leave the buys a few cents or dollars
+            # over the cash; trim the largest buys rather than block the whole plan.
+            ops = _trim_buys(ops, -cash_after)
+            buy_total = sum((-Decimal(o.amount) for o in ops if o.side == "buy"), Decimal("0"))
+            cash_after = (portfolio.cash + sell_total - buy_total).quantize(TWO)
         if cash_after < 0:
             blockers.append(
                 {

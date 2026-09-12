@@ -27,7 +27,16 @@ SCHEDULE = [
     ("market: universe hygiene", "market.universe_hygiene", "{}", ("30", "4", "mon")),
     ("market: news feed", "market.sync_news_latest", "{}", ("*/15", "*", "*")),
     ("market: prune news", "market.prune_news", "{}", ("0", "1", "sun")),
-    ("users: purge demo accounts", "users.purge_demo_accounts", "{}", ("30", "1", "*")),
+    # the living demo portfolio: cash every day, the method on weekdays after the price
+    # sync, one company swapped on Mondays
+    ("demo: daily deposit", "portfolios.demo_deposit", "{}", ("0", "12", "*")),
+    ("demo: rebalance", "portfolios.demo_rebalance", "{}", ("15", "23", "tue-fri")),
+    (
+        "demo: swap + rebalance",
+        "portfolios.demo_rebalance",
+        '{"rotate": true}',
+        ("15", "23", "mon"),
+    ),
     (
         "market: company news",
         "market.sync_company_data_all",
