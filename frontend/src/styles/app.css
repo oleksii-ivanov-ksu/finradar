@@ -619,3 +619,8 @@ button.lnk:hover {
 .newscard-meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin-top:auto;flex-wrap:wrap}
 .newscard-meta .lnk{font-size:11.5px;text-decoration:none}
 .newscard.compact{min-height:0}
+
+/* equal-height cards inside grid rows */
+.grid > .card{display:flex;flex-direction:column}
+.grid > .card > .card-b{flex:1}
+.grid > .card > .card-f{margin-top:auto}

@@ -149,7 +149,9 @@
       "market": "market −20%",
       "note": "Simplified simulation: all positions fall 20% with the market; cash unchanged. Value after the drawdown ≈ {value}. Not a forecast and not a loss bound.",
       "dayMove": "Today's move",
-      "cash": "Cash"
+      "cash": "Cash",
+      "invested": "Invested in positions",
+      "positions": "Positions"
     },
     "events": {
       "title": "Upcoming events",

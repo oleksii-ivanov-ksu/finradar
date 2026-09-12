@@ -81,7 +81,7 @@ async function loadAll() {
   const tickers = (valuation.data.value?.positions ?? []).map((p) => p.ticker).join(',')
   try {
     relatedNews.value = tickers
-      ? (await marketApi.newsFeed({ tickers, days: 7, limit: 6 })).results
+      ? (await marketApi.newsFeed({ tickers, days: 7, limit: 4 })).results
       : []
   } catch {
     relatedNews.value = []
@@ -89,7 +89,7 @@ async function loadAll() {
   const all = await calendarApi.events({ from: today, tickers })
   events.value = [...all.filter((e) => e.ticker), ...all.filter((e) => !e.ticker)]
     .sort((a, b) => (a.date < b.date ? -1 : 1))
-    .slice(0, 5)
+    .slice(0, 6)
 }
 onMounted(loadAll)
 watch([bench, period], () => history.run())
@@ -511,7 +511,7 @@ const donutOptions = computed(() => ({
             type="bar"
             :series="sectorBarSeries"
             :options="sectorBarOptions"
-            :height="290"
+            :height="270"
           />
           <div v-else class="empty">{{ t('common.noData') }}</div>
         </div>
@@ -529,7 +529,7 @@ const donutOptions = computed(() => ({
             type="donut"
             :series="donutSeries"
             :options="donutOptions"
-            :height="250"
+            :height="270"
           />
           <div v-else class="empty">{{ t('common.noData') }}</div>
         </div>
@@ -560,7 +560,33 @@ const donutOptions = computed(() => ({
           <span class="mut">{{ t('portfolio.stress.cash') }}</span
           ><b>{{ fmtMoney(v ? Number(v.cash) : null) }}</b>
         </div>
+        <div class="row-sb sm mt8">
+          <span class="mut">{{ t('portfolio.stress.invested') }}</span
+          ><b>{{ fmtMoney(v ? Number(v.market_value) : null) }}</b>
+        </div>
+        <div class="row-sb sm mt8">
+          <span class="mut">{{ t('portfolio.stress.positions') }}</span
+          ><b>{{ v?.positions.length ?? 0 }}</b>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <div class="grid g-83 mt16">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">{{ t('news.related') }}</div>
+        <RouterLink :to="{ name: 'news', query: { scope: 'portfolio' } }" class="sm">{{
+          t('news.allRelated')
+        }}</RouterLink>
+      </div>
+      <div v-if="relatedNews.length" class="card-b news-grid">
+        <NewsCard v-for="n in relatedNews" :key="n.url" :item="n" show-ticker />
+      </div>
+      <div v-else class="card-b">
+        <div class="empty">{{ t('news.noneRelated') }}</div>
+      </div>
+      <div class="card-f">{{ t('news.relatedFooter') }}</div>
     </div>
     <div class="card">
       <div class="card-h">
@@ -611,21 +637,5 @@ const donutOptions = computed(() => ({
         </table>
       </div>
     </div>
-  </div>
-
-  <div class="card mt16">
-    <div class="card-h">
-      <div class="card-title">{{ t('news.related') }}</div>
-      <RouterLink :to="{ name: 'news', query: { scope: 'portfolio' } }" class="sm">{{
-        t('news.allRelated')
-      }}</RouterLink>
-    </div>
-    <div v-if="relatedNews.length" class="card-b news-grid">
-      <NewsCard v-for="n in relatedNews" :key="n.url" :item="n" show-ticker />
-    </div>
-    <div v-else class="card-b">
-      <div class="empty">{{ t('news.noneRelated') }}</div>
-    </div>
-    <div class="card-f">{{ t('news.relatedFooter') }}</div>
   </div>
 </template>
