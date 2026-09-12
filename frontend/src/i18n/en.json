@@ -250,7 +250,7 @@
     "reject": "Reject",
     "recompute": "Recompute",
     "weights": "How shares will change",
-    "weightsHint": "compared with equal allocation · click a row — why",
+    "weightsHint": "current → proposed · click a row — why",
     "asset": "Asset",
     "view": "View",
     "statusCol": "Status",
@@ -285,7 +285,14 @@
     "noCandidates": "no candidates with a confident positive signal",
     "candidatesFooter": "Candidates: not in the portfolio, positive view with at least medium confidence.",
     "toastApplied": "Weights applied as targets. No trades were created — this is a plan, not an operation.",
-    "toastRejected": "Proposal rejected."
+    "toastRejected": "Proposal rejected.",
+    "deltaNow": "Δ vs now, pp",
+    "unchanged": "unchanged",
+    "changesSummary": "{n} of {total} positions change",
+    "noChanges": "No position changes — current weights already match the proposal.",
+    "largestUp": "largest increase",
+    "largestDown": "largest decrease",
+    "reviewNote": "Review the changes in the table below, then apply or reject."
   },
   "screener": {
     "pretitle": "{n} companies · views from the latest 10-K/10-Q",

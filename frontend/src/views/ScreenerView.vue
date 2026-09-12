@@ -226,11 +226,13 @@ function toggleAll() {
                 }}
               </td>
               <td @click.stop>
-                <RouterLink
-                  :to="{ name: 'operations', query: { buy: i.ticker } }"
+                <button
+                  type="button"
                   class="btn btn-sm"
-                  >{{ t('common.buy') }}</RouterLink
+                  @click="ui.openOperation({ kind: 'buy', ticker: i.ticker })"
                 >
+                  {{ t('common.buy') }}
+                </button>
               </td>
             </tr>
           </tbody>

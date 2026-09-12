@@ -14,6 +14,7 @@ import type {
   Portfolio,
   ProfileVersion,
   Proposal,
+  ProposalReason,
 } from '@/api/types'
 import EvidenceQuote from '@/components/EvidenceQuote.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
@@ -133,6 +134,25 @@ const candidates = computed(() =>
 const violationText = (x: { code: string; subject: string; message: string }) =>
   locale.value === 'uk' ? t(`optimize.violationCodes.${x.code}`, { subject: x.subject }) : x.message
 const ready = computed(() => current.value?.status === 'ready' || current.value?.status === 'stale')
+/** Change of each position against its current weight (pp); |Δ| < 0.1 pp counts as unchanged. */
+function deltaNow(r: ProposalReason): number {
+  return r.target - r.base
+}
+function isChanged(r: ProposalReason): boolean {
+  return Math.abs(deltaNow(r)) >= 0.1
+}
+const changes = computed(() => {
+  const rows = current.value?.reasons ?? []
+  const changed = rows.filter(isChanged)
+  const up = [...changed].sort((a, b) => deltaNow(b) - deltaNow(a))[0]
+  const down = [...changed].sort((a, b) => deltaNow(a) - deltaNow(b))[0]
+  return {
+    total: rows.length,
+    count: changed.length,
+    up: up && deltaNow(up) > 0 ? up : null,
+    down: down && deltaNow(down) < 0 ? down : null,
+  }
+})
 </script>
 
 <template>
@@ -266,19 +286,8 @@ const ready = computed(() => current.value?.status === 'ready' || current.value?
           <div v-if="current.is_active" class="badge b-azure mt8">
             {{ t('optimize.activeBadge') }}
           </div>
-          <div v-else-if="current.status === 'ready'" class="row mt12">
-            <button
-              type="button"
-              class="btn btn-primary"
-              :disabled="current.constraints.feasible === false"
-              @click="accept"
-            >
-              {{ t('optimize.apply') }}
-            </button>
-            <button type="button" class="btn" @click="reject">{{ t('optimize.reject') }}</button>
-            <button type="button" class="lnk" @click="compute">
-              {{ t('optimize.recompute') }}
-            </button>
+          <div v-else-if="current.status === 'ready'" class="sm mut mt12">
+            {{ t('optimize.reviewNote') }}
           </div>
         </div>
         <div v-else class="card-b sm mut">
@@ -300,14 +309,18 @@ const ready = computed(() => current.value?.status === 'ready' || current.value?
               <th>{{ t('optimize.view') }}</th>
               <th>{{ t('optimize.statusCol') }}</th>
               <th class="num">{{ t('optimize.now') }}</th>
-              <th class="num">{{ t('optimize.equal') }}</th>
               <th class="num">{{ t('optimize.proposed') }}</th>
-              <th class="num">Δ</th>
+              <th class="num">{{ t('optimize.deltaNow') }}</th>
+              <th class="num mut">{{ t('optimize.equal') }}</th>
             </tr>
           </thead>
           <tbody>
             <template v-for="r in current?.reasons ?? []" :key="r.ticker">
-              <tr class="rowlink" @click="toggle(r.ticker, r.view_id)">
+              <tr
+                class="rowlink"
+                :class="{ changed: isChanged(r) }"
+                @click="toggle(r.ticker, r.view_id)"
+              >
                 <td>
                   <span class="tick">{{ r.ticker }}</span>
                 </td>
@@ -324,14 +337,18 @@ const ready = computed(() => current.value?.status === 'ready' || current.value?
                     t(`optimize.labels.${r.status ?? 'no_view'}`)
                   }}</span>
                 </td>
-                <td class="num mut">{{ fmtPercent(r.base, 1) }}</td>
-                <td class="num mut">{{ fmtPercent(r.equal, 2) }}</td>
+                <td class="num" :class="{ mut: !isChanged(r) }">{{ fmtPercent(r.base, 2) }}</td>
                 <td class="num">
-                  <b>{{ fmtPercent(r.target, 2) }}</b>
+                  <b v-if="isChanged(r)">{{ fmtPercent(r.target, 2) }}</b
+                  ><span v-else class="mut">{{ fmtPercent(r.target, 2) }}</span>
                 </td>
                 <td class="num">
-                  <span class="trend" :class="dCls(r.delta_pp)">{{ fmtPp(r.delta_pp) }}</span>
+                  <span v-if="isChanged(r)" class="trend" :class="dCls(deltaNow(r))">{{
+                    fmtPp(deltaNow(r))
+                  }}</span
+                  ><span v-else class="xs mut">{{ t('optimize.unchanged') }}</span>
                 </td>
+                <td class="num mut xs">{{ fmtPercent(r.equal, 2) }}</td>
               </tr>
               <tr v-if="expanded === r.ticker">
                 <td colspan="7" style="background: #f8fafc">
@@ -374,7 +391,39 @@ const ready = computed(() => current.value?.status === 'ready' || current.value?
           </tbody>
         </table>
       </div>
-      <div class="card-f">{{ t('optimize.weightsFooter') }}</div>
+      <div v-if="ready && current && !current.is_active" class="card-f">
+        <div class="sm">
+          <b v-if="changes.count">{{
+            t('optimize.changesSummary', { n: changes.count, total: changes.total })
+          }}</b
+          ><b v-else>{{ t('optimize.noChanges') }}</b>
+          <span v-if="changes.up" class="mut">
+            · {{ t('optimize.largestUp') }} <b class="up">{{ changes.up.ticker }}</b>
+            {{ fmtPercent(changes.up.base, 1) }} → {{ fmtPercent(changes.up.target, 1) }} ({{
+              fmtPp(deltaNow(changes.up))
+            }})</span
+          ><span v-if="changes.down" class="mut">
+            · {{ t('optimize.largestDown') }} <b class="down">{{ changes.down.ticker }}</b>
+            {{ fmtPercent(changes.down.base, 1) }} → {{ fmtPercent(changes.down.target, 1) }} ({{
+              fmtPp(deltaNow(changes.down))
+            }})</span
+          >
+        </div>
+        <div v-if="current.status === 'ready'" class="row mt12">
+          <button
+            type="button"
+            class="btn btn-primary"
+            :disabled="current.constraints.feasible === false"
+            @click="accept"
+          >
+            {{ t('optimize.apply') }}
+          </button>
+          <button type="button" class="btn" @click="reject">{{ t('optimize.reject') }}</button>
+          <button type="button" class="lnk" @click="compute">{{ t('optimize.recompute') }}</button>
+        </div>
+        <div v-else class="sm mut mt8">{{ t('optimize.staleNote') }}</div>
+      </div>
+      <div v-else class="card-f">{{ t('optimize.weightsFooter') }}</div>
     </div>
   </div>
 

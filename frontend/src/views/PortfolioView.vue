@@ -12,11 +12,13 @@ import OptimizeTab from '@/components/portfolio/OptimizeTab.vue'
 import OverviewTab from '@/components/portfolio/OverviewTab.vue'
 import PositionsTab from '@/components/portfolio/PositionsTab.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
+import { useUiStore } from '@/stores/ui'
 import { fmtDate } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
 const store = usePortfolioStore()
+const ui = useUiStore()
 const { t } = useI18n()
 const TABS = computed(() =>
   ['overview', 'positions', 'analysis', 'optimize'].map((v) => ({
@@ -48,9 +50,9 @@ watch(
   >
     <template #actions>
       <RouterLink :to="{ name: 'report' }" class="btn">{{ t('portfolio.report') }}</RouterLink>
-      <RouterLink :to="{ name: 'operations' }" class="btn"
-        ><IconPlus class="ic sm" :size="16" />{{ t('portfolio.addOperation') }}</RouterLink
-      >
+      <button type="button" class="btn" :disabled="!store.selected" @click="ui.openOperation()">
+        <IconPlus class="ic sm" :size="16" />{{ t('portfolio.addOperation') }}
+      </button>
       <button type="button" class="btn btn-primary" @click="tab = 'optimize'">
         <IconSparkles class="ic sm" :size="16" />{{ t('portfolio.optimize') }}
       </button>

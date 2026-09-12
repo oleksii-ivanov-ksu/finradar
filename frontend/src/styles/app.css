@@ -27,3 +27,11 @@
     content: '';
   }
 }
+
+/* optimisation: rows whose weight changes vs the current portfolio */
+.tbl tr.changed td{background:#fbfdff}
+.tbl tr.changed td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+
+/* text-only button styled as a link (used for "Recompute", "Why?", etc.) */
+button.lnk{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-size:13px;cursor:pointer}
+button.lnk:hover{text-decoration:underline}

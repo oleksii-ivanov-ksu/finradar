@@ -204,9 +204,9 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
         <span v-if="instrument.data.value?.last_price" class="xs mut"
           >{{ t('company.asOf') }} {{ fmtDate(instrument.data.value.last_price.date) }}</span
         >
-        <RouterLink :to="{ name: 'operations', query: { buy: ticker } }" class="btn btn-sm">{{
-          t('common.buy')
-        }}</RouterLink>
+        <button type="button" class="btn btn-sm" @click="ui.openOperation({ kind: 'buy', ticker })">
+          {{ t('common.buy') }}
+        </button>
       </template>
     </PageHeader>
 

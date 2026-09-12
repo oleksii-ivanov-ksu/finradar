@@ -16,6 +16,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 
 import { authApi } from '@/api/auth'
+import AddOperationModal from '@/components/AddOperationModal.vue'
 import NotificationsMenu from '@/components/NotificationsMenu.vue'
 import SofiaPanel from '@/components/SofiaPanel.vue'
 import ToastStack from '@/components/ToastStack.vue'
@@ -132,5 +133,6 @@ function logout() {
   </main>
 
   <SofiaPanel />
+  <AddOperationModal />
   <ToastStack />
 </template>
