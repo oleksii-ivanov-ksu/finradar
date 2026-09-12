@@ -6,6 +6,7 @@ import { errorMessage } from '@/api/errors'
 import { portfoliosApi } from '@/api/portfolios'
 import type { TransactionKind } from '@/api/types'
 import AppModal from '@/components/AppModal.vue'
+import SegmentedControl from '@/components/SegmentedControl.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtMoney } from '@/utils/format'
@@ -41,6 +42,21 @@ watch(
   },
 )
 
+const kindOptions = computed(() =>
+  kinds.map((k) => ({ value: k, label: t(`operations.kinds.${k}`) })),
+)
+const cashKinds: TransactionKind[] = ['deposit', 'withdrawal']
+const isCash = computed(() => cashKinds.includes(form.value.kind))
+const cashNow = computed(() => Number(store.selected?.cash ?? store.valuation?.cash ?? 0))
+/** Cash after this operation, for the kinds that touch it directly. */
+const cashAfter = computed(() => {
+  const s = sum.value + Number(form.value.fee || 0)
+  if (form.value.kind === 'deposit') return cashNow.value + sum.value - Number(form.value.fee || 0)
+  if (['withdrawal', 'fee', 'buy'].includes(form.value.kind)) return cashNow.value - s
+  if (['sell', 'dividend'].includes(form.value.kind))
+    return cashNow.value + sum.value - Number(form.value.fee || 0)
+  return cashNow.value
+})
 const needsInstrument = computed(() => ['buy', 'sell', 'dividend'].includes(form.value.kind))
 const needsQty = computed(() => ['buy', 'sell'].includes(form.value.kind))
 const sum = computed(() =>
@@ -84,11 +100,18 @@ async function save() {
           <label for="tx-date">{{ t('operations.date') }}</label
           ><input id="tx-date" v-model="form.executed_at" type="datetime-local" required />
         </div>
-        <div class="field">
-          <label for="tx-kind">{{ t('operations.kind') }}</label
-          ><select id="tx-kind" v-model="form.kind">
-            <option v-for="k in kinds" :key="k" :value="k">{{ t(`operations.kinds.${k}`) }}</option>
-          </select>
+      </div>
+      <div class="field">
+        <label>{{ t('operations.kind') }}</label>
+        <SegmentedControl
+          v-model="form.kind"
+          :options="kindOptions"
+          :aria-label="t('operations.kind')"
+        />
+        <div v-if="isCash" class="xs mut mt4">
+          {{
+            form.kind === 'deposit' ? t('operations.depositHint') : t('operations.withdrawalHint')
+          }}
         </div>
       </div>
       <div v-if="needsInstrument" class="field">
@@ -128,6 +151,13 @@ async function save() {
       <div class="row-sb sm">
         <span class="mut">{{ t('operations.sum') }}</span
         ><b>{{ fmtMoney(sum, 2) }}</b>
+      </div>
+      <div class="row-sb sm mt4">
+        <span class="mut">{{ t('operations.cashNow') }}</span
+        ><span
+          >{{ fmtMoney(cashNow, 2) }} →
+          <b :class="cashAfter < 0 ? 'down' : ''">{{ fmtMoney(cashAfter, 2) }}</b></span
+        >
       </div>
       <div v-if="error" class="alert warn mt8">
         <div class="sm">{{ error }}</div>

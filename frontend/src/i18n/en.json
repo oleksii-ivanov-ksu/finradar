@@ -404,7 +404,22 @@
     },
     "toastTraded": "Plan applied: {n} operations recorded in the demo ledger.",
     "appliedNote": "Applied on {date}: {n} operations recorded, cash after {cash}.",
-    "openLedger": "Open the ledger →"
+    "openLedger": "Open the ledger →",
+    "detail": {
+      "title": "position in the plan",
+      "status": "Status",
+      "noView": "No filing signal for this company: the position keeps its equal share or is bounded by your limits.",
+      "report": "Report {form} of {date}",
+      "period": "period {p}",
+      "viewDate": "assessed {d}",
+      "grounding": "quotes verified {g} of {n}",
+      "model": "model {m}",
+      "reasoning": "Model reasoning",
+      "quotes": "Verbatim quotes ({n})",
+      "noQuotes": "No quote survived verification — the confidence was lowered.",
+      "footer": "Weight ← view ← facts ← quotes from the report. The view is the model's self-assessment, not a forecast.",
+      "openCompany": "Open company →"
+    }
   },
   "screener": {
     "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",
@@ -485,7 +500,12 @@
     "fee": "Fee, $",
     "sum": "Amount (qty × price)",
     "save": "Save operation",
-    "toastSaved": "Operation saved."
+    "toastSaved": "Operation saved.",
+    "deposit": "Deposit cash",
+    "withdraw": "Withdraw cash",
+    "depositHint": "Adds cash to the portfolio; positions do not change. The next proposal can deploy it.",
+    "withdrawalHint": "Takes cash out of the portfolio; you cannot withdraw more than the cash available.",
+    "cashNow": "Cash now → after"
   },
   "calendar": {
     "pretitle": "provider calendar data",

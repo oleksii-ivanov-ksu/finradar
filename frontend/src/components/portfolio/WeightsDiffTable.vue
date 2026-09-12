@@ -2,17 +2,16 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { analysisApi } from '@/api/analysis'
 import { track } from '@/api/research'
-import type { InvestmentViewDetail, ProposalReason } from '@/api/types'
-import EvidenceQuote from '@/components/EvidenceQuote.vue'
+import type { ProposalReason } from '@/api/types'
+import PositionDetailModal from '@/components/portfolio/PositionDetailModal.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
-import { fmtBps, fmtDate, fmtMoney, fmtNumber, fmtPercent, fmtPp } from '@/utils/format'
+import { fmtDate, fmtMoney, fmtPercent, fmtPp } from '@/utils/format'
 
 /**
  * The "how the shares change" table shared by the Optimisation screen and Sofia's
- * `weights_table` block. Rows are the proposal's `reasons`; a row expands into the
- * explanation chain (share ← view ← quotes) loaded by view ID.
+ * `weights_table` block. Rows are the proposal's `reasons`; clicking a row opens the
+ * position modal with the explanation chain (share ← view ← quotes) loaded by view ID.
  */
 const props = withDefaults(
   defineProps<{
@@ -36,9 +35,8 @@ const props = withDefaults(
   },
 )
 const { t } = useI18n()
-const expanded = ref<string | null>(null)
+const selected = ref<ProposalReason | null>(null)
 const showAll = ref(false)
-const viewDetails = ref<Record<string, InvestmentViewDetail>>({})
 
 const dCls = (d: number) => (Math.abs(d) < 0.05 ? 'flat' : d > 0 ? 'up' : 'down')
 /** Change of each position against its current weight (pp); |Δ| < 0.1 pp counts as unchanged. */
@@ -53,13 +51,10 @@ const visible = computed(() => {
 })
 const hidden = computed(() => props.rows.length - visible.value.length)
 
-async function toggle(r: ProposalReason) {
+function toggle(r: ProposalReason) {
   if (!props.expandable) return
-  expanded.value = expanded.value === r.ticker ? null : r.ticker
-  if (expanded.value)
-    track('evidence.opened', { ticker: r.ticker, view_id: r.view_id ?? null, place: props.place })
-  if (r.view_id && !viewDetails.value[r.view_id])
-    viewDetails.value[r.view_id] = await analysisApi.view(r.view_id)
+  selected.value = r
+  track('evidence.opened', { ticker: r.ticker, view_id: r.view_id ?? null, place: props.place })
 }
 </script>
 
@@ -84,11 +79,7 @@ async function toggle(r: ProposalReason) {
       </thead>
       <tbody>
         <template v-for="r in visible" :key="r.ticker">
-          <tr
-            :class="{ changed: isChanged(r), rowlink: expandable }"
-            :aria-expanded="expandable ? expanded === r.ticker : undefined"
-            @click="toggle(r)"
-          >
+          <tr :class="{ changed: isChanged(r), rowlink: expandable }" @click="toggle(r)">
             <td>
               <span class="tick"
                 >{{ r.ticker
@@ -131,35 +122,6 @@ async function toggle(r: ProposalReason) {
               <small class="mut xs" style="display: block"
                 >{{ t('optimize.vsEqual') }} {{ fmtPercent(r.equal, 1) }}</small
               >
-            </td>
-          </tr>
-          <tr v-if="expandable && expanded === r.ticker">
-            <td :colspan="compact ? 6 : 7" style="background: #f8fafc">
-              <div class="sm">
-                <b>{{ t('optimize.chain') }}</b> {{ t('optimize.share') }}
-                {{ fmtPercent(r.target, 1) }} ← {{ t('optimize.viewWord') }}
-                {{
-                  r.view_bps !== undefined
-                    ? `${fmtBps(r.view_bps)} (${t('common.confidence')}: ${t(`common.${r.confidence}`)})`
-                    : t('optimize.absent')
-                }}<span v-if="r.multiplier">
-                  ← {{ t('optimize.multiplier') }} ×{{ fmtNumber(r.multiplier, 2) }}</span
-                ><span v-if="r.filing_type">
-                  ←
-                  {{
-                    t('optimize.quotesFrom', { form: r.filing_type, date: fmtDate(r.filing_date) })
-                  }}</span
-                >
-              </div>
-              <template v-if="r.view_id && viewDetails[r.view_id]"
-                ><div class="sm mt8">{{ viewDetails[r.view_id].reasoning }}</div>
-                <EvidenceQuote
-                  v-for="e in viewDetails[r.view_id].evidence"
-                  :key="e.position"
-                  :evidence="e"
-                  :edgar-url="viewDetails[r.view_id].edgar_url"
-              /></template>
-              <div v-else-if="r.view_id" class="xs mut mt8">{{ t('optimize.loading') }}</div>
             </td>
           </tr>
         </template>
@@ -211,4 +173,10 @@ async function toggle(r: ProposalReason) {
       </button>
     </div>
   </div>
+  <PositionDetailModal
+    v-if="expandable"
+    :row="selected"
+    :open="!!selected"
+    @close="selected = null"
+  />
 </template>

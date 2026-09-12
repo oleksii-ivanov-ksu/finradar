@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconPlus } from '@tabler/icons-vue'
+import { IconCashBanknote, IconCashBanknoteOff, IconPlus } from '@tabler/icons-vue'
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -70,16 +70,32 @@ const kindCls: Record<TransactionKind, string> = {
     :pretitle="store.selected?.name ?? t('operations.pretitle')"
     :title="t('operations.title')"
   >
-    <template #actions
-      ><button
+    <template #actions>
+      <button
+        type="button"
+        class="btn"
+        :disabled="!store.selected"
+        @click="ui.openOperation({ kind: 'deposit' })"
+      >
+        <IconCashBanknote class="ic sm" :size="16" />{{ t('operations.deposit') }}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        :disabled="!store.selected"
+        @click="ui.openOperation({ kind: 'withdrawal' })"
+      >
+        <IconCashBanknoteOff class="ic sm" :size="16" />{{ t('operations.withdraw') }}
+      </button>
+      <button
         type="button"
         class="btn btn-primary"
         :disabled="!store.selected"
         @click="ui.openOperation()"
       >
         <IconPlus class="ic sm" :size="16" />{{ t('operations.add') }}
-      </button></template
-    >
+      </button>
+    </template>
   </PageHeader>
   <div class="grid g-4" style="margin-bottom: 16px">
     <KpiCard :label="t('operations.deposited')" :value="fmtMoney(summary?.deposited)" />

@@ -1381,3 +1381,11 @@ button.lnk:hover {
 .modal-c .wtbl th {
   white-space: nowrap;
 }
+
+.detail-kpis {
+  gap: 12px;
+}
+.modal-c.wide .card-b {
+  max-height: 60vh;
+  overflow: auto;
+}

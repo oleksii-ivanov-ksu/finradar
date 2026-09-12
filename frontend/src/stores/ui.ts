@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import type { TransactionKind } from '@/api/types'
 
 export interface Toast {
   id: number
@@ -13,11 +14,11 @@ export const useUiStore = defineStore('ui', () => {
   const screenerSelection = ref<Set<string>>(new Set())
   /** Global "add operation" modal (mounted once in AppLayout). */
   const operationOpen = ref(false)
-  const operationPreset = ref<{ ticker?: string; kind?: 'buy' | 'sell' } | null>(null)
+  const operationPreset = ref<{ ticker?: string; kind?: TransactionKind } | null>(null)
   /** Bumped after every saved operation so lists can reload. */
   const operationsVersion = ref(0)
 
-  function openOperation(preset?: { ticker?: string; kind?: 'buy' | 'sell' }) {
+  function openOperation(preset?: { ticker?: string; kind?: TransactionKind }) {
     operationPreset.value = preset ?? null
     operationOpen.value = true
   }
