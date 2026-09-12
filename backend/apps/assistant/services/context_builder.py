@@ -39,11 +39,19 @@ class ContextBuilder:
             f"Mode: {'historical snapshot as of ' + as_of.isoformat() if as_of else 'current portfolio (today ' + date.today().isoformat() + ')'}."
         ]
         profile = ProfileService.current(user)
-        lines.append(
-            f"Risk profile: {ProfileService.parameters(profile).label} (version {profile.version})."
-            if profile
-            else "Risk profile: not filled in."
-        )
+        if profile:
+            params = ProfileService.parameters(profile)
+            depth = {
+                "brief": "brief — the essentials only",
+                "numbers": "with numbers and quotes",
+                "novice": "step by step, plain words, define terms",
+            }.get(params.behaviour.get("explanation_depth", ""), "brief — the essentials only")
+            lines.append(
+                f"Risk profile: {params.label} (version {profile.version}). "
+                f"Preferred explanation depth: {depth}."
+            )
+        else:
+            lines.append("Risk profile: not filled in.")
         if portfolio is None:
             lines.append("Portfolio: none selected. Company questions still work via get_signal.")
             return "\n".join(lines)

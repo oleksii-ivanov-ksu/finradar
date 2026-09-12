@@ -153,3 +153,45 @@ def optimize_portfolio(
         return np.full(n, 1.0 / n)
     weights = np.maximum(result.x, 0.0)
     return weights / weights.sum()
+
+
+def apply_sector_caps(
+    weights: np.ndarray,
+    sectors: list[str],
+    max_sector_weight: float,
+    max_weight: float = 1.0,
+    max_iter: int = 50,
+) -> np.ndarray:
+    """Clip sector sums to ``max_sector_weight`` and hand the excess to the other sectors.
+
+    Assets inside an over-cap sector are scaled down proportionally (their ranking within
+    the sector is kept); the freed weight is redistributed proportionally among assets of
+    sectors that still have room, never above ``max_weight`` per asset. Whatever cannot be
+    placed stays as cash (the sum may end below one), which the final constraint check
+    reports as such. A cap of ``1.0`` (or more) returns the input unchanged.
+    """
+    w = np.maximum(np.asarray(weights, dtype=float), 0.0).copy()
+    if max_sector_weight >= 1.0 - 1e-12 or len(w) == 0:
+        return w
+    labels = np.asarray(sectors, dtype=object)
+    capped: set[str] = set()
+    for _ in range(max_iter):
+        sums = {s: float(w[labels == s].sum()) for s in set(labels)}
+        over = [s for s, total in sums.items() if total > max_sector_weight + 1e-12]
+        if not over:
+            break
+        excess = 0.0
+        for s in over:
+            mask = labels == s
+            excess += sums[s] - max_sector_weight
+            w[mask] *= max_sector_weight / sums[s]
+            capped.add(s)
+        room = np.array(
+            [(labels[i] not in capped) and (w[i] < max_weight - 1e-12) for i in range(len(w))]
+        )
+        if not room.any() or excess <= 1e-12:
+            break
+        base = w[room]
+        share = base / base.sum() if base.sum() > 0 else np.full(room.sum(), 1.0 / room.sum())
+        w[room] = np.minimum(base + excess * share, max_weight)
+    return w

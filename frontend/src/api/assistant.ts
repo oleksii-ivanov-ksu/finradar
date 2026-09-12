@@ -82,7 +82,13 @@ export type MetricsCompareBlock = BlockBase<
     basis_code: string
   }
 >
-export type PositionListVariant = 'positions' | 'candidates' | 'events' | 'ledger' | 'news'
+export type PositionListVariant =
+  | 'positions'
+  | 'candidates'
+  | 'events'
+  | 'ledger'
+  | 'news'
+  | 'compliance'
 export type PositionListBlock = BlockBase<
   'position_list',
   {
@@ -108,6 +114,12 @@ export type ProfileCardBlock = BlockBase<
     excluded_sectors: string[]
     excluded_tickers: string[]
     drawdown_reaction: string
+    band?: string
+    scores?: { knowledge: number; capacity: number; tolerance: number; composite: number }
+    max_sector_weight_pct?: number | null
+    min_cash_pct?: number
+    comfort_range_pct?: [number, number]
+    need_fit?: string
   }
 >
 export type OperationReceiptBlock = BlockBase<
@@ -266,7 +278,7 @@ export interface ConfirmResponse {
 export const assistantApi = {
   quota: () => api.get<Quota>('/assistant/quota/').then((r) => r.data),
   /** A page of sessions (newest first) plus the total count from `X-Total-Count`. */
-  sessions: (portfolioId?: string | null, limit = 6, offset = 0) =>
+  sessions: (portfolioId?: string | null, limit = 10, offset = 0) =>
     api
       .get<ChatSession[]>('/assistant/sessions/', {
         params: { ...(portfolioId ? { portfolio: portfolioId } : {}), limit, offset },

@@ -29,6 +29,7 @@ class PositionValue:
     pnl: Decimal | None
     pnl_pct: float | None
     instrument_id: str = ""
+    industry: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +117,7 @@ class ValuationService:
                     if pnl is not None and pos_invested
                     else None,
                     instrument_id=str(position.instrument_id),
+                    industry=position.instrument.industry or "",
                 )
             )
 

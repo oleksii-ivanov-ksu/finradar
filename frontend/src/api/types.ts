@@ -42,36 +42,164 @@ export interface QuestionOption {
   value: string
   label: string
   points?: number
+  count?: number
 }
-export interface Question {
+export type ItemKind = 'single' | 'multi' | 'scale' | 'amount' | 'date' | 'tickers'
+export interface QuestionnaireItem {
   key: string
+  block: string
+  kind: ItemKind
   question: string
-  multiple?: boolean
   options: QuestionOption[]
+  optional?: boolean
+  quiz?: boolean
+  money?: boolean
+  show_if?: Record<string, string[]>
+  default_from?: 'cap' | 'sector' | 'cash'
+  min?: number
+  max?: number
+}
+export interface QuestionnaireBlock {
+  key: string
+  title: string
+  items: QuestionnaireItem[]
+}
+export interface Questionnaire {
+  version: string
+  blocks: QuestionnaireBlock[]
+}
+export type Answers = Record<string, string | string[]>
+export type Band = 'defensive' | 'cautious' | 'balanced' | 'growth' | 'aggressive'
+export type FlagSeverity = 'block' | 'warn' | 'info'
+export interface ProfileFlag {
+  code: string
+  severity: FlagSeverity
+  jump_to: string[]
+  accepted?: boolean
 }
 export interface ProfileExplanationRow {
+  key: string
   field: string
   value: string
   effect: string
+  sources: string[]
+  override?: number | null
 }
-export interface ProfileVersion {
-  id: string
-  version: number
-  answers: Record<string, unknown>
+export interface ProfileBehaviour {
+  alert_cadence?: string
+  explanation_depth?: string
+  bias_flags?: string[]
+}
+export interface ProfileDefaults {
+  cap: number
+  sector: number
+  sigma: number
+  tilt: number
+}
+/** Derived profile fields shared by a preview and a stored version. */
+export interface ProfileDerived {
+  questionnaire_version: string
+  band: Band
   score: number
+  knowledge_score: number
+  capacity_score: number
+  tolerance_score: number
   risk_tolerance: 'low' | 'moderate' | 'high'
   label: string
   goal: string
   horizon_years: number
   drawdown_reaction: string
   excluded_sectors: string[]
+  excluded_industries: string[]
   excluded_tickers: string[]
-  max_position_weight: string
-  sigma_scale: string
+  max_position_weight: string | number
+  max_sector_weight: string | number
+  min_cash_weight: string | number
+  sigma_scale: string | number
   covariance_window_months: number
   rebalance_frequency: string
+  default_tilt: string | number
+  loss_aversion: string | number | null
+  behaviour: ProfileBehaviour
+  budget_amount: string | number | null
+  contribution_monthly: string | number | null
+  target_amount: string | number | null
+  target_date: string | null
+  required_return_pct: string | number | null
+  need_fit: 'not_needed' | 'within' | 'stretch' | 'unrealistic'
+  range_floor_pct: string | number
+  range_ceiling_pct: string | number
+  overrides: Record<string, number>
+  defaults: ProfileDefaults
   explanation: ProfileExplanationRow[]
+}
+export interface ProfilePreview extends ProfileDerived {
+  flags: ProfileFlag[]
+  missing: string[]
+}
+export interface ProfileVersion extends ProfileDerived {
+  id: string
+  version: number
+  answers: Answers
+  consistency_flags: ProfileFlag[]
+  derived_from: string | null
+  changes: { field: string; from: unknown; to: unknown }[]
+  proposals: { total: number; stale: number }
   created_at: string
+}
+export interface ProfileDraft {
+  answers: Answers
+  block: string
+  questionnaire_version: string
+  updated_at: string
+}
+export type ComplianceStatus = 'ok' | 'breached' | 'borderline' | 'no_data'
+export interface ComplianceRow {
+  code: 'position_cap' | 'sector_cap' | 'excluded' | 'min_cash' | 'horizon' | 'realised_range'
+  limit: number | string | null
+  actual: number | string | null
+  subject: string
+  status: ComplianceStatus
+  detail?: Record<string, number> | null
+}
+export interface Compliance {
+  portfolio: string
+  profile_version: number
+  is_current: boolean
+  rows: ComplianceRow[]
+  breaches: number
+}
+export interface OutcomesBin {
+  from: number
+  to: number
+  count: number
+  share: number
+  open?: boolean
+}
+export interface Outcomes {
+  n_windows: number
+  start: string
+  end: string
+  p10: number
+  p50: number
+  p90: number
+  worst: number
+  best: number
+  max_drawdown: number
+  annualised_return: number
+  annualised_volatility: number
+  bins: OutcomesBin[]
+  share_negative: number
+  universe_size: number
+  notes: string[]
+}
+export interface OutcomesParams {
+  cap: number
+  sector_cap?: number
+  min_cash?: number
+  exclude_sectors?: string[]
+  exclude_industries?: string[]
+  exclude_tickers?: string[]
 }
 
 // ---- market ----------------------------------------------------------------------

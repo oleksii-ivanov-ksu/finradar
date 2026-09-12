@@ -14,6 +14,19 @@ const str = (v: unknown) => (v == null ? '' : String(v))
 const num = (v: unknown) => (typeof v === 'number' ? v : null)
 const trend = (v: unknown) =>
   num(v) == null ? '' : (num(v) as number) > 0 ? 'up' : (num(v) as number) < 0 ? 'down' : ''
+const statusCls: Record<string, string> = {
+  ok: 'b-green',
+  breached: 'b-red',
+  borderline: 'b-orange',
+  no_data: 'b-gray',
+}
+const PCT_ROWS = new Set(['position_cap', 'sector_cap', 'min_cash'])
+const fmtLimit = (r: Record<string, unknown>, c: string) => {
+  const v = r[c]
+  if (v == null) return '—'
+  if (typeof v === 'number' && PCT_ROWS.has(str(r.code))) return fmtPercent(v, 1)
+  return str(v)
+}
 const kindLabel = (k: unknown) => {
   const key = `sofia.blocks.events.kinds.${str(k)}`
   const op = `operations.kinds.${str(k)}`
@@ -84,6 +97,15 @@ const kindLabel = (k: unknown) => {
                 fmtDate(str(r[c]))
               }}</template>
               <template v-else-if="c === 'kind'">{{ kindLabel(r.kind) }}</template>
+              <template v-else-if="c === 'code'">{{
+                t(`riskProfile.compliance.rows.${str(r.code)}`)
+              }}</template>
+              <template v-else-if="c === 'status'"
+                ><span class="badge" :class="statusCls[str(r.status)] ?? 'b-gray'">{{
+                  t(`riskProfile.compliance.status.${str(r.status)}`)
+                }}</span></template
+              >
+              <template v-else-if="c === 'limit' || c === 'actual'">{{ fmtLimit(r, c) }}</template>
               <template v-else-if="c === 'title'"
                 >{{ r.title
                 }}<span v-if="r.impact" class="xs mut"> · {{ r.impact }}</span></template

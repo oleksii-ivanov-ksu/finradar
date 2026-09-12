@@ -43,7 +43,9 @@
     "appTitle": "FinRadar — filing signals for your portfolio",
     "whatIsThis": "What is this?",
     "shownOf": "Shown {n} of {total} — scroll for more",
-    "listEnd": "End of list · {total} in total"
+    "listEnd": "End of list · {total} in total",
+    "remove": "Remove",
+    "error": "Could not load."
   },
   "nav": {
     "portfolio": "Portfolio",
@@ -789,35 +791,30 @@
   "riskProfile": {
     "pretitle": "Your profile",
     "title": "Risk profile",
-    "sub": "The profile directly drives the optimization parameters: the position cap, trust in views and the rebalancing cadence.",
+    "sub": "The profile bounds the optimiser: position and sector caps, trust in filing views, cash floor and rebalancing cadence — and it is checked against your portfolio.",
     "redo": "Retake the questionnaire",
     "fill": "Fill in the questionnaire",
+    "editConstraints": "Edit constraints",
     "notFilledTitle": "Profile not filled yet",
-    "notFilledText": "Seven short questions: experience, goal, horizon, drawdown reaction, liquidity need, excluded sectors, position cap. At the end you will see how the system understood you and can confirm.",
+    "notFilledText": "About six minutes, six short blocks. At the end you see how the system understood you, in words and in money, and confirm.",
     "yourProfile": "Your profile: {label}",
-    "goal": "Portfolio goal",
-    "horizon": "Horizon",
-    "years": "y.",
-    "drawdown": "Reaction to a −20% drawdown",
-    "excluded": "Excluded sectors",
+    "horizonYears": "≈ {n} y.",
     "none": "none",
-    "cap": "Position cap",
-    "version": "Version {v} of {date}. Previous versions: {n}.",
-    "howAffects": "How the profile affects optimization",
+    "noLimit": "no limit",
+    "howAffects": "How the profile affects optimisation",
     "field": "Profile field",
     "value": "Value",
-    "param": "Optimizer parameter",
-    "howFooter": "The label is not a judgement of you but a set of constraints for the optimizer; you can always change the answers.",
+    "param": "Optimiser parameter",
+    "howFooter": "The level is not a judgement of you but a set of constraints for the optimiser; you can change any answer at any time.",
     "consent": "Allow anonymised logging of my actions for the usability study",
     "consentNote": "Only interface actions are logged (no name, email or amounts). Can be switched off any time; the system works the same.",
     "consentOn": "Thank you! Interactions are logged anonymously.",
     "consentOff": "Interaction logging switched off.",
-    "question": "Question {i} of {n}",
-    "understood": "Here is how I understood you",
-    "profileIs": "Profile:",
-    "checkText": "Check whether the system understood you correctly and confirm — or go back and change the answers.",
-    "showResult": "Show result",
     "toastSaved": "Profile saved. Open proposals are marked stale.",
+    "draftBanner": "You have an unfinished questionnaire (saved {date}).",
+    "draftContinue": "Continue",
+    "draftDiscard": "Discard",
+    "legacyBanner": "This profile was filled with the previous questionnaire. Retake it to get the three-dimension level, the money illustration and the compliance check.",
     "goals": {
       "preserve": "capital preservation",
       "income": "regular income",
@@ -830,6 +827,280 @@
       "hold": "hold, don't add",
       "buy_more": "buy more"
     },
+    "bands": {
+      "defensive": "very cautious",
+      "cautious": "cautious",
+      "balanced": "balanced",
+      "growth": "growth-oriented",
+      "aggressive": "aggressive"
+    },
+    "dims": {
+      "knowledge": "Knowledge",
+      "capacity": "Capacity",
+      "tolerance": "Attitude to risk",
+      "horizon": "Horizon",
+      "liquidity": "Liquidity",
+      "level": "Level"
+    },
+    "gauge": {
+      "aria": "Risk level gauge, {score} of 100"
+    },
+    "radar": {
+      "title": "Five dimensions",
+      "current": "Current version",
+      "previous": "Previous version",
+      "compare": "compare with v{v}"
+    },
+    "summary": {
+      "defensive": "You prefer to keep what you have. The portfolio is built with the tightest caps, filing views do not move the weights, and a large cash floor is expected.",
+      "cautious": "Moderate swings are acceptable for a return above deposits, but a deep drawdown would be uncomfortable. Tight caps, cautious use of filing views.",
+      "balanced": "You accept noticeable swings for long-term growth. Diversified portfolio with a 15 % position cap and the standard influence of filing views.",
+      "growth": "You are ready for larger swings and a longer horizon. Wider caps and more trust in confident filing views.",
+      "aggressive": "You accept deep drawdowns for maximum growth. The widest caps; filing views can move weights decisively — the constraints still hold.",
+      "scores": "Knowledge {k} · capacity {c} · attitude {t} (each 0–100).",
+      "boundedByCapacity": "Your willingness to take risk is above your financial capacity; the level is bounded by capacity."
+    },
+    "blocks": {
+      "knowledge": "experience and three short checks",
+      "capacity": "how much you can afford to lose",
+      "tolerance": "how you feel about swings and losses",
+      "behaviour": "how you will use the system",
+      "goal": "what the portfolio is for",
+      "constraints": "what must never be in it"
+    },
+    "wizard": {
+      "title": "Risk questionnaire",
+      "review": "Review",
+      "start": "Start",
+      "save": "Save profile",
+      "saveExit": "Save draft & exit",
+      "draftSaved": "draft saved",
+      "introTitle": "Six blocks, about six minutes",
+      "introText": "Answer honestly — there are no wrong answers. Three short checks measure knowledge objectively; everything else is about you. At the end you will see how the system understood you and can change any answer.",
+      "introNote": "Demo mode: the profile bounds a demo portfolio and is not a legal suitability assessment. Answers are stored with your account and can be retaken any time.",
+      "optional": "optional",
+      "quiz": "check",
+      "recommended": "recommended",
+      "companies": "{n} companies",
+      "amountPlaceholder": "e.g. 10000",
+      "tickerPlaceholder": "Ticker or company name…",
+      "sampleTitle": "Try it on an example",
+      "sampleText": "Below is what a portfolio with the caps of your level did in every rolling 12-month window since 2003. Pick the range you would be comfortable with — you can change the choice you made a moment ago.",
+      "defaultsNote": "Defaults for a {band} level: position cap {cap}, sector cap {sector}. You can choose otherwise; the difference is shown on the profile page.",
+      "missingTitle": "Some required answers are missing:"
+    },
+    "review": {
+      "fields": "Here is how I understood you",
+      "goal": "Goal",
+      "horizon": "Horizon",
+      "cap": "Position cap",
+      "sector": "Sector cap",
+      "cash": "Minimum cash",
+      "exclusions": "Exclusions",
+      "range": "Comfortable one-year range",
+      "budget": "Budget",
+      "need": "Return the goal needs",
+      "jump": "Go to the answer"
+    },
+    "items": {
+      "experience": "experience",
+      "instruments": "instruments",
+      "lived_drawdown": "past drawdown",
+      "quiz_diversification": "check: diversification",
+      "quiz_recovery": "check: recovery",
+      "quiz_filing": "check: 10-K",
+      "wealth_share": "share of savings",
+      "income_stability": "income",
+      "emergency_fund": "reserve",
+      "liquidity_need": "liquidity",
+      "horizon": "horizon",
+      "age_band": "age",
+      "self_word": "self-description",
+      "sure_vs_gamble": "sure vs chance",
+      "range_choice": "one-year range",
+      "drawdown": "−20 % reaction",
+      "regret": "regret",
+      "comfort_check": "daily swings",
+      "loss_lottery": "coin flip",
+      "check_frequency": "check frequency",
+      "decision_style": "explanation style",
+      "bias_self": "habits",
+      "goal": "goal",
+      "budget": "budget",
+      "contribution_monthly": "contributions",
+      "target_amount": "target amount",
+      "target_date": "target date",
+      "excluded_sectors": "sectors",
+      "excluded_industries": "industries",
+      "excluded_tickers": "companies",
+      "max_position": "position cap",
+      "max_sector": "sector cap",
+      "min_cash": "minimum cash"
+    },
+    "fields": {
+      "band": "Level",
+      "score": "Score",
+      "knowledge_score": "Knowledge",
+      "capacity_score": "Capacity",
+      "tolerance_score": "Attitude",
+      "goal": "Goal",
+      "horizon_years": "Horizon, y.",
+      "max_position_weight": "Position cap",
+      "max_sector_weight": "Sector cap",
+      "min_cash_weight": "Minimum cash",
+      "excluded_sectors": "Excluded sectors",
+      "excluded_industries": "Excluded industries",
+      "excluded_tickers": "Excluded companies",
+      "budget_amount": "Budget",
+      "target_amount": "Target amount",
+      "target_date": "Target date",
+      "need_fit": "Goal fit"
+    },
+    "mapping": {
+      "sources": "From answers",
+      "override": "your choice; by level it would be {v}"
+    },
+    "method": {
+      "title": "Method and parameters",
+      "scores": "Three sub-scores 0–100: knowledge (experience + three checks), financial capacity (share of savings, income, reserve, liquidity, horizon), attitude to risk (seven psychometric items).",
+      "composite": "Level = 0.75 × min(attitude, capacity) + 0.25 × min(attitude, capacity, knowledge + 30): willingness never exceeds capacity; low knowledge costs at most one band.",
+      "bands": "Bands: very cautious < 20 ≤ cautious < 40 ≤ balanced < 60 ≤ growth-oriented < 80 ≤ aggressive.",
+      "overrides": "Caps you chose yourself override the band defaults and are marked «your choice»."
+    },
+    "flags": {
+      "title": "Consistency check",
+      "sub": "contradictions between answers",
+      "none": "No contradictions found.",
+      "clarify": "Clarify",
+      "keep": "Keep as is",
+      "acceptedNote": "kept as is",
+      "severity": {
+        "block": "needs a decision",
+        "warn": "check",
+        "info": "note"
+      },
+      "short_horizon_equities": "The system builds an equity portfolio; for a horizon under a year it does not fit. You can continue, but proposals will be marked as not matching the horizon.",
+      "liquidity_vs_horizon": "You said the money may be needed earlier, and at the same time chose a long horizon — please clarify.",
+      "tolerance_above_capacity": "Your willingness to take risk is higher than your financial capacity; the level is bounded by capacity.",
+      "capacity_above_tolerance": "Your finances would allow more risk than you are willing to take — the portfolio will be more cautious than it needs to be, which is fine.",
+      "novice_aggressive": "An aggressive level with little experience: explanations will be more detailed and the level is limited by one band.",
+      "goal_vs_band": "The goal and the level point in different directions — please confirm the goal.",
+      "need_unrealistic": "The target needs a return the tool did not deliver in more than 9 out of 10 historical years. Consider the amount, the date or the contributions.",
+      "sell_all_on_drawdown": "You would sell everything at −20 %, but chose a range with bigger swings — which is closer to the truth?"
+    },
+    "needFit": {
+      "not_needed": "—",
+      "within": "within the historical range",
+      "stretch": "a stretch",
+      "unrealistic": "unrealistic for this tool"
+    },
+    "needFitText": {
+      "within": "To reach {target} by {date} the portfolio needs ≈ {required} a year — within what the tool delivered in a typical historical year. Not a forecast.",
+      "stretch": "To reach {target} by {date} the portfolio needs ≈ {required} a year — above the typical historical year, reached in fewer than half of the windows. Not a forecast.",
+      "unrealistic": "To reach {target} by {date} the portfolio needs ≈ {required} a year — historically achieved in fewer than 10 % of windows. Consider the amount, the date or the contributions. Not a forecast."
+    },
+    "outcomes": {
+      "title": "What it means in money",
+      "sub": "historical illustration, not a forecast",
+      "teaser": "example for a 15 % cap on $10,000",
+      "shareOfYears": "Share of 12-month windows",
+      "ofWindows": "of windows",
+      "unavailable": "Not enough price history for the illustration.",
+      "typical": "Typical year",
+      "median": "median of 12-month results",
+      "bad": "Bad year",
+      "p10": "worse only in 1 of 10 windows",
+      "drawdown": "Worst drawdown",
+      "worstYear": "worst 12 months: {v}",
+      "footer": "Monthly-rebalanced equal weights under your caps, {companies} companies of today's universe, {from} – {to}, {n} rolling 12-month windows; {negative} of them ended below zero. Survivorship of today's composition, no fees or taxes, cash earns nothing.",
+      "amountSource": "Amounts are for {source} ({amount}).",
+      "rangeNote": "Highlighted bins are inside your comfortable range.",
+      "disclaimer": "Illustration of the past, not a forecast and not a promise of a maximum loss.",
+      "sampleAmount": "an example of $10,000",
+      "portfolioValue": "the current portfolio value",
+      "budget": "your stated budget"
+    },
+    "compliance": {
+      "title": "Portfolio vs profile",
+      "noPortfolio": "Select a portfolio to check it against the profile.",
+      "parameter": "Parameter",
+      "limit": "Limit",
+      "current": "Current",
+      "fit": "Fit",
+      "rows": {
+        "position_cap": "Largest position",
+        "sector_cap": "Largest sector",
+        "excluded": "Exclusions present",
+        "min_cash": "Cash share",
+        "horizon": "Horizon",
+        "realised_range": "Realised 12-month range"
+      },
+      "status": {
+        "ok": "ok",
+        "breached": "breached",
+        "borderline": "borderline",
+        "no_data": "no data"
+      },
+      "years": "{n} y.",
+      "breaches": "{n} constraint(s) breached",
+      "allGood": "Every checked constraint holds.",
+      "recompute": "Recompute proposal",
+      "why": "Why? →",
+      "askSofia": "Does my portfolio respect my risk profile? What is breached and why?",
+      "olderVersion": "Checked against profile version {v}, which this portfolio adopted; the current version is newer."
+    },
+    "behaviour": {
+      "title": "Habits and loss sensitivity",
+      "sub": "used for presentation only",
+      "lossTitle": "Sensitivity to losses",
+      "loss": "A loss of {loss} feels roughly like a missed gain of {gain} (coefficient {lambda}). We show losses with context, not as red numbers alone.",
+      "lossNever": "You would not take a symmetric bet at any price — losses weigh very heavily. We show downside scenarios first and in money.",
+      "cadence": "You check the portfolio",
+      "depth": "Explanations",
+      "biasTitle": "What you noticed about yourself",
+      "footer": "Self-assessment. It changes how information is presented, never the weights.",
+      "cadences": {
+        "daily": "daily",
+        "weekly": "weekly",
+        "monthly": "monthly",
+        "rarely": "rarely"
+      },
+      "depths": {
+        "brief": "brief",
+        "numbers": "with numbers and quotes",
+        "novice": "step by step"
+      },
+      "biases": {
+        "sell_winners": "Selling winners too early",
+        "hold_losers": "Holding losers until they recover",
+        "follow_crowd": "Buying what everyone talks about"
+      },
+      "counter": {
+        "sell_winners": "Proposals show the target weight and the reason instead of the gain since purchase.",
+        "hold_losers": "Positions the model excluded are listed separately, in neutral words, with the filing quote.",
+        "follow_crowd": "News are headlines only; signals come from filings, and Sofia says when a company is outside the universe."
+      }
+    },
+    "history": {
+      "title": "Profile history",
+      "sub": "every change is a new version",
+      "version": "Version",
+      "date": "Date",
+      "level": "Level",
+      "changes": "What changed",
+      "proposals": "Proposals",
+      "legacy": "old questionnaire",
+      "first": "first version",
+      "noChange": "no derived change",
+      "more": "+{n} more",
+      "stale": "{n} stale"
+    },
+    "tips": {
+      "marketInputs": "Numbers from the market that the optimisation uses besides your answers: the risk-free rate and the equity risk premium. They change daily and are stored with each proposal.",
+      "radar": "Knowledge, capacity and attitude are the three sub-scores; horizon and liquidity are the two answers that drive the covariance window and the cash floor.",
+      "outcomes": "Rolling 12-month results of an equal-weight portfolio of the universe under your caps. It shows what the constraints meant in the past — it is not an expectation.",
+      "compliance": "The profile's constraints against the selected portfolio's current shares (positions plus cash)."
+    },
     "marketInputs": "Market inputs to the optimiser",
     "marketInputsSub": "provider data, refreshed daily",
     "riskFreeIn": "Risk-free rate",
@@ -838,9 +1109,18 @@
     "premiumNote": "Provider estimate; documents the level of the market-implied prior.",
     "priorIn": "Market prior",
     "priorText": "Equal weights over your positions and the price covariance of the profile's window give the neutral (equilibrium) returns; filing views adjust them, your limits bound the result.",
-    "tips": {
-      "marketInputs": "Numbers from the market that the optimisation uses besides your answers: the risk-free rate and the equity risk premium. They change daily and are stored with each proposal."
-    }
+    "goal": "Portfolio goal",
+    "horizon": "Horizon",
+    "years": "y.",
+    "drawdown": "Reaction to a −20% drawdown",
+    "excluded": "Excluded sectors",
+    "cap": "Position cap",
+    "question": "Question {i} of {n}",
+    "understood": "Here is how I understood you",
+    "profileIs": "Profile:",
+    "checkText": "Check whether the system understood you correctly and confirm — or go back and change the answers.",
+    "showResult": "Show result",
+    "updated": "Updated {date}."
   },
   "report": {
     "pretitle": "Explainable report",
@@ -1054,7 +1334,12 @@
         "horizon": "Horizon · covariance window",
         "years": "y",
         "months": "mo",
-        "excludedTickers": "Excluded tickers"
+        "excludedTickers": "Excluded tickers",
+        "level": "Level",
+        "scores": "Knowledge · capacity · attitude",
+        "sectorCap": "Sector cap",
+        "minCash": "Minimum cash",
+        "range": "Comfortable range"
       },
       "receipt": {
         "title": "Operation recorded",
@@ -1098,11 +1383,19 @@
         "executed_at": "Date",
         "quantity": "Qty",
         "price": "Price, $",
-        "amount": "Amount, $"
+        "amount": "Amount, $",
+        "code": "Parameter",
+        "limit": "Limit",
+        "actual": "Current",
+        "subject": "Refers to",
+        "status": "Fit"
       },
       "news": {
         "title": "Recent headlines",
         "footer": "Headlines from the data provider. The system does not analyse news; it never enters the filing signals or the optimiser."
+      },
+      "compliance": {
+        "title": "Portfolio vs profile"
       }
     },
     "quota": {
@@ -1686,5 +1979,25 @@
       "text": "FinRadar is the practical part of the dissertation of Oleksii Ivanov at Kherson State University (software engineering), supervised by Prof. Vitaliy Kobets. The system is used for research and demonstration; participation is voluntary and the data it collects is described in the privacy policy.",
       "contact": "Questions, feedback or requests:"
     }
+  },
+  "sectors": {
+    "Technology": "Technology",
+    "Consumer Cyclical": "Consumer cyclical",
+    "Consumer Defensive": "Consumer defensive",
+    "Healthcare": "Healthcare",
+    "Basic Materials": "Basic materials",
+    "Financial Services": "Financial services",
+    "Energy": "Energy",
+    "Industrials": "Industrials",
+    "Utilities": "Utilities",
+    "Real Estate": "Real estate",
+    "Communication Services": "Communication services"
+  },
+  "industries": {
+    "tobacco": "Tobacco",
+    "defense": "Aerospace & defense",
+    "oil_gas": "Oil & gas",
+    "gambling": "Gambling & casinos",
+    "alcohol": "Alcohol"
   }
 }

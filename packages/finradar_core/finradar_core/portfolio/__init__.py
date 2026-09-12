@@ -14,13 +14,21 @@ from finradar_core.portfolio.constraints import (
     check_feasibility,
 )
 from finradar_core.portfolio.covariance import estimate_covariance, rolling_covariance
-from finradar_core.portfolio.optimizer import optimize_portfolio, tilt_weights, view_tilt_weights
+from finradar_core.portfolio.optimizer import (
+    apply_sector_caps,
+    optimize_portfolio,
+    tilt_weights,
+    view_tilt_weights,
+)
+from finradar_core.portfolio.outcomes import Outcomes, portfolio_index, rolling_outcomes
 
 __all__ = [
     "ConstraintReport",
+    "Outcomes",
     "PortfolioConstraints",
     "ViewData",
     "Violation",
+    "apply_sector_caps",
     "black_litterman_posterior",
     "check_constraints",
     "check_feasibility",
@@ -28,7 +36,9 @@ __all__ = [
     "compute_prior",
     "estimate_covariance",
     "optimize_portfolio",
+    "portfolio_index",
     "rolling_covariance",
+    "rolling_outcomes",
     "tilt_weights",
     "view_tilt_weights",
 ]

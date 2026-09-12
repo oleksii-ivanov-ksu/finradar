@@ -90,8 +90,8 @@ async function scrollDown() {
   await nextTick()
   if (list.value) list.value.scrollTop = list.value.scrollHeight
 }
-/** The list shows a page of PAGE chats; scrolling to the end appends the next page. */
-const PAGE = 6
+/** The history shows ten chats a page; scrolling to the end appends the next page. */
+const PAGE = 10
 const sessionsTotal = ref(0)
 const loadingMore = ref(false)
 const listEnd = ref<HTMLDivElement | null>(null)
@@ -130,54 +130,58 @@ watch(listEnd, (el) => {
   )
   observer.observe(el)
 })
-async function open(session: ChatSession) {
-  current.value = session
+/** Which chat is open comes from the URL: `/sofia` = a fresh, not yet created chat,
+ *  `/sofia/<id>` = a stored conversation. A session row is created only on the first message. */
+const routeSessionId = computed(() =>
+  typeof route.params.sessionId === 'string' ? route.params.sessionId : '',
+)
+function open(session: ChatSession) {
+  void router.push({ name: 'sofia', params: { sessionId: session.id } })
+}
+async function showSession(sessionId: string) {
   view.value = 'chat'
   loading.value = true
   error.value = null
   try {
-    messages.value = await assistantApi.messages(session.id)
+    const [session, history] = await Promise.all([
+      assistantApi.getSession(sessionId),
+      assistantApi.messages(sessionId),
+    ])
+    if (routeSessionId.value !== sessionId) return // the person moved on meanwhile
+    current.value = session
+    messages.value = history
   } catch (e) {
+    current.value = null
+    messages.value = []
     error.value = errorMessage(e)
   } finally {
     loading.value = false
   }
   await scrollDown()
 }
+function showFresh() {
+  current.value = null
+  messages.value = []
+  error.value = null
+  view.value = 'chat'
+}
 async function ensureCurrent(): Promise<ChatSession> {
   if (current.value) return current.value
-  const session = await assistantApi.session(portfolio.selected?.id ?? null, portfolio.asOfDate)
-  await loadSessions()
-  current.value = sessions.value.find((s) => s.id === session.id) ?? session
-  messages.value = await assistantApi.messages(session.id)
-  return current.value
-}
-const creating = ref(false)
-async function newChat() {
-  if (creating.value) return
-  // An already empty conversation is the new chat: do not pile up blank sessions.
-  view.value = 'chat'
-  if (current.value && !messages.value.length && !current.value.message_count) {
-    input.value = ''
-    return
-  }
-  creating.value = true
-  error.value = null
-  try {
-    await createChat()
-  } finally {
-    creating.value = false
-  }
-}
-async function createChat() {
   const session = await assistantApi.session(
     portfolio.selected?.id ?? null,
     portfolio.asOfDate,
     true,
   )
-  await loadSessions()
-  current.value = sessions.value.find((s) => s.id === session.id) ?? session
+  current.value = session
   messages.value = []
+  await router.replace({ name: 'sofia', params: { sessionId: session.id } })
+  void loadSessions()
+  return session
+}
+function newChat() {
+  input.value = ''
+  if (routeSessionId.value) void router.push({ name: 'sofia' })
+  else showFresh()
 }
 async function clearChat() {
   if (!current.value) return
@@ -191,10 +195,10 @@ async function removeSession(session: ChatSession) {
   await assistantApi.deleteSession(session.id)
   ui.toast(t('sofia.deleted'))
   await loadSessions()
-  if (current.value?.id === session.id) {
-    current.value = null
-    messages.value = []
-    if (sessions.value[0]) await open(sessions.value[0])
+  if (current.value?.id === session.id || routeSessionId.value === session.id) {
+    view.value = 'history'
+    await router.push({ name: 'sofia' })
+    view.value = 'history'
   }
 }
 async function send(text = input.value.trim()) {
@@ -344,18 +348,26 @@ async function init() {
   void loadQuota()
   await portfolio.load()
   if (portfolio.selected) await portfolio.loadValuation()
-  await loadSessions()
-  // deep link: /sofia?q=… asks in the latest chat; add new=1 to start a fresh one first
+  void loadSessions()
+  // deep link: /sofia?q=… starts a fresh chat with the question already sent
   const pending = typeof route.query.q === 'string' ? route.query.q : ''
-  const fresh = route.query.new === '1'
-  if (pending || fresh) {
+  if (pending) {
     await router.replace({ name: 'sofia' })
-    if (fresh) await newChat()
-    if (pending) await send(pending)
+    showFresh()
+    await send(pending)
     return
   }
-  if (sessions.value[0]) await open(sessions.value[0])
+  if (routeSessionId.value) await showSession(routeSessionId.value)
+  else showFresh()
 }
+watch(routeSessionId, async (id, previous) => {
+  if (id === previous) return
+  if (id) {
+    if (current.value?.id !== id) await showSession(id)
+  } else {
+    showFresh()
+  }
+})
 onMounted(init)
 onBeforeUnmount(() => {
   window.clearInterval(pollTimer)
@@ -367,14 +379,15 @@ watch(blocked, (value, previous) => {
 })
 watch(
   () => [portfolio.selected?.id, portfolio.asOfDate],
-  async ([pid, asOf]) => {
+  async ([pid, asOf], [previousPid, previousAsOf]) => {
+    // The getter returns a fresh array, so it fires on any store update: react to real switches.
+    if (previousPid === undefined || (pid === previousPid && asOf === previousAsOf)) return
     // Sofia herself may have moved the session to this context: keep the conversation.
     if (current.value && current.value.portfolio === pid && (current.value.as_of ?? null) === asOf)
       return
-    current.value = null
-    messages.value = []
-    await loadSessions()
-    if (sessions.value[0]) await open(sessions.value[0])
+    void loadSessions()
+    if (routeSessionId.value) await router.push({ name: 'sofia' })
+    else showFresh()
   },
 )
 </script>
@@ -386,7 +399,7 @@ watch(
     :sub="t('sofia.pageSub')"
   >
     <template #actions>
-      <button type="button" class="btn btn-primary" :disabled="creating" @click="newChat">
+      <button type="button" class="btn btn-primary" @click="newChat">
         <IconPlus class="ic sm" :size="16" />{{ t('sofia.newChat') }}
       </button>
     </template>

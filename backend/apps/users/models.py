@@ -73,21 +73,55 @@ class InvestorProfileVersion(models.Model):
         MODERATE = "moderate", _("moderate")
         HIGH = "high", _("high")
 
+    class Band(models.TextChoices):
+        DEFENSIVE = "defensive", _("very cautious")
+        CAUTIOUS = "cautious", _("cautious")
+        BALANCED = "balanced", _("balanced")
+        GROWTH = "growth", _("growth-oriented")
+        AGGRESSIVE = "aggressive", _("aggressive")
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="profile_versions")
     version = models.PositiveIntegerField()
+    questionnaire_version = models.CharField(max_length=8, default="2.0")
     answers = models.JSONField(default=dict)
-    score = models.PositiveSmallIntegerField(default=50)  # 0..100
+    score = models.PositiveSmallIntegerField(default=50)  # composite 0..100
+    knowledge_score = models.PositiveSmallIntegerField(default=50)
+    capacity_score = models.PositiveSmallIntegerField(default=50)
+    tolerance_score = models.PositiveSmallIntegerField(default=50)
+    band = models.CharField(max_length=12, choices=Band.choices, default=Band.BALANCED)
     risk_tolerance = models.CharField(max_length=12, choices=RiskTolerance.choices)
     goal = models.CharField(max_length=32, blank=True)
     horizon_years = models.PositiveSmallIntegerField(default=5)
     drawdown_reaction = models.CharField(max_length=16, blank=True)
     excluded_sectors = models.JSONField(default=list, blank=True)
+    excluded_industries = models.JSONField(default=list, blank=True)
     excluded_tickers = models.JSONField(default=list, blank=True)
     max_position_weight = models.DecimalField(max_digits=5, decimal_places=4, default="0.1500")
+    max_sector_weight = models.DecimalField(max_digits=5, decimal_places=4, default="0.3500")
+    min_cash_weight = models.DecimalField(max_digits=5, decimal_places=4, default="0.0000")
     sigma_scale = models.DecimalField(max_digits=4, decimal_places=2, default="1.00")
     covariance_window_months = models.PositiveSmallIntegerField(default=36)
     rebalance_frequency = models.CharField(max_length=12, default="quarterly")
+    default_tilt = models.DecimalField(max_digits=3, decimal_places=1, default="1.0")
+    loss_aversion = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
+    behaviour = models.JSONField(default=dict, blank=True)
+    # Money fields: owner-only in the API; reach the model only via aggregate money scope.
+    budget_amount = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
+    contribution_monthly = models.DecimalField(
+        max_digits=16, decimal_places=2, null=True, blank=True
+    )
+    target_amount = models.DecimalField(max_digits=16, decimal_places=2, null=True, blank=True)
+    target_date = models.DateField(null=True, blank=True)
+    required_return_pct = models.DecimalField(max_digits=6, decimal_places=1, null=True, blank=True)
+    need_fit = models.CharField(max_length=12, blank=True, default="not_needed")
+    range_floor_pct = models.DecimalField(max_digits=5, decimal_places=1, default="-15.0")
+    range_ceiling_pct = models.DecimalField(max_digits=5, decimal_places=1, default="20.0")
+    overrides = models.JSONField(default=dict, blank=True)
+    consistency_flags = models.JSONField(default=list, blank=True)
+    derived_from = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="derivatives"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -96,3 +130,16 @@ class InvestorProfileVersion(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id} v{self.version} ({self.risk_tolerance})"
+
+
+class ProfileDraft(models.Model):
+    """Autosaved questionnaire state so a person can leave and resume (one per user)."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile_draft")
+    answers = models.JSONField(default=dict)
+    block = models.CharField(max_length=16, blank=True)
+    questionnaire_version = models.CharField(max_length=8, default="2.0")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"draft of {self.user_id} ({self.block})"

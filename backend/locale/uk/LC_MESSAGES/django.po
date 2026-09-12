@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-12 14:56+0000\n"
+"POT-Creation-Date: 2026-09-12 19:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,10 +15,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
-"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
-"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
-"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
 
 msgid "This company has no parsed report yet."
 msgstr "У компанії ще немає розібраного звіту."
@@ -31,29 +28,15 @@ msgid "The assistant is temporarily unavailable (%(err)s)."
 msgstr "Помічниця тимчасово недоступна (%(err)s)."
 
 #, python-format
-msgid ""
-"Recorded a %(kind)s operation in the demo ledger. Cash is now %(cash)s. "
-"Target weights did not change; the latest proposal may now be stale."
-msgstr ""
-"Записала операцію (%(kind)s) у демо-журнал. Готівка тепер %(cash)s. Цільові "
-"частки не змінилися; остання пропозиція може бути застарілою."
+msgid "Recorded a %(kind)s operation in the demo ledger. Cash is now %(cash)s. Target weights did not change; the latest proposal may now be stale."
+msgstr "Записала операцію (%(kind)s) у демо-журнал. Готівка тепер %(cash)s. Цільові частки не змінилися; остання пропозиція може бути застарілою."
 
 #, python-format
-msgid ""
-"The proposal is computed: %(sell)s positions to sell, %(buy)s to buy, "
-"turnover %(turnover)s. Return per unit of risk: %(rpr)s. It is not accepted "
-"yet — this is a plan of target weights, not trades."
-msgstr ""
-"Пропозицію обчислено: продати %(sell)s позицій, купити %(buy)s, оборот "
-"%(turnover)s. Дохідність на одиницю ризику: %(rpr)s. Її ще не прийнято — це "
-"план цільових часток, а не угоди."
+msgid "The proposal is computed: %(sell)s positions to sell, %(buy)s to buy, turnover %(turnover)s. Return per unit of risk: %(rpr)s. It is not accepted yet — this is a plan of target weights, not trades."
+msgstr "Пропозицію обчислено: продати %(sell)s позицій, купити %(buy)s, оборот %(turnover)s. Дохідність на одиницю ризику: %(rpr)s. Її ще не прийнято — це план цільових часток, а не угоди."
 
-msgid ""
-"The proposal is now the target for this portfolio. Only target weights "
-"changed; no trades were created."
-msgstr ""
-"Пропозиція тепер є ціллю для цього портфеля. Змінилися лише цільові частки; "
-"жодних угод не створено."
+msgid "The proposal is now the target for this portfolio. Only target weights changed; no trades were created."
+msgstr "Пропозиція тепер є ціллю для цього портфеля. Змінилися лише цільові частки; жодних угод не створено."
 
 msgid "The proposal is rejected. You can restore it later."
 msgstr "Пропозицію відхилено. Її можна повернути пізніше."
@@ -76,10 +59,8 @@ msgstr "Цю дію зараз неможливо виконати."
 msgid "Too many confirmations; try later."
 msgstr "Забагато підтверджень; спробуйте пізніше."
 
-#, fuzzy
-#| msgid "This company has no parsed report yet."
 msgid "This action is no longer supported."
-msgstr "У компанії ще немає розібраного звіту."
+msgstr "Ця дія більше не підтримується."
 
 msgid "This action is no longer pending."
 msgstr "Ця дія вже не очікує підтвердження."
@@ -89,12 +70,8 @@ msgid "Too many questions in a row. You can ask again in %(seconds)s s."
 msgstr "Забагато запитань поспіль. Знову запитати можна через %(seconds)s с."
 
 #, python-format
-msgid ""
-"The weekly limit of %(limit)s questions is used up. You can ask again on "
-"%(date)s."
-msgstr ""
-"Тижневий ліміт у %(limit)s запитань вичерпано. Знову звернутися можна "
-"%(date)s."
+msgid "The weekly limit of %(limit)s questions is used up. You can ask again on %(date)s."
+msgstr "Тижневий ліміт у %(limit)s запитань вичерпано. Знову звернутися можна %(date)s."
 
 msgid "Earnings report"
 msgstr "Звіт про прибутки"
@@ -205,8 +182,7 @@ msgid "Optimization needs at least two allowed positions."
 msgstr "Для оптимізації потрібно щонайменше дві дозволені позиції."
 
 msgid "Not enough price history to estimate risk (60+ trading days needed)."
-msgstr ""
-"Недостатньо історії цін для оцінки ризику (потрібно 60+ торгових днів)."
+msgstr "Недостатньо історії цін для оцінки ризику (потрібно 60+ торгових днів)."
 
 msgid "no fresh report — not lifted"
 msgstr "немає свіжого звіту — не підвищено"
@@ -229,12 +205,8 @@ msgstr "прибрано вами — продати все"
 msgid "no price history — not included"
 msgstr "немає історії цін — не включено"
 
-msgid ""
-"model estimate based on price covariance and filing views; not a forecast or "
-"a guarantee"
-msgstr ""
-"модельна оцінка на основі коваріації цін і поглядів зі звітності; не прогноз "
-"і не гарантія"
+msgid "model estimate based on price covariance and filing views; not a forecast or a guarantee"
+msgstr "модельна оцінка на основі коваріації цін і поглядів зі звітності; не прогноз і не гарантія"
 
 msgid "Unknown action."
 msgstr "Невідома дія."
@@ -248,16 +220,8 @@ msgstr "Пропозиція застаріла: змінився профіль
 msgid "The proposal violates the profile constraints and cannot be accepted."
 msgstr "Пропозиція порушує обмеження профілю — прийняти неможливо."
 
-msgid ""
-"Views are produced by a single LLM call over the filing text and "
-"quantitative context; every quote is verified in the primary source. Shares "
-"come from Black-Litterman with a tilt only on confident positive views, "
-"within the profile constraints."
-msgstr ""
-"Погляди сформовано одним викликом LLM за текстом звіту та кількісним "
-"контекстом; кожна цитата перевірена в тексті першоджерела. Частки — Блек–"
-"Літтерман з нахилом лише за впевненими позитивними поглядами, у межах "
-"обмежень профілю."
+msgid "Views are produced by a single LLM call over the filing text and quantitative context; every quote is verified in the primary source. Shares come from Black-Litterman with a tilt only on confident positive views, within the profile constraints."
+msgstr "Погляди сформовано одним викликом LLM за текстом звіту та кількісним контекстом; кожна цитата перевірена в тексті першоджерела. Частки — Блек–Літтерман з нахилом лише за впевненими позитивними поглядами, у межах обмежень профілю."
 
 msgid "Choose an asset."
 msgstr "Оберіть актив."
@@ -288,8 +252,29 @@ msgstr "помірний"
 msgid "high"
 msgstr "висока"
 
+msgid "very cautious"
+msgstr "дуже обережний"
+
+msgid "cautious"
+msgstr "обережно"
+
+msgid "balanced"
+msgstr "зважений"
+
+msgid "growth-oriented"
+msgstr "орієнтований на зростання"
+
+msgid "aggressive"
+msgstr "агресивний"
+
 msgid "A user with this email already exists."
 msgstr "Користувач з таким email уже існує."
+
+msgid "Please review the flagged answers or confirm them to continue."
+msgstr "Перегляньте позначені відповіді або підтвердьте їх, щоб продовжити."
+
+msgid "Knowledge and experience"
+msgstr "Знання та досвід"
 
 msgid "What is your investing experience?"
 msgstr "Який у вас досвід інвестування?"
@@ -297,14 +282,305 @@ msgstr "Який у вас досвід інвестування?"
 msgid "Never invested yet"
 msgstr "Ще не інвестував(ла)"
 
-msgid "Deposits, government bonds or a few stocks"
-msgstr "Депозити, ОВДП або кілька акцій"
+msgid "Deposits or government bonds"
+msgstr "Депозити або ОВДП"
 
-msgid "I invest regularly in stocks or funds"
-msgstr "Регулярно інвестую в акції чи фонди"
+msgid "A few stocks or funds, occasionally"
+msgstr "Окремі акції або фонди, епізодично"
+
+msgid "I invest in stocks or funds regularly, over 2 years"
+msgstr "Регулярно інвестую в акції чи фонди понад 2 роки"
 
 msgid "I work with the market professionally"
 msgstr "Професійно працюю з ринком"
+
+msgid "Which instruments have you used?"
+msgstr "З якими інструментами ви мали справу?"
+
+msgid "Deposits"
+msgstr "Депозити"
+
+msgid "Bonds"
+msgstr "Облігації"
+
+msgid "Index funds / ETFs"
+msgstr "Індексні фонди / ETF"
+
+msgid "Individual stocks"
+msgstr "Окремі акції"
+
+msgid "Derivatives or crypto"
+msgstr "Деривативи або криптовалюти"
+
+#, no-python-format
+msgid "Have you lived through a 20%+ fall of your own portfolio?"
+msgstr "Чи проходили ви через падіння власного портфеля на 20 % і більше?"
+
+msgid "No"
+msgstr "Ні"
+
+msgid "Yes — I sold part of it"
+msgstr "Так — продав(ла) частину"
+
+msgid "Yes — I held"
+msgstr "Так — тримав(ла)"
+
+msgid "Yes — I bought more"
+msgstr "Так — докуповував(ла)"
+
+msgid "Which portfolio is less risky?"
+msgstr "Який портфель менш ризиковий?"
+
+msgid "One stock I know well"
+msgstr "Одна акція, яку я добре знаю"
+
+msgid "Ten stocks from different sectors"
+msgstr "Десять акцій з різних секторів"
+
+msgid "The same"
+msgstr "Однаково"
+
+msgid "A stock fell by 50%. By how much must it rise to get back to where it was?"
+msgstr "Акція впала на 50 %. На скільки вона має зрости, щоб повернутися до попереднього рівня?"
+
+msgid "What is a 10-K?"
+msgstr "Що таке 10-K?"
+
+msgid "A quarterly report"
+msgstr "Квартальний звіт"
+
+msgid "A company's annual report filed with the SEC"
+msgstr "Річний звіт компанії, поданий до SEC"
+
+msgid "An analysts' forecast"
+msgstr "Прогноз аналітиків"
+
+msgid "Financial capacity"
+msgstr "Фінансова спроможність"
+
+msgid "What share of your savings will this portfolio be?"
+msgstr "Яку частину ваших заощаджень становитиме цей портфель?"
+
+msgid "More than 50%"
+msgstr "Понад 50 %"
+
+msgid "25–50%"
+msgstr "25–50 %"
+
+msgid "10–25%"
+msgstr "10–25 %"
+
+msgid "Less than 10%"
+msgstr "Менше 10 %"
+
+msgid "How stable is your income?"
+msgstr "Наскільки стабільний ваш дохід?"
+
+msgid "Unstable or none"
+msgstr "Нестабільний або відсутній"
+
+msgid "Partly stable"
+msgstr "Частково стабільний"
+
+msgid "Stable"
+msgstr "Стабільний"
+
+msgid "Do you have a reserve for unexpected expenses?"
+msgstr "Чи є у вас резерв на непередбачені витрати?"
+
+msgid "Up to 3 months of expenses"
+msgstr "До 3 місяців витрат"
+
+msgid "3–6 months"
+msgstr "3–6 місяців"
+
+msgid "More than 6 months"
+msgstr "Понад 6 місяців"
+
+msgid "Might you need this money before the end of the term?"
+msgstr "Чи можуть ці гроші знадобитися вам раніше строку?"
+
+msgid "Yes, quite likely"
+msgstr "Так, цілком імовірно"
+
+msgid "Maybe part of it"
+msgstr "Можливо, частина"
+
+msgid "No, these are long-term funds"
+msgstr "Ні, це довгострокові кошти"
+
+msgid "For how long are you investing?"
+msgstr "На який строк ви інвестуєте?"
+
+msgid "Up to 1 year"
+msgstr "До 1 року"
+
+msgid "1–3 years"
+msgstr "1–3 роки"
+
+msgid "3–5 years"
+msgstr "3–5 років"
+
+msgid "5–10 years"
+msgstr "5–10 років"
+
+msgid "Over 10 years"
+msgstr "Понад 10 років"
+
+msgid "Your age (optional)"
+msgstr "Ваш вік (необов'язково)"
+
+msgid "Under 30"
+msgstr "До 30"
+
+msgid "Attitude to risk"
+msgstr "Ставлення до ризику"
+
+msgid "How would a close friend describe you in money matters?"
+msgstr "Як би вас описав близький друг у грошових питаннях?"
+
+msgid "Very cautious"
+msgstr "Дуже обережний(на)"
+
+msgid "Cautious"
+msgstr "Обережний(на)"
+
+msgid "Balanced"
+msgstr "Зважений(на)"
+
+msgid "Willing to take risks"
+msgstr "Готовий(ва) ризикувати"
+
+#, no-python-format
+msgid "Which would you choose: a guaranteed +$1,000, or a 50% chance of +$3,000 (otherwise nothing)?"
+msgstr "Що оберете: гарантовані +$1 000 або 50 % шанс на +$3 000 (інакше нічого)?"
+
+msgid "The guaranteed +$1,000"
+msgstr "Гарантовані +$1 000"
+
+#, no-python-format
+msgid "The 50% chance of +$3,000"
+msgstr "50 % шанс на +$3 000"
+
+msgid "Hard to say"
+msgstr "Важко сказати"
+
+msgid "Pick the range of one-year results you would be comfortable with (on $10,000):"
+msgstr "Оберіть діапазон річного результату, з яким вам комфортно (на $10 000):"
+
+msgid "−2% … +6% (−$200 … +$600)"
+msgstr "−2 % … +6 % (−$200 … +$600)"
+
+msgid "−8% … +12% (−$800 … +$1,200)"
+msgstr "−8 % … +12 % (−$800 … +$1 200)"
+
+msgid "−15% … +20% (−$1,500 … +$2,000)"
+msgstr "−15 % … +20 % (−$1 500 … +$2 000)"
+
+msgid "−25% … +30% (−$2,500 … +$3,000)"
+msgstr "−25 % … +30 % (−$2 500 … +$3 000)"
+
+msgid "−40% … +45% (−$4,000 … +$4,500)"
+msgstr "−40 % … +45 % (−$4 000 … +$4 500)"
+
+msgid "The portfolio fell 20% in a month. What would you do?"
+msgstr "Портфель упав на 20 % за місяць. Що ви зробите?"
+
+msgid "Sell everything to avoid further losses"
+msgstr "Продам усе, щоб не втратити більше"
+
+msgid "Sell part of it"
+msgstr "Продам частину"
+
+msgid "Hold, without buying more"
+msgstr "Триматиму, не докуповуватиму"
+
+msgid "Buy more — it is an opportunity"
+msgstr "Докуплю — це можливість"
+
+msgid "You missed a rally because you did not buy. Does that bother you more than losing the same amount?"
+msgstr "Ви пропустили зростання, бо не купили. Чи турбує це вас більше, ніж втрата такої самої суми?"
+
+msgid "The loss hurts more"
+msgstr "Втрата болючіша"
+
+msgid "About the same"
+msgstr "Приблизно однаково"
+
+msgid "The missed gain hurts more"
+msgstr "Упущена вигода болючіша"
+
+msgid "“I stay calm when the portfolio value moves by a few percent in a day.”"
+msgstr "«Мені спокійно, коли вартість портфеля змінюється на кілька відсотків за день»."
+
+msgid "Strongly disagree"
+msgstr "Зовсім не згоден(на)"
+
+msgid "Disagree"
+msgstr "Радше не згоден(на)"
+
+msgid "Neutral"
+msgstr "Нейтрально"
+
+msgid "Agree"
+msgstr "Радше згоден(на)"
+
+msgid "Strongly agree"
+msgstr "Цілком згоден(на)"
+
+msgid "A coin flip: if you lose, you pay $100. What is the smallest win that makes the game acceptable?"
+msgstr "Підкидаємо монету: при програші ви платите $100. Який найменший виграш зробить гру прийнятною?"
+
+msgid "I would not play at any price"
+msgstr "Не гратиму за жодних умов"
+
+msgid "Habits"
+msgstr "Звички"
+
+msgid "How often will you check the portfolio?"
+msgstr "Як часто ви перевірятимете портфель?"
+
+msgid "Daily"
+msgstr "Щодня"
+
+msgid "Weekly"
+msgstr "Щотижня"
+
+msgid "Monthly"
+msgstr "Щомісяця"
+
+msgid "Rarely"
+msgstr "Рідко"
+
+msgid "What matters most to you in explanations?"
+msgstr "Що для вас найважливіше в поясненнях?"
+
+msgid "Brief — the essentials"
+msgstr "Коротко — лише головне"
+
+msgid "With numbers and quotes"
+msgstr "З цифрами й цитатами"
+
+msgid "Step by step, as for a beginner"
+msgstr "Покроково, як для початківця"
+
+msgid "Which of these is true about you? (optional)"
+msgstr "Що з цього про вас? (необов'язково)"
+
+msgid "I sell winners too early"
+msgstr "Продаю прибуткові позиції зарано"
+
+msgid "I hold losing positions until they recover"
+msgstr "Тримаю збиткові позиції, поки не відіграються"
+
+msgid "I buy what everyone is talking about"
+msgstr "Купую те, про що всі говорять"
+
+msgid "None of these"
+msgstr "Нічого з переліку"
+
+msgid "Goal"
+msgstr "Мета"
 
 msgid "What is the main goal of this portfolio?"
 msgstr "Яка головна мета цього портфеля?"
@@ -321,76 +597,41 @@ msgstr "Зростання капіталу"
 msgid "Maximum growth, I accept the risk"
 msgstr "Максимальне зростання, готовий(а) до ризику"
 
-msgid "For how long are you investing?"
-msgstr "На який строк ви інвестуєте?"
+msgid "How much do you plan to invest in this portfolio? (USD, optional)"
+msgstr "Скільки ви плануєте інвестувати в цей портфель? (USD, необов'язково)"
 
-msgid "Up to 1 year"
-msgstr "До 1 року"
+msgid "Planned monthly contribution (USD, optional)"
+msgstr "Планове щомісячне поповнення (USD, необов'язково)"
 
-msgid "1–3 years"
-msgstr "1–3 роки"
+msgid "Target amount (USD, optional)"
+msgstr "Цільова сума (USD, необов'язково)"
 
-msgid "3–10 years"
-msgstr "3–10 років"
+msgid "Target date (optional)"
+msgstr "Цільова дата (необов'язково)"
 
-msgid "Over 10 years"
-msgstr "Понад 10 років"
+msgid "Constraints"
+msgstr "Обмеження"
 
-#, fuzzy, python-format
-#| msgid "The portfolio fell 20% in a month. What would you do?"
-msgid "The portfolio fell 20% in a month. What would you do?"
-msgstr "Портфель впав на 20% за місяць. Що ви зробите?"
+msgid "Which sectors do you want to exclude?"
+msgstr "Які сектори виключити?"
 
-msgid "Sell everything to avoid further losses"
-msgstr "Продам усе, щоб не втратити більше"
+msgid "Exclude particular industries?"
+msgstr "Виключити окремі галузі?"
 
-msgid "Sell part of it"
-msgstr "Продам частину"
+msgid "Companies that must not be in the portfolio"
+msgstr "Компанії, яких не має бути в портфелі"
 
-msgid "Hold, without buying more"
-msgstr "Триматиму, не докуповуватиму"
+msgid "Maximum share of one company"
+msgstr "Максимальна частка однієї компанії"
 
-msgid "Buy more — it is an opportunity"
-msgstr "Докуплю — це можливість"
+msgid "Maximum share of one sector"
+msgstr "Максимальна частка одного сектора"
 
-msgid "Might you need this money unexpectedly?"
-msgstr "Чи можуть вам знадобитися ці гроші раптово?"
+msgid "No limit"
+msgstr "Без ліміту"
 
-msgid "Yes, quite likely"
-msgstr "Так, цілком імовірно"
-
-msgid "Maybe part of it"
-msgstr "Можливо, частина"
-
-msgid "No, these are long-term funds"
-msgstr "Ні, це довгострокові кошти"
-
-msgid "Which sectors do you want to exclude? (optional)"
-msgstr "Які сектори ви хочете виключити? (необов'язково)"
-
-msgid "Tobacco"
-msgstr "Тютюн"
-
-msgid "Gambling"
-msgstr "Гральний бізнес"
-
-msgid "Oil & gas"
-msgstr "Нафта і газ"
-
-msgid "Defense"
-msgstr "Оборона"
-
-msgid "Financials"
-msgstr "Фінанси"
-
-msgid "What is the maximum share one stock may take?"
-msgstr "Яку максимальну частку може займати одна акція?"
-
-msgid "conservative"
-msgstr "консервативний"
-
-msgid "aggressive"
-msgstr "агресивний"
+msgid "Minimum cash share in the portfolio"
+msgstr "Мінімальна частка готівки в портфелі"
 
 #, python-format
 msgid "No answer to the question “%(q)s”"
@@ -400,18 +641,41 @@ msgstr "Немає відповіді на питання «%(q)s»"
 msgid "Invalid answer for “%(key)s”"
 msgstr "Недопустима відповідь для «%(key)s»"
 
+#, python-format
+msgid "Invalid amount for “%(key)s”"
+msgstr "Недопустима сума для «%(key)s»"
+
+#, python-format
+msgid "Invalid date for “%(key)s”"
+msgstr "Недопустима дата для «%(key)s»"
+
 msgid "monthly"
 msgstr "щомісяця"
 
 msgid "quarterly"
 msgstr "щоквартально"
 
-msgid "Risk tolerance"
-msgstr "Ризик-толерантність"
+msgid "Risk level"
+msgstr "Рівень ризику"
 
 #, python-format
-msgid "position cap ≤ %(cap).0f%% · trust in views σ ×%(scale).1f"
-msgstr "ліміт позиції ≤ %(cap).0f%% · довіра до поглядів σ ×%(scale).1f"
+msgid "trust in filing views σ ×%(scale).2f · default tilt %(tilt).1f"
+msgstr "довіра до поглядів зі звітності σ ×%(scale).2f · стартовий вплив звітності %(tilt).1f"
+
+msgid "Position cap"
+msgstr "Ліміт позиції"
+
+msgid "upper bound of one company's weight"
+msgstr "верхня межа частки однієї компанії"
+
+msgid "Sector cap"
+msgstr "Ліміт сектора"
+
+msgid "no limit"
+msgstr "без ліміту"
+
+msgid "upper bound of one sector's weight"
+msgstr "верхня межа частки одного сектора"
 
 msgid "Horizon"
 msgstr "Горизонт"
@@ -424,8 +688,8 @@ msgstr "%(years)d р."
 msgid "covariance window %(months)d months · rebalancing %(cadence)s"
 msgstr "вікно коваріації %(months)d міс · ребаланс %(cadence)s"
 
-msgid "Excluded sectors"
-msgstr "Виключені сектори"
+msgid "Exclusions"
+msgstr "Виключення"
 
 msgid "none"
 msgstr "немає"
@@ -433,40 +697,23 @@ msgstr "немає"
 msgid "hard constraints: weight = 0"
 msgstr "жорсткі обмеження: вага = 0"
 
-#, fuzzy, python-format
-#| msgid "Reaction to a −20% drawdown"
-msgid "Reaction to a −20% drawdown"
-msgstr "Реакція на просадку −20%"
+msgid "Minimum cash"
+msgstr "Мінімальна готівка"
 
-msgid "stress test + alert when a cap is breached"
-msgstr "стрес-тест + сповіщення при перевищенні ліміту"
+msgid "checked against the portfolio; shown when breached"
+msgstr "перевіряється на портфелі; показується при порушенні"
+
+msgid "Comfortable one-year range"
+msgstr "Комфортний річний діапазон"
+
+msgid "stress-test threshold and alerts on the portfolio page"
+msgstr "поріг стрес-тесту та сповіщення на сторінці портфеля"
 
 msgid "The profile is not filled in yet."
 msgstr "Профіль ще не заповнено."
 
-#~ msgid "General questions"
-#~ msgstr "Загальні питання"
+msgid "Portfolio not found."
+msgstr "Портфель не знайдено."
 
-#~ msgid "medium"
-#~ msgstr "середня"
-
-#~ msgid "off"
-#~ msgstr "вимкнено"
-
-#~ msgid "cautious"
-#~ msgstr "обережно"
-
-#~ msgid "decisive"
-#~ msgstr "рішуче"
-
-#~ msgid "sell all"
-#~ msgstr "продати все"
-
-#~ msgid "sell part"
-#~ msgstr "продати частину"
-
-#~ msgid "hold"
-#~ msgstr "тримати, не докуповувати"
-
-#~ msgid "buy more"
-#~ msgstr "докупити"
+msgid "Not enough price history for the illustration."
+msgstr "Недостатньо історії цін для ілюстрації."

@@ -39,31 +39,67 @@ class UserSerializer(serializers.ModelSerializer):
 
 class ProfileSubmitSerializer(serializers.Serializer):
     answers = serializers.DictField()
+    accepted_flags = serializers.ListField(
+        child=serializers.CharField(max_length=40), required=False, default=list
+    )
+
+
+class ProfileDraftSerializer(serializers.Serializer):
+    answers = serializers.DictField()
+    block = serializers.CharField(max_length=16, required=False, allow_blank=True, default="")
 
 
 class ProfileVersionSerializer(serializers.ModelSerializer):
     label = serializers.SerializerMethodField()
     explanation = serializers.SerializerMethodField()
+    defaults = serializers.SerializerMethodField()
+    changes = serializers.SerializerMethodField()
+    proposals = serializers.SerializerMethodField()
 
     class Meta:
         model = InvestorProfileVersion
         fields = [
             "id",
             "version",
+            "questionnaire_version",
             "answers",
             "score",
+            "knowledge_score",
+            "capacity_score",
+            "tolerance_score",
+            "band",
             "risk_tolerance",
             "label",
             "goal",
             "horizon_years",
             "drawdown_reaction",
             "excluded_sectors",
+            "excluded_industries",
             "excluded_tickers",
             "max_position_weight",
+            "max_sector_weight",
+            "min_cash_weight",
             "sigma_scale",
             "covariance_window_months",
             "rebalance_frequency",
+            "default_tilt",
+            "loss_aversion",
+            "behaviour",
+            "budget_amount",
+            "contribution_monthly",
+            "target_amount",
+            "target_date",
+            "required_return_pct",
+            "need_fit",
+            "range_floor_pct",
+            "range_ceiling_pct",
+            "overrides",
+            "consistency_flags",
+            "derived_from",
+            "defaults",
             "explanation",
+            "changes",
+            "proposals",
             "created_at",
         ]
         read_only_fields = fields
@@ -77,3 +113,22 @@ class ProfileVersionSerializer(serializers.ModelSerializer):
         from apps.users.services import ProfileMapper, ProfileService
 
         return ProfileMapper.explain(ProfileService.parameters(obj))
+
+    def get_defaults(self, obj) -> dict:
+        from apps.users.services import ProfileService
+
+        return ProfileService.parameters(obj).defaults
+
+    def get_changes(self, obj) -> list[dict]:
+        previous = self.context.get("previous", {}).get(obj.id)
+        if previous is None:
+            return []
+        from apps.users.services import ProfileService
+
+        return ProfileService.diff(previous, obj)
+
+    def get_proposals(self, obj) -> dict:
+        counts = self.context.get("proposal_counts")
+        if counts is None:
+            return {"total": 0, "stale": 0}
+        return counts.get(obj.id, {"total": 0, "stale": 0})

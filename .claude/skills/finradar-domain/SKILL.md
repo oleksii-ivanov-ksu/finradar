@@ -78,16 +78,25 @@ Show three verification states separately: «цитату знайдено», «
 
 ## 4. Risk profile → optimiser
 
-| Profile field | Optimiser parameter |
-|---|---|
-| Risk tolerance (низька / помірна / висока) | position cap (e.g. 10 / 15 / 25 %), σ scale (×1.5 / ×1.0 / ×0.7) |
-| Horizon | covariance window (12 / 36 / 60 months), rebalance cadence |
-| Excluded sectors / tickers | hard constraint weight = 0 |
-| Max position weight | upper bound |
-| Drawdown reaction (−20 %) | stress-test card + alert when a cap is breached |
+Questionnaire v2 (`apps/users/services/questionnaire.py`, `QUESTIONNAIRE_VERSION = "2.0"`):
+six blocks — knowledge (experience + three objective checks), financial capacity, attitude to
+risk (psychometric, incl. a loss-aversion coin flip), habits, goal (budget/target → required
+return), constraints from the live universe. Three sub-scores 0–100; the level is bounded by
+capacity: `composite = 0.75·min(tol, cap) + 0.25·min(tol, cap, knowledge + 30)`; five bands.
 
-The profile is **versioned** (`InvestorProfileVersion`); changing it marks open
-proposals `stale`. The user always sees and can edit what the system understood.
+| band | position cap | sector cap | σ scale | default γ |
+|---|---|---|---|---|
+| defensive / cautious / balanced / growth / aggressive | 8 / 10 / 15 / 20 / 25 % | 25 / 30 / 35 / 40 / 50 % | 1.5 / 1.25 / 1.0 / 0.85 / 0.7 | 0 / 0.5 / 1 / 1 / 1 |
+
+Horizon → covariance window (12 / 36 / 60 months) and cadence; liquidity → default minimum
+cash; excluded sectors / industry screens / tickers → weight 0; the comfortable one-year range
+(C3) → stress-test threshold. Explicit limit answers override band defaults (`overrides`,
+shown as «ваш вибір»). Consistency flags (`short_horizon_equities` is blocking) must be
+accepted to save. The profile is **versioned** (`InvestorProfileVersion`); a new version is
+adopted by all the person's portfolios and marks open proposals `stale`. Compliance rows
+(`ComplianceService`) and the historical outcomes illustration (`OutcomesService`, always with
+the survivorship / not-a-forecast disclosure) are the two derived views; the LLM never
+touches the questionnaire. Design: `docs/research/RISK_PROFILE_DESIGN.md`.
 
 ## 5. Point-in-time (PIT)
 

@@ -25,11 +25,12 @@ from apps.market.models import Instrument
 from apps.market.services import MacroService, PriceService
 from apps.portfolios.models import Decision, Portfolio, ProposalVersion
 from apps.portfolios.services.valuation_service import ValuationService
-from apps.users.services import ProfileService
+from apps.users.services import INDUSTRY_SCREENS, ProfileService
 from finradar_core.pipeline import calibrate_sigma
 from finradar_core.portfolio import (
     PortfolioConstraints,
     ViewData,
+    apply_sector_caps,
     check_constraints,
     check_feasibility,
     compute_bl_returns,
@@ -147,12 +148,17 @@ class ProposalService:
         tickers = sorted(set(base) | set(proposal.params.get("extra_tickers", [])))
         instruments = {i.ticker: i for i in Instrument.objects.filter(ticker__in=tickers)}
         sectors = {t: instruments[t].sector for t in tickers if t in instruments}
+        banned_industries = {
+            name for key in params.excluded_industries for name in INDUSTRY_SCREENS.get(key, [])
+        }
         # Positions the investor chose to close in this proposal: weight 0, sold in full.
         dropped = {t for t in proposal.params.get("drop_tickers", []) if t in base}
         excluded = {
             t
             for t in tickers
-            if t in profile.excluded_tickers or sectors.get(t) in params.excluded_sectors
+            if t in profile.excluded_tickers
+            or sectors.get(t) in params.excluded_sectors
+            or (t in instruments and (instruments[t].industry or "") in banned_industries)
         }
         universe = [t for t in tickers if t in instruments and t not in excluded | dropped]
         if len(universe) < 2:
@@ -160,7 +166,8 @@ class ProposalService:
 
         constraints = PortfolioConstraints(
             max_asset_weight=params.max_position_weight,
-            excluded_tickers=frozenset(set(profile.excluded_tickers) | dropped),
+            max_sector_weight=params.max_sector_weight,
+            excluded_tickers=frozenset(set(profile.excluded_tickers) | excluded | dropped),
             excluded_sectors=frozenset(params.excluded_sectors),
             max_cash=1.0,
         )
@@ -282,6 +289,17 @@ class ProposalService:
         for i, ticker in enumerate(usable):
             if multipliers is not None and ticker in reasons:
                 reasons[ticker]["multiplier"] = round(float(multipliers[i]), 3)
+        # Sector cap from the profile: clip over-cap sectors, hand the excess to the others.
+        before_caps = target.copy()
+        target = apply_sector_caps(
+            target,
+            [sectors.get(t, "unknown") for t in usable],
+            params.max_sector_weight,
+            params.max_position_weight,
+        )
+        for i, ticker in enumerate(usable):
+            if target[i] < before_caps[i] - 1e-9 and ticker in reasons:
+                reasons[ticker]["sector_capped"] = True
 
         target_raw = {t: float(w) for t, w in zip(usable, target, strict=True)}
         target_weights = {t: round(w * 100, 2) for t, w in target_raw.items()}

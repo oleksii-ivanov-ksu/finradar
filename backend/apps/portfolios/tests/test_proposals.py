@@ -46,12 +46,23 @@ def _seed_prices(instruments, days=320):
 def portfolio_with_views():
     portfolio = PortfolioFactory()
     profile = ProfileService().create_version(
-        portfolio.owner, {**DEMO_ANSWERS, "excluded_sectors": ["Tobacco"], "max_position": "0.25"}
+        portfolio.owner,
+        {
+            **DEMO_ANSWERS,
+            "excluded_sectors": ["Tobacco"],
+            "max_position": "0.25",
+            "max_sector": "1",
+        },
     )
     portfolio.profile_version = profile
     portfolio.save()
     instruments = [
-        InstrumentFactory(ticker=t, sector="Tobacco" if t == "FFF" else "Tech") for t in TICKERS
+        InstrumentFactory(
+            ticker=t,
+            sector="Tobacco" if t == "FFF" else "Tech",
+            industry="Aerospace & Defense" if t == "EEE" else "Software - Application",
+        )
+        for t in TICKERS
     ]
     _seed_prices(instruments)
     ledger = TransactionService()
@@ -223,4 +234,35 @@ def test_dropped_position_gets_zero_weight_and_full_sale(portfolio_with_views):
     assert by_ticker["CCC"]["status"] == "dropped" and by_ticker["CCC"]["action"] == "sell"
     assert by_ticker["CCC"]["trade_amount"] < 0 and by_ticker["CCC"]["base"] > 0
     assert abs(sum(proposal.target_weights.values()) - 100) <= 0.05
+    assert proposal.constraints["feasible"] is True
+
+
+def test_sector_cap_and_industry_exclusion_from_profile(portfolio_with_views):
+    portfolio = portfolio_with_views
+    # Everything is «Tech» except FFF: a 50 % sector cap leaves half of the invested part
+    # in cash; the defence screen removes EEE on top of the sector exclusion.
+    profile = ProfileService().create_version(
+        portfolio.owner,
+        {
+            **DEMO_ANSWERS,
+            "excluded_sectors": ["Tobacco"],
+            "excluded_industries": ["defense"],
+            "max_position": "0.25",
+            "max_sector": "0.50",
+        },
+    )
+    portfolio.profile_version = profile
+    portfolio.save()
+    service = ProposalService()
+    proposal, error = service.create(portfolio, portfolio.owner, tilt_strength=1.0, as_of=AS_OF)
+    assert error == ""
+    ok, error = service.compute(proposal)
+    assert ok, error
+    proposal.refresh_from_db()
+    weights = proposal.target_weights
+    by_ticker = {r["ticker"]: r for r in proposal.reasons}
+    assert weights["EEE"] == 0.0 and by_ticker["EEE"]["status"] == "excluded"
+    tech = sum(w for t, w in weights.items() if t not in ("FFF", "EEE"))
+    assert tech <= 50.0 + 0.05
+    assert proposal.metrics["cash_target_pct"] == pytest.approx(100 - tech, abs=0.1)
     assert proposal.constraints["feasible"] is True

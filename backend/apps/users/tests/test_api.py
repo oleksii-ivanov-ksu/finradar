@@ -52,17 +52,75 @@ def test_profile_flow(api_client):
     user = User.objects.create_user(email="p@x.y", password="secret123")
     api_client.force_authenticate(user)
     assert api_client.get(reverse("users:profile")).status_code == 404
-    assert len(api_client.get(reverse("users:questionnaire")).data["questions"]) == 7
+    questionnaire = api_client.get(reverse("users:questionnaire")).data
+    assert questionnaire["version"] == "2.0" and len(questionnaire["blocks"]) == 6
     preview = api_client.post(
         reverse("users:profile-preview"), {"answers": DEMO_ANSWERS}, format="json"
     )
-    assert preview.status_code == 200 and preview.data["label"] == "moderate"
+    assert preview.status_code == 200 and preview.data["band"] == "balanced"
+    assert preview.data["missing"] == [] and preview.data["flags"] == []
+    # partial answers are fine for a preview (the wizard asks after every block)
+    partial = api_client.post(
+        reverse("users:profile-preview"), {"answers": {"experience": "none"}}, format="json"
+    )
+    assert partial.status_code == 200 and partial.data["missing"]
     created = api_client.post(reverse("users:profile"), {"answers": DEMO_ANSWERS}, format="json")
     assert (
         created.status_code == 201 and created.data["version"] == 1 and created.data["explanation"]
     )
+    assert created.data["knowledge_score"] > 0 and created.data["overrides"] == {}
     bad = api_client.post(
         reverse("users:profile"), {"answers": {"experience": "none"}}, format="json"
     )
     assert bad.status_code == 400 and "error" in bad.data
-    assert len(api_client.get(reverse("users:profile-versions")).data) == 1
+    versions = api_client.get(reverse("users:profile-versions")).data
+    assert len(versions) == 1 and versions[0]["changes"] == []
+
+
+def test_profile_blocking_flag_requires_acceptance(api_client):
+    user = User.objects.create_user(email="s@x.y", password="secret123")
+    api_client.force_authenticate(user)
+    short = {**DEMO_ANSWERS, "horizon": "1"}
+    refused = api_client.post(reverse("users:profile"), {"answers": short}, format="json")
+    assert refused.status_code == 400 and refused.data["code"] == "flags_pending"
+    assert refused.data["flags"][0]["code"] == "short_horizon_equities"
+    ok = api_client.post(
+        reverse("users:profile"),
+        {"answers": short, "accepted_flags": ["short_horizon_equities"]},
+        format="json",
+    )
+    assert ok.status_code == 201
+    assert ok.data["consistency_flags"][0]["accepted"] is True
+
+
+def test_profile_draft_lifecycle(api_client):
+    user = User.objects.create_user(email="d@x.y", password="secret123")
+    api_client.force_authenticate(user)
+    assert api_client.get(reverse("users:profile-draft")).status_code == 204
+    saved = api_client.put(
+        reverse("users:profile-draft"),
+        {"answers": {"experience": "basic"}, "block": "capacity"},
+        format="json",
+    )
+    assert saved.status_code == 200
+    draft = api_client.get(reverse("users:profile-draft")).data
+    assert draft["answers"] == {"experience": "basic"} and draft["block"] == "capacity"
+    # submitting a profile clears the draft
+    api_client.post(reverse("users:profile"), {"answers": DEMO_ANSWERS}, format="json")
+    assert api_client.get(reverse("users:profile-draft")).status_code == 204
+
+
+def test_questionnaire_dynamic_options_carry_counts(api_client):
+    InstrumentFactory(ticker="MO", sector="Consumer Defensive", industry="Tobacco", is_tracked=True)
+    InstrumentFactory(
+        ticker="XOM", sector="Energy", industry="Oil & Gas Integrated", is_tracked=True
+    )
+    user = User.objects.create_user(email="q@x.y", password="secret123")
+    api_client.force_authenticate(user)
+    blocks = api_client.get(reverse("users:questionnaire")).data["blocks"]
+    constraints = next(b for b in blocks if b["key"] == "constraints")
+    items = {i["key"]: i for i in constraints["items"]}
+    sectors = {o["value"]: o["count"] for o in items["excluded_sectors"]["options"]}
+    assert sectors["Energy"] == 1 and sectors["Consumer Defensive"] == 1
+    industries = {o["value"]: o["count"] for o in items["excluded_industries"]["options"]}
+    assert industries == {"tobacco": 1, "oil_gas": 1}

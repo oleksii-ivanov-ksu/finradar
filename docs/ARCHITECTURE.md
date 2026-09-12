@@ -101,3 +101,7 @@ FinRadar — людиноцентричний робо-едвайзер у де�
 ## Всесвіт інструментів
 
 Система звужена до 100 компаній корпусу дослідження (S&P 500, 2006–2025). Повний список FMP зберігається в БД (щоденний sync) лише як довідник, `is_tracked` мають тільки члени всесвіту та бенчмарки SPY/QQQ; усі синхронізації, скринер, пайплайн і Софія працюють у межах всесвіту.
+
+## Профіль ризику (users)
+
+Див. `docs/research/RISK_PROFILE_DESIGN.md`; реалізація в `apps/users/services/{questionnaire,profile_service,compliance_service,outcomes_service}.py` і `finradar_core.portfolio.outcomes`.

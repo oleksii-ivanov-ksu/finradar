@@ -27,11 +27,12 @@ class InvestorProfileVersionAdmin(admin.ModelAdmin):
     list_display = [
         "user",
         "version",
+        "band",
         "risk_tolerance",
         "score",
         "horizon_years",
         "max_position_weight",
         "created_at",
     ]
-    list_filter = ["risk_tolerance"]
+    list_filter = ["band", "risk_tolerance", "questionnaire_version"]
     search_fields = ["user__email"]

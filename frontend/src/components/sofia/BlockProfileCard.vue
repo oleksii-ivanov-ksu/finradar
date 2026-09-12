@@ -15,9 +15,27 @@ const { t } = useI18n()
       <span class="badge b-azure">{{ block.data.label }} · v{{ block.data.version }}</span>
     </div>
     <div class="card-b sm">
-      <div class="row-sb">
+      <div v-if="block.data.scores" class="row-sb">
+        <span class="mut">{{ t('sofia.blocks.profile.scores') }}</span
+        ><b
+          >{{ block.data.scores.knowledge }} · {{ block.data.scores.capacity }} ·
+          {{ block.data.scores.tolerance }}</b
+        >
+      </div>
+      <div class="row-sb" :class="{ mt4: block.data.scores }">
         <span class="mut">{{ t('sofia.blocks.profile.cap') }}</span
         ><b>{{ fmtPercent(block.data.max_position_weight_pct, 0) }}</b>
+      </div>
+      <div v-if="block.data.max_sector_weight_pct != null" class="row-sb mt4">
+        <span class="mut">{{ t('sofia.blocks.profile.sectorCap') }}</span
+        ><b>{{ fmtPercent(block.data.max_sector_weight_pct, 0) }}</b>
+      </div>
+      <div v-if="block.data.comfort_range_pct" class="row-sb mt4">
+        <span class="mut">{{ t('sofia.blocks.profile.range') }}</span
+        ><b
+          >{{ fmtPercent(block.data.comfort_range_pct[0], 0, true) }} …
+          {{ fmtPercent(block.data.comfort_range_pct[1], 0, true) }}</b
+        >
       </div>
       <div class="row-sb mt4">
         <span class="mut">{{ t('sofia.blocks.profile.sigma') }}</span

@@ -4,7 +4,7 @@ import { computed } from 'vue'
 /** ApexCharts with the prototype's base options (Inter, no toolbar, dashed grid). */
 const TBL = { primary: '#206bc4', muted: '#667382', grid: '#e6e7e9' }
 const props = defineProps<{
-  type: 'area' | 'line' | 'bar' | 'donut' | 'scatter'
+  type: 'area' | 'line' | 'bar' | 'donut' | 'scatter' | 'radar' | 'radialBar'
   series: unknown[]
   options?: Record<string, unknown>
   height?: number

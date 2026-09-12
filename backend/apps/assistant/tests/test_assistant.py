@@ -74,7 +74,7 @@ def test_context_has_no_pii_and_only_grounded_quotes(portfolio):
         and f"[quote:{view.id}#0]" in context.text
     )
     assert "made up" not in context.text
-    assert "moderate" in context.text and "50" in context.text  # profile and +50 % pnl
+    assert "balanced" in context.text and "50" in context.text  # profile and +50 % pnl
 
 
 def test_ask_resolves_citations_and_stores_messages(portfolio):

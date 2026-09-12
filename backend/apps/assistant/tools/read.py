@@ -730,20 +730,76 @@ def get_profile(ctx: ToolContext, _: GetProfileArgs) -> ToolResult:
     data = {
         "version": profile.version,
         "label": params.label,
+        "band": params.band,
         "risk_tolerance": params.risk_tolerance,
+        "scores": {
+            "knowledge": params.knowledge_score,
+            "capacity": params.capacity_score,
+            "tolerance": params.tolerance_score,
+            "composite": params.score,
+        },
         "goal": params.goal,
         "horizon_years": params.horizon_years,
         "max_position_weight_pct": round(params.max_position_weight * 100, 1),
+        "max_sector_weight_pct": (
+            None if params.max_sector_weight >= 1 else round(params.max_sector_weight * 100, 1)
+        ),
+        "min_cash_pct": round(params.min_cash_weight * 100, 1),
         "sigma_scale": params.sigma_scale,
         "covariance_window_months": params.covariance_window_months,
         "rebalance_frequency": params.rebalance_frequency,
         "excluded_sectors": params.excluded_sectors,
+        "excluded_industries": params.excluded_industries,
         "excluded_tickers": list(profile.excluded_tickers or []),
         "drawdown_reaction": params.drawdown_reaction,
+        "comfort_range_pct": [params.range_floor_pct, params.range_ceiling_pct],
+        "need_fit": params.need_fit,
+        "flags": [f["code"] for f in (profile.consistency_flags or [])],
+        "note": (
+            "Scores are 0–100 self-assessments mapped deterministically; the level is bounded by "
+            "financial capacity. Never call the level a judgement of the person."
+        ),
     }
     return ToolResult(
         data,
         [bb.profile_card(data, "get_profile"), bb.link("risk-profile", style="link")],
+    )
+
+
+class CheckProfileFitArgs(ToolArgs):
+    pass
+
+
+def check_profile_fit(ctx: ToolContext, _: CheckProfileFitArgs) -> ToolResult:
+    """Parameter · limit · current state · fit for the selected portfolio (same rows as the page)."""
+    from apps.users.services.compliance_service import ComplianceService
+
+    portfolio = ctx.require_portfolio()
+    profile = portfolio.profile_version or ProfileService.current(ctx.user)
+    if profile is None:
+        raise ToolError("no_profile", "The risk profile has not been filled in yet.")
+    rows = ComplianceService.as_dicts(ComplianceService.rows(portfolio, profile))
+    data = {
+        "profile_version": profile.version,
+        "rows": rows,
+        "breaches": [r["code"] for r in rows if r["status"] == "breached"],
+        "note": (
+            "Shares are of the whole portfolio including cash. 'no_data' means the check could "
+            "not be made, not that it passed. Row 'excluded': limit 0 = no excluded holding is "
+            "allowed, actual = how many excluded companies are held (subject names them)."
+        ),
+    }
+    return ToolResult(
+        data,
+        [
+            bb.position_list(
+                "compliance",
+                ["code", "limit", "actual", "subject", "status"],
+                rows,
+                source="check_profile_fit",
+            ),
+            bb.link("risk-profile", style="link"),
+        ],
     )
 
 
@@ -1086,6 +1142,15 @@ READ_TOOLS: tuple[ToolSpec, ...] = (
         GetProfileArgs,
         ToolKind.READ,
         run=get_profile,
+    ),
+    ToolSpec(
+        "check_profile_fit",
+        "Does the selected portfolio respect the person's profile? Rows: position cap, sector "
+        "cap, exclusions, minimum cash, horizon, realised one-year range vs the comfortable "
+        "range — each with the limit, the current value and a status.",
+        CheckProfileFitArgs,
+        ToolKind.READ,
+        run=check_profile_fit,
     ),
     ToolSpec(
         "get_transactions",

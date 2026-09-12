@@ -22,6 +22,7 @@ from apps.assistant.tools.mutate import (
     set_session_context,
 )
 from apps.assistant.tools.read import (
+    CheckProfileFitArgs,
     ExplainPositionArgs,
     FindCandidatesArgs,
     GetEvidenceArgs,
@@ -31,6 +32,7 @@ from apps.assistant.tools.read import (
     GetSignalArgs,
     GetTransactionsArgs,
     OverviewArgs,
+    check_profile_fit,
     explain_position,
     find_candidates,
     get_evidence,
@@ -194,6 +196,19 @@ def test_profile_proposal_and_ledger_tools(rich_portfolio, ready_proposal):
     ctx = _ctx(portfolio)
     profile = get_profile(ctx, GetProfileArgs())
     assert profile.for_model["max_position_weight_pct"] == 25.0
+    assert profile.for_model["band"] == "balanced" and "scores" in profile.for_model
+    fit = check_profile_fit(ctx, CheckProfileFitArgs())
+    codes = {r["code"]: r for r in fit.for_model["rows"]}
+    assert codes["position_cap"]["limit"] == 25.0 and codes["position_cap"]["status"] in (
+        "ok",
+        "borderline",
+        "breached",
+    )
+    assert codes["realised_range"]["status"] == "no_data"
+    assert (
+        fit.blocks[0]["type"] == "position_list"
+        and fit.blocks[0]["data"]["variant"] == "compliance"
+    )
     proposal = get_proposal(ctx, GetProposalArgs())
     assert proposal.for_model["status"] == "ready" and proposal.for_model["positions_total"] == 4
     assert {b["type"] for b in proposal.blocks} == {"proposal_summary", "weights_table"}

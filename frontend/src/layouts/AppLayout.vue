@@ -14,7 +14,7 @@ import {
 } from '@tabler/icons-vue'
 import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 
 import { authApi } from '@/api/auth'
 import AddOperationModal from '@/components/AddOperationModal.vue'
@@ -30,6 +30,7 @@ import { fmtDate } from '@/utils/format'
 const auth = useAuthStore()
 const portfolio = usePortfolioStore()
 const router = useRouter()
+const route = useRoute()
 const { t, locale } = useI18n()
 
 const nav = [
@@ -129,7 +130,7 @@ function logout() {
     </div>
   </nav>
 
-  <main class="page">
+  <main class="page" :class="{ 'page-fill': route.name === 'sofia' }">
     <RouterView />
   </main>
 
