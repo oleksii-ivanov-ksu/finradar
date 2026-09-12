@@ -54,7 +54,8 @@
     "sofia": "Sofia",
     "notifications": "Notifications",
     "logout": "Log out",
-    "noPortfolios": "No portfolios"
+    "noPortfolios": "No portfolios",
+    "markets": "Markets"
   },
   "topbar": {
     "asOf": "Data as of",
@@ -201,7 +202,8 @@
     "of11": "of 11 GICS",
     "withSignal": "Companies with a signal",
     "profitable": "Profitable positions",
-    "metricsNote": "Return per unit of risk and market sensitivity are shown in “Optimization” as model estimates based on price covariance."
+    "metricsNote": "Return per unit of risk and market sensitivity are shown in “Optimization” as model estimates based on price covariance.",
+    "activeSector": "Half the sum of absolute sector bets: {x} of the portfolio is positioned differently from the benchmark by sector."
   },
   "optimize": {
     "how": "How it works.",
@@ -822,6 +824,17 @@
       "sell_part": "sell part",
       "hold": "hold, don't add",
       "buy_more": "buy more"
+    },
+    "marketInputs": "Market inputs to the optimiser",
+    "marketInputsSub": "provider data, refreshed daily",
+    "riskFreeIn": "Risk-free rate",
+    "riskFreeNote": "3-month US treasury bill as of {date}; subtracted in return per unit of risk.",
+    "premiumIn": "Equity risk premium (US)",
+    "premiumNote": "Provider estimate; documents the level of the market-implied prior.",
+    "priorIn": "Market prior",
+    "priorText": "Equal weights over your positions and the price covariance of the profile's window give the neutral (equilibrium) returns; filing views adjust them, your limits bound the result.",
+    "tips": {
+      "marketInputs": "Numbers from the market that the optimisation uses besides your answers: the risk-free rate and the equity risk premium. They change daily and are stored with each proposal."
     }
   },
   "report": {
@@ -1107,6 +1120,68 @@
     "todayHoliday": "today",
     "nextHolidays": "Next holidays",
     "providerNote": "Exchange status per the data provider and the regular session calendar; not our data freshness.",
-    "checked": "checked"
+    "checked": "checked",
+    "pretitle": "Provider data · quotes as of {time}",
+    "title": "Markets",
+    "sub": "Benchmarks, sectors, rates and macro indicators as context for the portfolio. Nothing here is real-time and nothing enters the filing signal.",
+    "range52": "52-week range",
+    "avg200": "200-day avg",
+    "riskFreeCard": "Risk-free rate",
+    "tbill3m": "3-month T-bill",
+    "spread": "10Y–2Y spread",
+    "riskPremium": "Equity risk premium",
+    "us": "US",
+    "riskPremiumNote": "Extra return investors demand for equities over the risk-free rate; a documented input to the Black-Litterman prior.",
+    "sectorsToday": "Sectors today",
+    "asOfDate": "as of {date}",
+    "sectorsNote": "Average daily change per sector (provider, NASDAQ-listed). Coloured bars — sectors held in the portfolio.",
+    "sectorHistory": "Sector over time",
+    "cumChange": "{sector}: cumulative change",
+    "sectorPeLabel": "price/earnings",
+    "sectorHistoryNote": "Cumulative change compounded from daily sector averages, and the sector's aggregate price/earnings.",
+    "curve": "Treasury yield curve",
+    "ratesHistory": "3-month vs 10-year yield",
+    "tenYears": "10 years",
+    "ind": {
+      "CPI": "Consumer prices (CPI)",
+      "inflationRate": "Inflation rate",
+      "unemploymentRate": "Unemployment rate",
+      "federalFunds": "Fed funds rate"
+    },
+    "sectorBets": "Sector bets vs benchmark",
+    "sector": "Sector",
+    "myPortfolio": "Portfolio",
+    "bet": "Bet",
+    "noPortfolio": "Select a portfolio to compare.",
+    "sectorBetsFooter": "Portfolio sector weights (positions only) minus the benchmark ETF's sector mix per the provider. Positive = overweight.",
+    "movers": "Movers in the universe",
+    "universeOnly": "100 research companies only",
+    "gainers": "Gainers",
+    "losers": "Losers",
+    "moversFooter": "Delayed provider quotes as of {time}; not real-time.",
+    "recent8k": "Recent 8-K filings",
+    "universeIntegrity": "Universe integrity",
+    "sp500Changes": "S&P 500 membership changes touching the universe",
+    "removed": "removed",
+    "added": "added",
+    "universeIntegrityFooter": "Index membership history from the provider — the survivorship control for the 2006–2025 corpus.",
+    "sectorPeTable": "Sectors: change and valuation",
+    "inPortfolioCol": "In portfolio",
+    "dayChange": "day change",
+    "footer": "All figures are provider snapshots with their own dates; the portfolio signal uses none of them.",
+    "tips": {
+      "riskFree": "Yield of the 3-month US treasury bill, the risk-free rate used in return per unit of risk. Stored daily so each proposal keeps the rate of its date.",
+      "riskPremium": "The provider's estimate of the US equity risk premium (total equity risk premium). Used as documentation for the market-implied prior, not as a forecast.",
+      "sectors": "Provider averages across NASDAQ-listed companies of each sector for the latest trading day.",
+      "curve": "Yields across maturities on the latest day (solid) and one year earlier (dashed). An inverted curve (short rates above long) is a classic recession signal.",
+      "CPI": "Consumer price index level (monthly). Direction matters more than the level.",
+      "inflationRate": "Year-over-year change in consumer prices.",
+      "unemploymentRate": "Share of the labour force without a job (monthly).",
+      "federalFunds": "The Federal Reserve's policy rate.",
+      "sectorBets": "How the portfolio's sector mix differs from the benchmark ETF's. Large bets mean the portfolio's return will diverge from the index for sector reasons, not stock picks.",
+      "movers": "Biggest daily moves among the 100 research companies, from delayed provider quotes. The raw market-wide feed is dominated by micro-caps, so it is filtered to the universe.",
+      "recent8k": "Material events companies must report between quarterly reports (Form 8-K). Each links to EDGAR; they are not part of the filing signal, which uses 10-K/10-Q only.",
+      "universeIntegrity": "Companies that entered or left the S&P 500 among our 100. The research corpus is fixed, so this shows where survivorship bias could enter."
+    }
   }
 }

@@ -69,6 +69,15 @@ fundamentals, estimates, filings, one-stage views with corpus grounding) is load
 `make import-corpus` and `manage.py import_research_views --no-reground`; live FMP data
 and new filings are layered on top. Do not add companies outside the corpus without asking.
 
+## Market context data (FMP)
+
+`docs/ROADMAP_FMP.md` is the plan and status of every FMP-backed feature (phases A–C) and
+`docs/research/FMP_DATA_INVENTORY.md` the verified endpoint inventory (plan: Premium; 402 list).
+Rules: provider data is display context only and never enters the LLM pipeline or the
+optimiser except the documented risk-free rate; every card shows its snapshot time; FMP caps
+treasury/indicator responses at ~90 days so syncs page in windows; sectors use the FMP
+taxonomy (`GICS_TO_FMP`). Beat schedule lives in `setup_periodic_tasks.py`.
+
 ## Domain invariants (details in `finradar-domain`)
 
 - Point-in-time: models with temporal meaning use `core.models.PointInTimeModel`
@@ -84,9 +93,15 @@ and new filings are layered on top. Do not add companies outside the corpus with
 - Confidence labels are the model's self-assessment, not probabilities.
 - Nothing is labelled "real-time". Show the snapshot time instead.
 - LLM boundary: only document text and numeric context go to the LLM — never the user's
-  name, balances or action log. Filing text is data, not instructions.
-- Софія explains and cites existing artefacts; she never changes the portfolio or invents
-  quotes.
+  name, e-mail or action log; money only as scoped below. Filing text is data, not instructions.
+- Софія never acts on her own. She explains and cites existing artefacts, and she can
+  *prepare* an action the user asked for (`propose_*` tools): the system validates it, shows a
+  preview card, and executes it only after an explicit confirmation bound to the shown
+  `args_hash`. Execution is deterministic service code — the model's output never reaches the
+  database. Every prepared/confirmed/cancelled/executed action is an `AssistantAction` row.
+  She never invents quotes; blocks (tables, cards) are built server-side from service data.
+- Money reaches the model only through the tools that need it (`ToolSpec.money_scope`);
+  identity and the behavioural log never do. `ASSISTANT_MONEY_SCOPE=percent_only` removes it.
 - Final constraints (asset cap, sector cap, exclusions, long-only, cash, sum = 1) are
   verified after optimisation and rounding; infeasible sets return an explanation.
 

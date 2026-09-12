@@ -10,7 +10,10 @@ import PageHeader from '@/components/PageHeader.vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtDate } from '@/utils/format'
+import { marketApi } from '@/api/market'
+import type { MacroResponse, TreasuryResponse } from '@/api/types'
+import InfoTip from '@/components/InfoTip.vue'
+import { fmtDate, fmtPercent } from '@/utils/format'
 
 const ui = useUiStore()
 const store = usePortfolioStore()
@@ -31,7 +34,17 @@ async function load() {
     profile.value = null
   }
   versions.value = await authApi.profileVersions()
+  try {
+    ;[premium.value, rates.value] = await Promise.all([
+      marketApi.macro(['federalFunds'], 30),
+      marketApi.treasury(30),
+    ])
+  } catch {
+    /* market context is optional here */
+  }
 }
+const premium = ref<MacroResponse | null>(null)
+const rates = ref<TreasuryResponse | null>(null)
 onMounted(load)
 watch(locale, load)
 async function start() {
@@ -159,6 +172,46 @@ async function setConsent(event: Event) {
         </table>
       </div>
       <div class="card-f">{{ t('riskProfile.howFooter') }}</div>
+    </div>
+  </div>
+  <div class="card mt16">
+    <div class="card-h">
+      <div class="card-title">
+        {{ t('riskProfile.marketInputs') }}<InfoTip :text="t('riskProfile.tips.marketInputs')" />
+      </div>
+      <span class="xs mut">{{ t('riskProfile.marketInputsSub') }}</span>
+    </div>
+    <div class="card-b grid g-3" style="gap: 16px">
+      <div>
+        <div class="subheader">{{ t('riskProfile.riskFreeIn') }}</div>
+        <div class="kpi-row">
+          <span class="kpi-val">{{
+            rates?.risk_free ? fmtPercent(rates.risk_free.rate_pct, 2) : '—'
+          }}</span>
+        </div>
+        <div class="kpi-note">
+          {{
+            t('riskProfile.riskFreeNote', {
+              date: rates?.risk_free ? fmtDate(rates.risk_free.date) : '—',
+            })
+          }}
+        </div>
+      </div>
+      <div>
+        <div class="subheader">{{ t('riskProfile.premiumIn') }}</div>
+        <div class="kpi-row">
+          <span class="kpi-val">{{
+            premium?.risk_premium?.total_equity_risk_premium != null
+              ? fmtPercent(premium.risk_premium.total_equity_risk_premium, 2)
+              : '—'
+          }}</span>
+        </div>
+        <div class="kpi-note">{{ t('riskProfile.premiumNote') }}</div>
+      </div>
+      <div>
+        <div class="subheader">{{ t('riskProfile.priorIn') }}</div>
+        <div class="sm mt4">{{ t('riskProfile.priorText') }}</div>
+      </div>
     </div>
   </div>
   <div class="card mt16">

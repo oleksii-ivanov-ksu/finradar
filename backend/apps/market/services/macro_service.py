@@ -39,25 +39,36 @@ def _day(value: str) -> date:
     return datetime.strptime(value[:10], "%Y-%m-%d").date()
 
 
+def _windows(days: int, size: int = 88):
+    """FMP caps treasury/indicator responses at ~90 days per call: walk back in windows."""
+    end = date.today()
+    start_limit = end - timedelta(days=days)
+    while end > start_limit:
+        start = max(start_limit, end - timedelta(days=size))
+        yield start.isoformat(), end.isoformat()
+        end = start - timedelta(days=1)
+
+
 class MacroService:
     # --- treasury ---------------------------------------------------------------------------
 
     def sync_treasury(self, client: FMPClient, days: int = 60) -> int:
-        end = date.today()
-        start = end - timedelta(days=days)
-        try:
-            rows = client.treasury_rates(start.isoformat(), end.isoformat())
-        except (FMPForbiddenError, FMPEmptyResponseError):
-            return 0
         now = timezone.now()
-        for row in rows:
-            if not row.get("date"):
+        total = 0
+        for start, end in _windows(days):
+            try:
+                rows = client.treasury_rates(start, end)
+            except (FMPForbiddenError, FMPEmptyResponseError):
                 continue
-            TreasuryRate.objects.update_or_create(
-                date=_day(row["date"]),
-                defaults={**{f: row.get(f) for f in TREASURY_FIELDS}, "retrieved_at": now},
-            )
-        return len(rows)
+            for row in rows:
+                if not row.get("date"):
+                    continue
+                TreasuryRate.objects.update_or_create(
+                    date=_day(row["date"]),
+                    defaults={**{f: row.get(f) for f in TREASURY_FIELDS}, "retrieved_at": now},
+                )
+                total += 1
+        return total
 
     @staticmethod
     def risk_free_rate(
@@ -73,24 +84,23 @@ class MacroService:
     # --- indicators -------------------------------------------------------------------------
 
     def sync_indicators(self, client: FMPClient, years: int = 10) -> int:
-        end = date.today()
-        start = end - timedelta(days=365 * years)
         now = timezone.now()
         total = 0
         for name in INDICATORS:
-            try:
-                rows = client.economic_indicator(name, start.isoformat(), end.isoformat())
-            except (FMPForbiddenError, FMPEmptyResponseError):
-                continue
-            for row in rows:
-                if row.get("date") is None or row.get("value") is None:
+            for start, end in _windows(365 * years):
+                try:
+                    rows = client.economic_indicator(name, start, end)
+                except (FMPForbiddenError, FMPEmptyResponseError):
                     continue
-                EconomicIndicator.objects.update_or_create(
-                    name=name,
-                    date=_day(row["date"]),
-                    defaults={"value": float(row["value"]), "retrieved_at": now},
-                )
-                total += 1
+                for row in rows:
+                    if row.get("date") is None or row.get("value") is None:
+                        continue
+                    EconomicIndicator.objects.update_or_create(
+                        name=name,
+                        date=_day(row["date"]),
+                        defaults={"value": float(row["value"]), "retrieved_at": now},
+                    )
+                    total += 1
         return total
 
     def sync_risk_premium(self, client: FMPClient) -> int:

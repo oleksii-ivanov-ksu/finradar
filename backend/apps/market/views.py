@@ -10,8 +10,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.market.models import (
+    BenchmarkSectorWeight,
     EconomicIndicator,
+    IndexMembershipChange,
     Instrument,
+    InstrumentQuote,
     MarketRiskPremium,
     NewsItem,
     SectorSnapshot,
@@ -28,6 +31,7 @@ from apps.market.serializers import (
     InsiderTradeSerializer,
     InstrumentDetailSerializer,
     InstrumentListSerializer,
+    InstrumentQuoteSerializer,
     MetricsSnapshotSerializer,
     NewsItemSerializer,
     PriceBarSerializer,
@@ -358,3 +362,88 @@ class NewsFeedView(APIView):
             rows = rows.filter(instrument__is_tracked=True)
         limit = min(int(request.query_params.get("limit", 30)), 200)
         return Response(NewsItemSerializer(rows[:limit], many=True).data)
+
+
+class MarketsOverviewView(APIView):
+    """One payload for the Markets page: benchmark quotes, universe movers, latest 8-K,
+    benchmark sector mixes and S&P 500 membership changes touching the universe."""
+
+    def get(self, request: Request) -> Response:
+        def build():
+            benchmarks = []
+            for ticker in ("SPY", "QQQ"):
+                quote = (
+                    InstrumentQuote.objects.select_related("instrument")
+                    .filter(instrument__ticker=ticker)
+                    .first()
+                )
+                if quote:
+                    benchmarks.append(
+                        {
+                            "ticker": ticker,
+                            "name": quote.instrument.name,
+                            **InstrumentQuoteSerializer(quote).data,
+                        }
+                    )
+            quotes = list(
+                InstrumentQuote.objects.select_related("instrument")
+                .filter(
+                    instrument__is_tracked=True, instrument__is_etf=False, change_pct__isnull=False
+                )
+                .order_by("-change_pct")
+            )
+
+            def mover(q):
+                return {
+                    "ticker": q.instrument.ticker,
+                    "name": q.instrument.name,
+                    "sector": q.instrument.sector,
+                    "price": str(q.price) if q.price is not None else None,
+                    "change_pct": q.change_pct,
+                    "quote_at": q.quote_at.isoformat() if q.quote_at else None,
+                }
+
+            gainers = [mover(q) for q in quotes[:8]]
+            losers = [mover(q) for q in quotes[-8:][::-1]]
+            weights = {}
+            for row in BenchmarkSectorWeight.objects.select_related("instrument"):
+                weights.setdefault(row.instrument.ticker, []).append(
+                    {"sector": row.sector, "weight_pct": row.weight_pct}
+                )
+            universe = set(
+                Instrument.objects.filter(is_tracked=True, is_etf=False).values_list(
+                    "ticker", flat=True
+                )
+            )
+            membership = [
+                {
+                    "date": r.date.isoformat(),
+                    "symbol": r.symbol,
+                    "added": r.added_security,
+                    "removed_ticker": r.removed_ticker,
+                    "removed": r.removed_security,
+                    "reason": r.reason,
+                }
+                for r in IndexMembershipChange.objects.order_by("-date")[:2000]
+                if r.symbol in universe or r.removed_ticker in universe
+            ][:40]
+            events = CorporateEventSerializer(
+                CalendarService.events(
+                    date.today() - timedelta(days=14), date.today() + timedelta(days=1)
+                )
+                .filter(kind="filing_8k")
+                .order_by("-date")[:12],
+                many=True,
+            ).data
+            quote_at = max((q.quote_at for q in quotes if q.quote_at), default=None)
+            return {
+                "quote_at": quote_at.isoformat() if quote_at else None,
+                "benchmarks": benchmarks,
+                "gainers": gainers,
+                "losers": losers,
+                "benchmark_weights": weights,
+                "membership_changes": membership,
+                "recent_8k": events,
+            }
+
+        return Response(cached(versioned_key("market", "markets-overview"), 300, build))

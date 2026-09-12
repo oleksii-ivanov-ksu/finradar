@@ -4,14 +4,16 @@ import { useI18n } from 'vue-i18n'
 
 import { analysisApi } from '@/api/analysis'
 import { marketApi } from '@/api/market'
-import type { InvestmentView, Portfolio, Valuation } from '@/api/types'
+import type { InvestmentView, MarketsOverview, Portfolio, Valuation } from '@/api/types'
+import InfoTip from '@/components/InfoTip.vue'
+import SegmentedControl from '@/components/SegmentedControl.vue'
 import ApexChart from '@/components/ApexChart.vue'
 import SentimentBadge from '@/components/SentimentBadge.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
 import { useAsync } from '@/composables/useAsync'
 import { usePortfolioStore } from '@/stores/portfolio'
-import { fmtDate, fmtMoney, fmtPercent, noData } from '@/utils/format'
+import { fmtDate, fmtMoney, fmtNumber, fmtPercent, noData } from '@/utils/format'
 
 const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
@@ -20,7 +22,30 @@ const valuation = useAsync<Valuation>(() => store.loadValuation(true) as Promise
 const signals = ref<Record<string, InvestmentView>>({})
 const stats = ref<Record<string, { ret: number; vol: number }>>({})
 
+const benchWeights = ref<MarketsOverview['benchmark_weights']>({})
+const bench = ref<'SPY' | 'QQQ'>('SPY')
+const betRows = computed(() => {
+  const mine = v.value?.by_sector ?? {}
+  const theirs = benchWeights.value[bench.value] ?? []
+  const names = new Set([...Object.keys(mine), ...theirs.map((x) => x.sector)])
+  return [...names]
+    .map((name) => {
+      const p = mine[name] ?? 0
+      const b = theirs.find((x) => x.sector === name)?.weight_pct ?? 0
+      return { name, portfolio: p, benchmark: b, diff: p - b }
+    })
+    .filter((r) => r.portfolio > 0 || r.benchmark > 0.5)
+    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))
+})
+const activeSectorShare = computed(
+  () => betRows.value.reduce((s, r) => s + Math.abs(r.diff), 0) / 2,
+)
 async function load() {
+  try {
+    benchWeights.value = (await marketApi.marketsOverview()).benchmark_weights
+  } catch {
+    benchWeights.value = {}
+  }
   await valuation.run()
   const list = await analysisApi.signals(store.asOfDate)
   signals.value = Object.fromEntries(list.map((s) => [s.ticker, s]))
@@ -167,6 +192,50 @@ const sectorCount = computed(
             />
             <div v-else class="empty">{{ t('analysis.scatterEmpty') }}</div>
           </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">
+            {{ t('market.sectorBets') }}<InfoTip :text="t('market.tips.sectorBets')" />
+          </div>
+          <SegmentedControl
+            v-model="bench"
+            :options="[
+              { value: 'SPY', label: 'S&P 500' },
+              { value: 'QQQ', label: 'NASDAQ 100' },
+            ]"
+          />
+        </div>
+        <div v-if="betRows.length" style="overflow-x: auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>{{ t('market.sector') }}</th>
+                <th class="num">{{ t('market.myPortfolio') }}</th>
+                <th class="num">{{ bench }}</th>
+                <th class="num">{{ t('market.bet') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in betRows" :key="r.name">
+                <td>{{ r.name }}</td>
+                <td class="num">{{ fmtPercent(r.portfolio, 1) }}</td>
+                <td class="num mut">{{ fmtPercent(r.benchmark, 1) }}</td>
+                <td class="num">
+                  <span class="trend" :class="r.diff > 0.5 ? 'up' : r.diff < -0.5 ? 'down' : 'flat'"
+                    >{{ fmtNumber(r.diff, 1, true) }} {{ t('common.pp') }}</span
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="card-b">
+          <div class="empty">{{ noData() }}</div>
+        </div>
+        <div class="card-f">
+          {{ t('analysis.activeSector', { x: fmtPercent(activeSectorShare, 1) }) }}
         </div>
       </div>
       <div class="card">

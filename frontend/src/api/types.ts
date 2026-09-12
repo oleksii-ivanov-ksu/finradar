@@ -558,3 +558,35 @@ export interface NewsItem {
   url: string
   image: string
 }
+
+export interface MarketMover {
+  ticker: string
+  name: string
+  sector: string
+  price: string | null
+  change_pct: number | null
+  quote_at: string | null
+}
+export interface MarketsOverview {
+  quote_at: string | null
+  benchmarks: ({ ticker: string; name: string } & InstrumentQuote)[]
+  gainers: MarketMover[]
+  losers: MarketMover[]
+  benchmark_weights: Record<string, { sector: string; weight_pct: number }[]>
+  membership_changes: {
+    date: string
+    symbol: string
+    added: string
+    removed_ticker: string
+    removed: string
+    reason: string
+  }[]
+  recent_8k: {
+    id: string
+    ticker: string | null
+    kind: string
+    date: string
+    title: string
+    payload: Record<string, string | number | boolean | null>
+  }[]
+}

@@ -12,6 +12,7 @@ import type {
   MacroResponse,
   SectorSnapshot,
   TreasuryResponse,
+  MarketsOverview,
   FinancialMetricRecord,
   InsiderStat,
   InsiderTrade,
@@ -96,5 +97,6 @@ export const marketApi = {
     api
       .get<NewsItem[]>('/market/news/', { params: { tickers: tickers.join(','), limit } })
       .then((r) => r.data),
+  marketsOverview: () => api.get<MarketsOverview>('/market/markets/overview/').then((r) => r.data),
   sectors: () => api.get<{ sectors: string[] }>('/market/sectors/').then((r) => r.data.sectors),
 }
