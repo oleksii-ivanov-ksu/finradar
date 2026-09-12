@@ -54,7 +54,8 @@ class InstrumentService:
         latest_filing = Filing.objects.filter(instrument=OuterRef("pk")).order_by("-filing_date")
         queryset = Instrument.objects.filter(is_active=True)
         if scope == "tracked":
-            queryset = queryset.filter(is_tracked=True)
+            # The screener lists companies only; benchmark ETFs are tracked for prices.
+            queryset = queryset.filter(is_tracked=True, is_etf=False)
         elif scope == "universe":
             universe = InstrumentService.default_universe()
             queryset = queryset.filter(universes=universe) if universe else queryset.none()
