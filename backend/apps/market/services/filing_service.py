@@ -56,18 +56,36 @@ class FilingService:
     # --- discovery -----------------------------------------------------------
 
     def discover_from_fmp(
-        self, instrument: Instrument, client: FMPClient, start: str | None = None
+        self,
+        instrument: Instrument,
+        client: FMPClient,
+        start: str | None = None,
+        *,
+        available_from: datetime | None = None,
     ) -> tuple[list[Filing], str]:
+        """Register filings FMP lists since ``start``.
+
+        ``available_from`` marks a backfill: the system could not have seen those
+        documents before that moment, so ``available_at`` is never earlier than it.
+        """
         try:
             rows = client.sec_filings(instrument.ticker, start=start, form_types=FORM_TYPES)
         except FMPForbiddenError:
             return [], "not covered by the FMP plan"
         except FMPEmptyResponseError:
             return [], ""
-        return self.register_rows(instrument, rows, DataSource.FMP), ""
+        created = self.register_rows(
+            instrument, rows, DataSource.FMP, available_from=available_from
+        )
+        return created, ""
 
     def register_rows(
-        self, instrument: Instrument, rows: list[dict[str, Any]], source: str
+        self,
+        instrument: Instrument,
+        rows: list[dict[str, Any]],
+        source: str,
+        *,
+        available_from: datetime | None = None,
     ) -> list[Filing]:
         """Create ``Filing`` rows (status *discovered*) for rows not seen before."""
         created: list[Filing] = []
@@ -77,6 +95,7 @@ class FilingService:
                 continue
             filing_date = _aware(row["filingDate"]).date()
             accepted = _aware(row.get("acceptedDate")) or _aware(row["filingDate"])
+            available = max(accepted, available_from) if available_from else accepted
             match = _ACCESSION_RE.search(row.get("link") or row["finalLink"])
             filing, was_created = Filing.objects.get_or_create(
                 instrument=instrument,
@@ -88,9 +107,10 @@ class FilingService:
                     "index_url": row.get("link") or "",
                     "document_url": row["finalLink"],
                     "published_at": accepted,
-                    "available_at": accepted,
+                    "available_at": available,
                     "retrieved_at": timezone.now(),
                     "source": source,
+                    "backfilled_at": available_from,
                 },
             )
             if was_created:

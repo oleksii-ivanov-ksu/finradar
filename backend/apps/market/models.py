@@ -156,6 +156,9 @@ class Filing(PointInTimeModel, BaseModel):
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.DISCOVERED)
     error = models.TextField(blank=True)
     source = models.CharField(max_length=16, choices=DataSource.choices)
+    # Set when the filing was loaded after the fact by an operator backfill: its
+    # ``available_at`` is then the backfill moment, not the SEC acceptance date.
+    backfilled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         unique_together = [("instrument", "form", "filing_date")]

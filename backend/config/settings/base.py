@@ -44,6 +44,7 @@ LOCAL_APPS = [
     "apps.portfolios",
     "apps.assistant",
     "apps.research",
+    "apps.ingest",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -184,6 +185,8 @@ CELERY_TASK_ROUTES = {
     "market.prune_news": {"queue": "ingest"},
     "analysis.generate_view_for_filing": {"queue": "ingest"},
     "analysis.backfill_views": {"queue": "ingest"},
+    "ingest.run_backfill": {"queue": "ingest"},
+    "ingest.run_backfill_step": {"queue": "ingest"},
 }
 
 # --- External services (server-side only) ------------------------------------

@@ -47,6 +47,17 @@
   активовано через `market.activate_instrument` (перший перегляд/додавання у портфель).
 - **Гібрид**: `manage.py import_research_corpus` завантажує ціни, звітність і файлінги
   (HTML → MinIO) з корпусу дослідження з `source=research_corpus`.
+- **Backfill після паузи** (`apps/ingest`, Django admin → *Data ingest → Backfill runs*):
+  оператор задає пропущений період, частини даних (`prices, filings, fundamentals,
+  company, macro, calendar, news`) і тікери; `BackfillRun` розкладається на
+  `BackfillStep` (інструмент × частина, ринкові частини, і по одному кроку `view` на кожен
+  новий файлінг — LLM-стадія). Кроки — це і прогрес, і лог (`result`, `error`, `log`,
+  спроби, тривалість); адмін-сторінка оновлюється сама. PIT-правило: файлінги, знайдені
+  backfill-ом, отримують `available_at = started_at` запуску і `Filing.backfilled_at`
+  (SEC-дата лишається у `published_at`), тому історичний знімок за період паузи їх не
+  показує — система їх тоді справді не бачила. Новини провайдер не архівує: частина `news`
+  завжди часткова.
+
 
 ## Конвеєр аналізу (етап 3)
 

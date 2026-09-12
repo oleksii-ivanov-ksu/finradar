@@ -1,0 +1,124 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{% block object-tools-items %}
+  {% if backfill_run %}
+    <li>
+      <form method="post" action="{% url 'admin:ingest_backfillrun_start' backfill_run.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="button" {% if backfill_run.status != "pending" %}disabled{% endif %}>▶ Start</button>
+      </form>
+    </li>
+    <li>
+      <form method="post" action="{% url 'admin:ingest_backfillrun_cancel' backfill_run.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="button" {% if backfill_run.status != "running" %}disabled{% endif %}>■ Cancel</button>
+      </form>
+    </li>
+    <li>
+      <form method="post" action="{% url 'admin:ingest_backfillrun_retry' backfill_run.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="button" {% if backfill_run.status != "done_with_errors" and backfill_run.status != "cancelled" %}disabled{% endif %}>↻ Retry failed</button>
+      </form>
+    </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
+
+{% block after_field_sets %}
+  {% if backfill_run %}
+  <fieldset class="module aligned" id="backfill-progress">
+    <h2>Progress</h2>
+    <div class="form-row">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <progress id="bf-bar" value="{{ backfill_summary.percent }}" max="100" style="width:320px;height:18px"></progress>
+        <strong id="bf-percent">{{ backfill_summary.percent }}%</strong>
+        <span id="bf-status" class="bf-status">{{ backfill_summary.status }}</span>
+        <span id="bf-counts">done {{ backfill_summary.done }} · failed {{ backfill_summary.failed }} · skipped {{ backfill_summary.skipped }} · total {{ backfill_summary.total }}</span>
+        <span id="bf-live" style="color:#888"></span>
+      </div>
+    </div>
+    <div class="form-row">
+      <table id="bf-kinds" style="min-width:420px">
+        <thead><tr><th>Part</th><th>pending</th><th>running</th><th>done</th><th>failed</th><th>skipped</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="form-row">
+      <strong>Active now</strong>
+      <ul id="bf-active" style="margin:4px 0 0 16px"></ul>
+    </div>
+    <div class="form-row">
+      <strong>Failed steps</strong> (latest 50)
+      <table id="bf-failed" style="width:100%">
+        <thead><tr><th>Part</th><th>Target</th><th>Attempts</th><th>Error</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="form-row">
+      <strong>Recent log</strong> (latest 25 finished steps)
+      <table id="bf-recent" style="width:100%">
+        <thead><tr><th>Finished</th><th>Part</th><th>Target</th><th>Status</th><th>Seconds</th><th>Result</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </fieldset>
+  <style>
+    .bf-status { padding: 2px 8px; border-radius: 10px; background: #eee; font-weight: 600; }
+    .bf-status.running { background: #ffe9a8; }
+    .bf-status.done { background: #cdeccd; }
+    .bf-status.done_with_errors, .bf-status.cancelled { background: #f7c9c9; }
+    #backfill-progress td, #backfill-progress th { padding: 3px 8px; font-size: 12px; vertical-align: top; }
+    #backfill-progress td.err { color: #b00; white-space: pre-wrap; }
+    #backfill-progress td.res { font-family: monospace; white-space: pre-wrap; }
+  </style>
+  <script>
+    (function () {
+      const url = "{% url 'admin:ingest_backfillrun_progress' backfill_run.pk %}";
+      const KINDS = ["prices", "filings", "view", "fundamentals", "company", "news", "macro", "calendar"];
+      const STATES = ["pending", "running", "done", "failed", "skipped"];
+      const el = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+      function render(d) {
+        el("bf-bar").value = d.percent;
+        el("bf-percent").textContent = d.percent + "%";
+        const st = el("bf-status"); st.textContent = d.status; st.className = "bf-status " + d.status;
+        el("bf-counts").textContent = `done ${d.done} · failed ${d.failed} · skipped ${d.skipped} · total ${d.total}`;
+        el("bf-kinds").querySelector("tbody").innerHTML = KINDS
+          .filter((k) => d.by_kind[k])
+          .map((k) => {
+            const row = d.by_kind[k];
+            const running = (row.running || 0) + (row.retrying || 0);
+            return `<tr><td>${k}</td><td>${row.pending || 0}</td><td>${running}</td><td>${row.done || 0}</td><td>${row.failed || 0}</td><td>${row.skipped || 0}</td></tr>`;
+          }).join("");
+        el("bf-active").innerHTML = d.active.length
+          ? d.active.map((a) => `<li>${esc(a)}</li>`).join("")
+          : "<li style='color:#888'>nothing running</li>";
+        el("bf-failed").querySelector("tbody").innerHTML = d.failed_steps
+          .map((s) => `<tr><td>${s.kind}</td><td>${esc(s.target)}</td><td>${s.attempts}</td><td class="err">${esc(s.error)}</td></tr>`)
+          .join("") || "<tr><td colspan='4' style='color:#888'>none</td></tr>";
+        el("bf-recent").querySelector("tbody").innerHTML = d.recent
+          .map((s) => `<tr><td>${esc((s.finished_at || "").replace("T", " ").slice(0, 19))}</td><td>${s.kind}</td><td>${esc(s.target)}</td><td>${s.status}</td><td>${s.seconds ?? ""}</td><td class="res">${esc(JSON.stringify(s.result))}</td></tr>`)
+          .join("") || "<tr><td colspan='6' style='color:#888'>none yet</td></tr>";
+        return d.status === "running" || d.status === "pending";
+      }
+
+      async function tick() {
+        try {
+          const r = await fetch(url, { credentials: "same-origin" });
+          const d = await r.json();
+          const again = render(d);
+          el("bf-live").textContent = "updated " + new Date().toLocaleTimeString();
+          if (again) setTimeout(tick, 5000);
+        } catch (e) {
+          el("bf-live").textContent = "progress unavailable: " + e;
+          setTimeout(tick, 15000);
+        }
+      }
+      tick();
+    })();
+  </script>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
