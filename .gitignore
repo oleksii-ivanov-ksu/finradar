@@ -33,3 +33,6 @@ frontend/.vite/
 
 # Claude local
 .claude/settings.local.json
+
+# Local deploy helper (server address inside)
+/deploy.sh

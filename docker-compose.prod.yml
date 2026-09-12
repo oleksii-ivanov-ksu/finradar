@@ -1,0 +1,56 @@
+# Production overrides: `docker compose -f docker-compose.yml -f docker-compose.prod.yml …`
+# Code is baked into the images (no source bind mounts), gunicorn instead of runserver,
+# nothing is published to the host except the API on 127.0.0.1:8000 (nginx proxies it),
+# and the frontend service becomes a one-shot `vite build` into ./frontend/dist that nginx serves.
+# See docs/DEPLOY.md.
+
+x-prod-backend: &prod-backend
+  image: finradar-backend:latest # one image shared by backend, workers and beat
+  restart: unless-stopped
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.production
+  volumes: !override
+    - ./backend/staticfiles:/app/backend/staticfiles
+
+services:
+  db:
+    restart: unless-stopped
+    ports: !override []
+
+  redis:
+    restart: unless-stopped
+    ports: !override []
+
+  minio:
+    restart: unless-stopped
+    ports: !override []
+
+  backend:
+    <<: *prod-backend
+    command: >
+      gunicorn config.wsgi:application
+      --bind 0.0.0.0:8000 --workers 3 --threads 2 --timeout 120
+      --access-logfile - --error-logfile -
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    <<: *prod-backend
+
+  worker-ingest:
+    <<: *prod-backend
+
+  beat:
+    <<: *prod-backend
+
+  frontend:
+    # one-shot build; run with `docker compose … run --rm frontend`
+    command: npm run build
+    restart: "no"
+    ports: !override []
+    volumes: !override
+      - ./frontend/dist:/app/dist
+    environment:
+      VITE_LANDING_HOST: ${VITE_LANDING_HOST:-}
+      VITE_APP_ORIGIN: ${VITE_APP_ORIGIN:-}
+    depends_on: !override []
