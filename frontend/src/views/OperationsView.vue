@@ -4,8 +4,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
+import { authApi } from '@/api/auth'
 import { portfoliosApi } from '@/api/portfolios'
 import type { Transaction, TransactionKind } from '@/api/types'
+import AllocationBar from '@/components/AllocationBar.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import ScrollTable from '@/components/ScrollTable.vue'
@@ -13,7 +15,7 @@ import StateBlock from '@/components/StateBlock.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtDate, fmtMoney, fmtNumber, fmtPercent } from '@/utils/format'
+import { fmtDate, fmtMoney, fmtNumber } from '@/utils/format'
 
 const store = usePortfolioStore()
 const ui = useUiStore()
@@ -63,7 +65,11 @@ watch(() => [store.selected?.id, ui.operationsVersion], reload)
 const total = computed(() => Number(store.valuation?.total_value ?? 0))
 const cash = computed(() => Number(store.valuation?.cash ?? store.selected?.cash ?? 0))
 const invested = computed(() => Number(store.valuation?.market_value ?? 0))
-const share = (x: number) => (total.value > 0 ? fmtPercent((x / total.value) * 100, 1) : '—')
+const minCashPct = ref<number | null>(null)
+authApi
+  .profile()
+  .then((p) => (minCashPct.value = Number(p.min_cash_weight) * 100))
+  .catch(() => (minCashPct.value = null))
 const kindCls: Record<TransactionKind, string> = {
   buy: 'b-azure',
   sell: 'b-orange',
@@ -107,16 +113,23 @@ const kindCls: Record<TransactionKind, string> = {
     </template>
   </PageHeader>
   <div class="grid g-4" style="margin-bottom: 12px">
-    <KpiCard
-      :label="t('operations.cashNowKpi')"
-      :value="fmtMoney(store.valuation ? cash : null)"
-      :note="t('operations.ofPortfolio', { share: share(cash) })"
-    />
-    <KpiCard
-      :label="t('operations.investedKpi')"
-      :value="fmtMoney(store.valuation ? invested : null)"
-      :note="t('operations.ofPortfolio', { share: share(invested) })"
-    />
+    <div class="card kpi" style="grid-column: span 2">
+      <div class="card-b">
+        <div class="row-sb">
+          <span class="subheader">{{ t('operations.allocation') }}</span>
+          <span class="xs mut">{{ fmtMoney(store.valuation ? total : null) }}</span>
+        </div>
+        <AllocationBar
+          class="mt8"
+          :invested="invested"
+          :cash="cash"
+          :invested-label="t('operations.investedKpi')"
+          :cash-label="t('operations.cashNowKpi')"
+          :min-cash-pct="minCashPct"
+          :min-cash-label="t('portfolio.kpi.minCash')"
+        />
+      </div>
+    </div>
     <KpiCard
       :label="t('operations.deposited')"
       :value="fmtMoney(summary?.deposited)"

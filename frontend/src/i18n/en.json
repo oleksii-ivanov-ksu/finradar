@@ -114,7 +114,8 @@
       "expectedPreview": "Per the latest computed proposal (not accepted yet)",
       "expectedRealised": "Annualised return of the portfolio over the last year",
       "inPositions": "in positions",
-      "cash": "cash"
+      "cash": "cash",
+      "minCash": "profile minimum"
     },
     "chart": {
       "title": "Portfolio vs benchmark",
@@ -508,9 +509,9 @@
     "cashNow": "Cash now → after",
     "cashNowKpi": "Cash",
     "investedKpi": "In positions",
-    "ofPortfolio": "{share} of the portfolio",
     "withdrawnNote": "withdrawn {v}",
-    "feesNote": "fees {fees} · {n} operations this year"
+    "feesNote": "fees {fees} · {n} operations this year",
+    "allocation": "Positions vs cash"
   },
   "calendar": {
     "pretitle": "provider calendar data",

@@ -19,6 +19,7 @@ import type {
   Valuation,
 } from '@/api/types'
 import ApexChart from '@/components/ApexChart.vue'
+import AllocationBar from '@/components/AllocationBar.vue'
 import KpiCard from '@/components/KpiCard.vue'
 import NewsCard from '@/components/NewsCard.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
@@ -260,15 +261,17 @@ const donutOptions = computed(() => ({
     ...(cashShare.value >= 0.05 ? [t('portfolio.kpi.cash')] : []),
   ],
   colors: [
-    '#206bc4',
-    '#4299e1',
-    '#0ca678',
-    '#f59f00',
-    '#ae3ec9',
-    '#667382',
-    '#f76707',
-    '#2fb344',
-    '#b0b8c4',
+    ...[
+      '#206bc4',
+      '#4299e1',
+      '#0ca678',
+      '#f59f00',
+      '#ae3ec9',
+      '#667382',
+      '#f76707',
+      '#2fb344',
+    ].slice(0, sectors.value.length),
+    ...(cashShare.value >= 0.05 ? ['#b0b8c4'] : []),
   ],
   legend: { position: 'bottom', fontSize: '12px' },
   plotOptions: { pie: { donut: { size: '72%' } } },
@@ -291,13 +294,7 @@ const donutOptions = computed(() => ({
     >
       <template #note
         ><span v-if="v"
-          >{{ t('portfolio.kpi.inPositions') }} {{ fmtMoney(Number(v.market_value)) }} ·
-          {{ t('portfolio.kpi.cash') }} {{ fmtMoney(Number(v.cash)) }} ({{
-            fmtPercent(
-              Number(v.total_value) ? (Number(v.cash) / Number(v.total_value)) * 100 : null,
-              1,
-            )
-          }}) · {{ t('portfolio.kpi.pnl') }}
+          >{{ t('portfolio.kpi.pnl') }}
           <b :class="cls(Number(v.pnl))"
             >{{ Number(v.pnl) >= 0 ? '+' : '' }}{{ fmtMoney(Number(v.pnl)) }} ({{
               fmtPercent(v.pnl_pct, 1, true)
@@ -305,6 +302,17 @@ const donutOptions = computed(() => ({
           ></span
         ></template
       >
+      <AllocationBar
+        v-if="v"
+        class="mt8"
+        compact
+        :invested="Number(v.market_value)"
+        :cash="Number(v.cash)"
+        :invested-label="t('portfolio.kpi.inPositions')"
+        :cash-label="t('portfolio.kpi.cash')"
+        :min-cash-pct="profile ? Number(profile.min_cash_weight) * 100 : null"
+        :min-cash-label="t('portfolio.kpi.minCash')"
+      />
     </KpiCard>
     <KpiCard
       :label="t('portfolio.kpi.ytd')"

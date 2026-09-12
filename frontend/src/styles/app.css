@@ -1389,3 +1389,66 @@ button.lnk:hover {
   max-height: 60vh;
   overflow: auto;
 }
+
+/* ---- allocation bar (positions vs cash) --------------------------------------------- */
+.alloc-bar {
+  position: relative;
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: visible;
+  background: var(--bg);
+}
+.alloc-bar i {
+  display: block;
+  height: 100%;
+}
+.alloc-bar i:first-child {
+  border-radius: 5px 0 0 5px;
+}
+.alloc-bar i:last-of-type {
+  border-radius: 0 5px 5px 0;
+}
+.alloc-inv {
+  background: var(--primary);
+}
+.alloc-cash {
+  background: #2fb344;
+}
+.alloc-cash.low {
+  background: #f59f00;
+}
+.alloc-min {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 16px;
+  background: #1d273b;
+  border-radius: 1px;
+}
+.alloc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+.alloc-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.alloc-item .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  align-self: center;
+}
+.alloc-name {
+  color: var(--muted);
+}
+.alloc.compact .alloc-legend {
+  font-size: 12px;
+  margin-top: 6px;
+}
