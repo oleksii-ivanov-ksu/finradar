@@ -19,7 +19,6 @@ const props = defineProps<{ open: boolean; portfolioId: string; proposal: Propos
 const emit = defineEmits<{
   close: []
   applied: [proposal: Proposal, plan: ApplyPlan]
-  targetOnly: []
   reject: []
 }>()
 const { t, locale } = useI18n()
@@ -192,19 +191,6 @@ async function confirm() {
             }}</b>
           </div>
         </div>
-        <div class="alert mt12">
-          <div class="xs">
-            <div>
-              {{
-                t('optimize.applyModal.noteLastClose', {
-                  dates: plan.price_dates.map(fmtDate).join(', '),
-                })
-              }}
-            </div>
-            <div>{{ t('optimize.applyModal.noteFractional') }}</div>
-            <div>{{ t('optimize.applyModal.noteAppendOnly') }}</div>
-          </div>
-        </div>
       </template>
 
       <template v-else>
@@ -259,9 +245,6 @@ async function confirm() {
       <template v-if="step === 1">
         <button type="button" class="btn" :disabled="busy" @click="emit('reject')">
           {{ t('optimize.reject') }}
-        </button>
-        <button type="button" class="btn" :disabled="busy" @click="emit('targetOnly')">
-          {{ t('optimize.applyModal.targetOnly') }}
         </button>
         <button
           type="button"
