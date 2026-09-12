@@ -15,10 +15,6 @@ import type {
 } from '@/api/types'
 
 export const authApi = {
-  register: (email: string, password: string, display_name = '') =>
-    axios
-      .post<AuthPayload>('/api/auth/register/', { email, password, display_name })
-      .then((r) => r.data),
   demo: () => axios.post<AuthPayload>('/api/auth/demo/').then((r) => r.data),
   me: () => api.get<User>('/auth/me/').then((r) => r.data),
   updateMe: (patch: Partial<Pick<User, 'display_name' | 'research_consent' | 'language'>>) =>

@@ -4,6 +4,8 @@ import {
   IconBook2,
   IconChartPie,
   IconFileSearch,
+  IconMail,
+  IconMailForward,
   IconMessageChatbot,
   IconShieldCheck,
   IconSparkles,
@@ -14,6 +16,7 @@ import { RouterLink } from 'vue-router'
 
 import AppEntryLink from '@/components/AppEntryLink.vue'
 import { useScreenshots } from '@/composables/useScreenshots'
+import { CONTACT_EMAIL } from '@/hosts'
 import { useAuthStore } from '@/stores/auth'
 
 interface Step {
@@ -25,8 +28,6 @@ interface Feature {
   title: string
   text: string
 }
-
-const CONTACT_EMAIL = 'oleksii.ivanov@university.kherson.ua'
 
 const auth = useAuthStore()
 const { t, tm, rt } = useI18n()
@@ -157,10 +158,21 @@ const trust = computed(() => (tm('landing.trust.items') as string[]).map((s) => 
     <div class="card-b">
       <div class="card-title">{{ t('landing.research.title') }}</div>
       <p class="sm">{{ t('landing.research.text') }}</p>
-      <p class="sm mut">
-        {{ t('landing.research.contact') }}
-        <a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a>
-      </p>
+      <div class="landing-access">
+        <div class="landing-icon"><IconMailForward :size="20" /></div>
+        <div>
+          <div class="card-title">{{ t('landing.access.title') }}</div>
+          <p class="sm">{{ t('landing.access.text') }}</p>
+          <a
+            :href="`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t('landing.access.subject'))}`"
+            class="btn btn-sm"
+            style="text-decoration: none"
+          >
+            <IconMail class="ic sm" :size="16" />
+            {{ CONTACT_EMAIL }}
+          </a>
+        </div>
+      </div>
       <div class="hero-cta">
         <AppEntryLink>
           <span class="btn btn-primary">

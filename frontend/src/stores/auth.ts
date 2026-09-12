@@ -51,10 +51,6 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function register(email: string, password: string, displayName: string) {
-    applyPayload(await authApi.register(email, password, displayName))
-  }
-
   async function demoLogin() {
     applyPayload(await authApi.demo())
   }
@@ -93,7 +89,6 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     initials,
     login,
-    register,
     demoLogin,
     loadUser,
     refresh,

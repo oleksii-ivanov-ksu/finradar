@@ -16,3 +16,6 @@ export const isLandingHost =
 export function appUrl(path: string): string {
   return isLandingHost && APP_ORIGIN ? `${APP_ORIGIN}${path}` : path
 }
+
+/** Author's contact: accounts are issued on request, questions go here too. */
+export const CONTACT_EMAIL = 'oleksii.ivanov@university.kherson.ua'

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { errorMessage } from '@/api/errors'
+import { CONTACT_EMAIL } from '@/hosts'
 import { setLocale, type Locale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
@@ -11,10 +12,8 @@ const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 const { t, locale } = useI18n()
-const mode = ref<'login' | 'register'>('login')
 const email = ref('')
 const password = ref('')
-const displayName = ref('')
 const error = ref<string | null>(null)
 const busy = ref(false)
 
@@ -25,12 +24,10 @@ async function submit() {
   busy.value = true
   error.value = null
   try {
-    if (mode.value === 'login') {
-      if (!(await auth.login(email.value, password.value))) {
-        error.value = t('auth.loginFailed')
-        return
-      }
-    } else await auth.register(email.value, password.value, displayName.value)
+    if (!(await auth.login(email.value, password.value))) {
+      error.value = t('auth.loginFailed')
+      return
+    }
     done()
   } catch (e) {
     error.value = errorMessage(e)
@@ -69,13 +66,9 @@ async function demo() {
     </div>
     <form class="card" @submit.prevent="submit">
       <div class="card-h">
-        <div class="card-title">{{ mode === 'login' ? t('auth.signIn') : t('auth.register') }}</div>
+        <div class="card-title">{{ t('auth.signIn') }}</div>
       </div>
       <div class="card-b">
-        <div v-if="mode === 'register'" class="field">
-          <label for="name">{{ t('auth.name') }}</label
-          ><input id="name" v-model="displayName" type="text" />
-        </div>
         <div class="field">
           <label for="email">{{ t('auth.email') }}</label
           ><input id="email" v-model="email" type="email" required autocomplete="email" />
@@ -100,7 +93,7 @@ async function demo() {
           style="width: 100%; justify-content: center"
           :disabled="busy"
         >
-          {{ mode === 'login' ? t('auth.signIn') : t('auth.register') }}
+          {{ t('auth.signIn') }}
         </button>
         <button
           type="button"
@@ -112,11 +105,12 @@ async function demo() {
           {{ t('auth.demo') }}
         </button>
       </div>
-      <div class="card-f row-sb">
-        <button type="button" class="lnk" @click="mode = mode === 'login' ? 'register' : 'login'">
-          {{ mode === 'login' ? t('auth.noAccount') : t('auth.haveAccount') }}
-        </button>
-        <span class="xs mut">{{ t('auth.demoNote') }}</span>
+      <div class="card-f">
+        <div class="sm">
+          {{ t('auth.noAccount') }}
+          <a :href="`mailto:${CONTACT_EMAIL}?subject=FinRadar%20account`">{{ CONTACT_EMAIL }}</a>
+        </div>
+        <div class="xs mut mt4">{{ t('auth.demoNote') }}</div>
       </div>
     </form>
     <div class="login-links xs mut">

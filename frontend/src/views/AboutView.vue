@@ -7,6 +7,7 @@ import { RouterLink } from 'vue-router'
 import AppEntryLink from '@/components/AppEntryLink.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useScreenshots } from '@/composables/useScreenshots'
+import { CONTACT_EMAIL } from '@/hosts'
 import { useAuthStore } from '@/stores/auth'
 
 interface Step {
@@ -20,7 +21,6 @@ interface Feature {
   bullets: string[]
 }
 
-const CONTACT_EMAIL = 'oleksii.ivanov@university.kherson.ua'
 const SUPERVISOR_URL =
   'https://kspu.edu/About/Faculty/FPhysMathemInformatics/ChairInformatics/Staff/KobetzVN?culture=uk'
 
