@@ -207,6 +207,9 @@ ASSISTANT_MONEY_SCOPE = env("ASSISTANT_MONEY_SCOPE", default="scoped")
 ASSISTANT_RATE_PER_MINUTE = env.int("ASSISTANT_RATE_PER_MINUTE", default=5)
 ASSISTANT_RATE_PER_WEEK = env.int("ASSISTANT_RATE_PER_WEEK", default=100)
 RESEARCH_DATA_DIR = Path("/research-data")
+# Accounts are issued by the author on request during the research phase; self-registration
+# stays available for local development and tests only.
+USERS_SELF_REGISTRATION = env.bool("USERS_SELF_REGISTRATION", default=False)
 
 # --- Logging (never log secrets; see core.logging_filters) -------------------
 # Console always (Docker captures it). In production LOG_DIR names a bind-mounted directory

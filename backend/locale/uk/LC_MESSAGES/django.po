@@ -745,3 +745,6 @@ msgstr "Портфель не знайдено."
 
 msgid "Not enough price history for the illustration."
 msgstr "Недостатньо історії цін для ілюстрації."
+
+msgid "Self-registration is disabled. Accounts are issued on request."
+msgstr "Самостійна реєстрація вимкнена. Облікові записи видаються за запитом."

@@ -1,5 +1,6 @@
 from dataclasses import asdict
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db.models import Count
 from django.utils.translation import gettext as _
@@ -45,6 +46,11 @@ class RegisterView(APIView):
     authentication_classes: list = []
 
     def post(self, request: Request) -> Response:
+        if not settings.USERS_SELF_REGISTRATION:
+            return Response(
+                {"detail": _("Self-registration is disabled. Accounts are issued on request.")},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         output = RegisterUserUseCase().execute(RegisterUserInput(**serializer.validated_data))

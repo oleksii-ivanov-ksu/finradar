@@ -1,4 +1,5 @@
 import pytest
+from django.test import override_settings
 from django.urls import reverse
 
 from apps.market.tests.factories import InstrumentFactory
@@ -9,6 +10,14 @@ from apps.users.use_cases.create_demo_user import DEMO_ANSWERS
 pytestmark = pytest.mark.django_db
 
 
+def test_register_is_disabled_by_default(api_client):
+    response = api_client.post(
+        reverse("users:register"), {"email": "new@example.com", "password": "Str0ngPassw0rd!"}
+    )
+    assert response.status_code == 403 and not User.objects.filter(email="new@example.com")
+
+
+@override_settings(USERS_SELF_REGISTRATION=True)
 def test_register_and_me(api_client):
     response = api_client.post(
         reverse("users:register"),
