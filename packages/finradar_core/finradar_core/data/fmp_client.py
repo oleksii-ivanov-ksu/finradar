@@ -474,6 +474,17 @@ class FMPClient:
     def press_releases(self, symbol: str, limit: int = 30) -> list[dict[str, Any]]:
         return list(self.get("/news/press-releases", {"symbols": symbol, "limit": limit}))
 
+    def stock_news_latest(self, page: int = 0, limit: int = 250) -> list[dict[str, Any]]:
+        """Market-wide stock news, newest first (paged)."""
+        return list(self.get("/news/stock-latest", {"page": page, "limit": limit}))
+
+    def press_releases_latest(self, page: int = 0, limit: int = 250) -> list[dict[str, Any]]:
+        return list(self.get("/news/press-releases-latest", {"page": page, "limit": limit}))
+
+    def general_news_latest(self, page: int = 0, limit: int = 100) -> list[dict[str, Any]]:
+        """General market/economy headlines (no symbol)."""
+        return list(self.get("/news/general-latest", {"page": page, "limit": limit}))
+
     def stock_peers(self, symbol: str) -> list[dict[str, Any]]:
         return list(self.get("/stock-peers", {"symbol": symbol}))
 

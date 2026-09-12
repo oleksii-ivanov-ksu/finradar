@@ -550,6 +550,7 @@ class NewsItem(BaseModel):
     class Kind(models.TextChoices):
         PRESS = "press", "Press release"
         NEWS = "news", "News"
+        GENERAL = "general", "General market news"
 
     instrument = models.ForeignKey(
         Instrument, on_delete=models.CASCADE, related_name="news", null=True, blank=True

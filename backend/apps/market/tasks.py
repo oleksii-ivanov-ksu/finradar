@@ -17,6 +17,7 @@ from apps.market.services import (
     InstrumentService,
     MacroService,
     MarketHoursService,
+    NewsService,
     PriceService,
     QuoteService,
     UniverseHygieneService,
@@ -274,3 +275,16 @@ def sync_company_data_all(parts: str = "all") -> int:
         sync_company_data.delay(str(instrument.id), parts)
         count += 1
     return count
+
+
+@shared_task(name="market.sync_news_latest", bind=True, max_retries=2, autoretry_for=RETRYABLE)
+def sync_news_latest(self) -> dict[str, int]:
+    """Every 15 minutes: newest market-wide headlines filtered to the universe + general news."""
+    result = NewsService().sync_latest(get_fmp_client())
+    bump("market")
+    return result
+
+
+@shared_task(name="market.prune_news")
+def prune_news() -> int:
+    return NewsService.prune()

@@ -55,7 +55,8 @@
     "notifications": "Notifications",
     "logout": "Log out",
     "noPortfolios": "No portfolios",
-    "markets": "Markets"
+    "markets": "Markets",
+    "news": "News"
   },
   "topbar": {
     "asOf": "Data as of",
@@ -1182,6 +1183,41 @@
       "movers": "Biggest daily moves among the 100 research companies, from delayed provider quotes. The raw market-wide feed is dominated by micro-caps, so it is filtered to the universe.",
       "recent8k": "Material events companies must report between quarterly reports (Form 8-K). Each links to EDGAR; they are not part of the filing signal, which uses 10-K/10-Q only.",
       "universeIntegrity": "Companies that entered or left the S&P 500 among our 100. The research corpus is fixed, so this shows where survivorship bias could enter."
+    }
+  },
+  "search": {
+    "label": "Search companies",
+    "placeholder": "Search a company (ticker or name)…",
+    "noResults": "Nothing found in the universe."
+  },
+  "news": {
+    "title": "News",
+    "pretitle": "Provider headlines · latest {time}",
+    "pretitleEmpty": "Provider headlines",
+    "sub": "Press releases and news for the 100 research companies plus general market headlines. Titles, images and links only — the full article opens at the source. Not part of the filing signal.",
+    "search": "Search headlines…",
+    "myPortfolio": "My portfolio",
+    "ticker": "Company",
+    "anyCompany": "Any company",
+    "d1": "24 h",
+    "d7": "7 days",
+    "d30": "30 days",
+    "found": "{n} headlines",
+    "empty": "No headlines match. Try a wider period.",
+    "more": "Load more",
+    "readFull": "Read the full article",
+    "kinds": {
+      "press": "press release",
+      "news": "news",
+      "general": "market"
+    },
+    "related": "Related news",
+    "allRelated": "All portfolio news →",
+    "noneRelated": "No headlines about your positions in the last 7 days.",
+    "relatedFooter": "Latest headlines about the companies you hold (provider). Not part of the filing signal.",
+    "footer": "Headlines refresh every 15 minutes from the data provider; company archives go back 180 days, market headlines 30 days.",
+    "tips": {
+      "feed": "Company headlines are matched by ticker to the 100 research companies; market headlines have no company. Article text is never stored — follow the link to read at the source."
     }
   }
 }

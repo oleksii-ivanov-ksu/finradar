@@ -550,7 +550,7 @@ export interface InsiderStat {
 }
 export interface NewsItem {
   ticker: string | null
-  kind: 'press' | 'news'
+  kind: 'press' | 'news' | 'general'
   published_at: string
   publisher: string
   site: string
@@ -589,4 +589,10 @@ export interface MarketsOverview {
     title: string
     payload: Record<string, string | number | boolean | null>
   }[]
+}
+
+export interface NewsFeed {
+  count: number
+  latest_at: string | null
+  results: NewsItem[]
 }

@@ -3,7 +3,9 @@
 import json
 from datetime import date, timedelta
 
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import generics
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -351,17 +353,47 @@ class InstrumentNewsView(APIView):
 
 
 class NewsFeedView(APIView):
-    """``?tickers=A,B&limit=30`` — latest headlines across the given (or all tracked) companies."""
+    """``?tickers=A,B&kind=press|news|general|company&q=text&days=7&page=0&limit=40``.
+
+    ``kind=company`` = press + news for tracked companies. Returns ``{count, results,
+    latest_at}`` — headline, publisher and link only (article bodies are never stored).
+    """
 
     def get(self, request: Request) -> Response:
+        params = request.query_params
         rows = NewsItem.objects.select_related("instrument").order_by("-published_at")
-        tickers = [t for t in request.query_params.get("tickers", "").upper().split(",") if t]
+        tickers = [t for t in params.get("tickers", "").upper().split(",") if t]
+        kind = params.get("kind", "")
         if tickers:
             rows = rows.filter(instrument__ticker__in=tickers)
+        elif kind == "general":
+            rows = rows.filter(kind="general")
+        elif kind in ("press", "news"):
+            rows = rows.filter(kind=kind, instrument__is_tracked=True)
+        elif kind == "company":
+            rows = rows.filter(kind__in=("press", "news"), instrument__is_tracked=True)
         else:
-            rows = rows.filter(instrument__is_tracked=True)
-        limit = min(int(request.query_params.get("limit", 30)), 200)
-        return Response(NewsItemSerializer(rows[:limit], many=True).data)
+            rows = rows.filter(Q(instrument__is_tracked=True) | Q(kind="general"))
+        if kind in ("press", "news") and tickers:
+            rows = rows.filter(kind=kind)
+        if params.get("q"):
+            rows = rows.filter(title__icontains=params["q"][:80])
+        days = int(params.get("days", 0) or 0)
+        if days:
+            rows = rows.filter(published_at__gte=timezone.now() - timedelta(days=days))
+        limit = min(int(params.get("limit", 40)), 200)
+        page = max(int(params.get("page", 0)), 0)
+        count = rows.count()
+        latest = rows.first()
+        return Response(
+            {
+                "count": count,
+                "latest_at": latest.published_at.isoformat() if latest else None,
+                "results": NewsItemSerializer(
+                    rows[page * limit : (page + 1) * limit], many=True
+                ).data,
+            }
+        )
 
 
 class MarketsOverviewView(APIView):

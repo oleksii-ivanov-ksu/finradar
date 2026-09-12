@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {
   IconBriefcase,
-  IconBuilding,
   IconCalendar,
   IconChartBar,
+  IconNews,
   IconClock,
   IconHome,
   IconList,
@@ -18,6 +18,7 @@ import { RouterLink, RouterView, useRouter } from 'vue-router'
 
 import { authApi } from '@/api/auth'
 import AddOperationModal from '@/components/AddOperationModal.vue'
+import GlobalSearch from '@/components/GlobalSearch.vue'
 import MarketChip from '@/components/MarketChip.vue'
 import NotificationsMenu from '@/components/NotificationsMenu.vue'
 import ToastStack from '@/components/ToastStack.vue'
@@ -38,7 +39,7 @@ const nav = [
   { name: 'operations', key: 'nav.operations', icon: IconList },
   { name: 'calendar', key: 'nav.calendar', icon: IconCalendar },
   { name: 'markets', key: 'nav.markets', icon: IconChartBar },
-  { name: 'company', key: 'nav.company', icon: IconBuilding },
+  { name: 'news', key: 'nav.news', icon: IconNews },
   { name: 'risk-profile', key: 'nav.riskProfile', icon: IconShield },
   { name: 'sofia', key: 'nav.sofia', icon: IconSparkles },
 ]
@@ -79,7 +80,7 @@ function logout() {
         <div class="brand-mark">{{ locale === 'uk' ? 'ФР' : 'FR' }}</div>
         <div>{{ locale === 'uk' ? 'ФінРадар' : 'FinRadar' }}</div>
       </RouterLink>
-      <div class="tb-spacer"></div>
+      <div class="tb-spacer"><GlobalSearch /></div>
       <div class="pf-select">
         <IconBriefcase class="ic sm" :size="16" />
         <select
@@ -105,9 +106,6 @@ function logout() {
           UK
         </button>
       </div>
-      <RouterLink :to="{ name: 'sofia' }" class="btn-sofia" style="text-decoration: none">
-        <IconSparkles class="ic sm" :size="16" />{{ t('nav.sofia') }}
-      </RouterLink>
       <NotificationsMenu />
       <div class="avatar" :title="auth.user?.email">{{ auth.initials }}</div>
       <button type="button" class="icon-btn" :aria-label="t('nav.logout')" @click="logout">

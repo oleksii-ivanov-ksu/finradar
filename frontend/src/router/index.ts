@@ -31,6 +31,7 @@ const router = createRouter({
         { path: 'calendar', name: 'calendar', component: () => import('@/views/CalendarView.vue') },
         { path: 'sofia', name: 'sofia', component: () => import('@/views/SofiaView.vue') },
         { path: 'markets', name: 'markets', component: () => import('@/views/MarketsView.vue') },
+        { path: 'news', name: 'news', component: () => import('@/views/NewsView.vue') },
         {
           path: 'company/:ticker?',
           name: 'company',

@@ -13,6 +13,7 @@ import type {
   SectorSnapshot,
   TreasuryResponse,
   MarketsOverview,
+  NewsFeed,
   FinancialMetricRecord,
   InsiderStat,
   InsiderTrade,
@@ -93,10 +94,14 @@ export const marketApi = {
     api
       .get<NewsItem[]>(`/market/instruments/${ticker}/news/`, { params: kind ? { kind } : {} })
       .then((r) => r.data),
-  newsFeed: (tickers: string[], limit = 30) =>
-    api
-      .get<NewsItem[]>('/market/news/', { params: { tickers: tickers.join(','), limit } })
-      .then((r) => r.data),
+  newsFeed: (params: {
+    tickers?: string
+    kind?: 'press' | 'news' | 'general' | 'company' | ''
+    q?: string
+    days?: number
+    page?: number
+    limit?: number
+  }) => api.get<NewsFeed>('/market/news/', { params }).then((r) => r.data),
   marketsOverview: () => api.get<MarketsOverview>('/market/markets/overview/').then((r) => r.data),
   sectors: () => api.get<{ sectors: string[] }>('/market/sectors/').then((r) => r.data.sectors),
 }

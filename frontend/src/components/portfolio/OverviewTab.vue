@@ -9,6 +9,7 @@ import { calendarApi, type CalendarEvent } from '@/api/calendar'
 import { marketApi } from '@/api/market'
 import { portfoliosApi } from '@/api/portfolios'
 import type {
+  NewsItem,
   SectorSnapshot,
   History,
   InvestmentView,
@@ -19,6 +20,7 @@ import type {
 } from '@/api/types'
 import ApexChart from '@/components/ApexChart.vue'
 import KpiCard from '@/components/KpiCard.vue'
+import NewsCard from '@/components/NewsCard.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { useAsync } from '@/composables/useAsync'
@@ -52,6 +54,7 @@ const proposal = ref<Proposal | null>(null)
 const latestProposal = ref<Proposal | null>(null)
 const signals = ref<InvestmentView[]>([])
 const events = ref<CalendarEvent[]>([])
+const relatedNews = ref<NewsItem[]>([])
 const sectorMoves = ref<{ date: string | null; rows: SectorSnapshot[] }>({ date: null, rows: [] })
 
 async function loadAll() {
@@ -76,6 +79,13 @@ async function loadAll() {
   }
   const today = new Date().toISOString().slice(0, 10)
   const tickers = (valuation.data.value?.positions ?? []).map((p) => p.ticker).join(',')
+  try {
+    relatedNews.value = tickers
+      ? (await marketApi.newsFeed({ tickers, days: 7, limit: 6 })).results
+      : []
+  } catch {
+    relatedNews.value = []
+  }
   const all = await calendarApi.events({ from: today, tickers })
   events.value = [...all.filter((e) => e.ticker), ...all.filter((e) => !e.ticker)]
     .sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -105,7 +115,7 @@ const realised = computed(() => {
     const b = h.portfolio[i]
     const ba = byDate.get(a.date)
     const bb = byDate.get(b.date)
-    if (ba === undefined || bb === undefined) continue
+    if (ba === undefined || bb === undefined || a.pct === undefined || b.pct === undefined) continue
     rp.push((100 + b.pct) / (100 + a.pct) - 1)
     rb.push((100 + bb) / (100 + ba) - 1)
   }
@@ -601,5 +611,21 @@ const donutOptions = computed(() => ({
         </table>
       </div>
     </div>
+  </div>
+
+  <div class="card mt16">
+    <div class="card-h">
+      <div class="card-title">{{ t('news.related') }}</div>
+      <RouterLink :to="{ name: 'news', query: { scope: 'portfolio' } }" class="sm">{{
+        t('news.allRelated')
+      }}</RouterLink>
+    </div>
+    <div v-if="relatedNews.length" class="card-b news-grid">
+      <NewsCard v-for="n in relatedNews" :key="n.url" :item="n" show-ticker />
+    </div>
+    <div v-else class="card-b">
+      <div class="empty">{{ t('news.noneRelated') }}</div>
+    </div>
+    <div class="card-f">{{ t('news.relatedFooter') }}</div>
   </div>
 </template>

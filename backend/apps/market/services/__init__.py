@@ -9,10 +9,12 @@ from apps.market.services.hygiene_service import UniverseHygieneService
 from apps.market.services.instrument_service import InstrumentService
 from apps.market.services.macro_service import MacroService
 from apps.market.services.market_hours_service import MarketHoursService
+from apps.market.services.news_service import NewsService
 from apps.market.services.price_service import PriceService
 from apps.market.services.quote_service import QuoteService
 
 __all__ = [
+    "NewsService",
     "KEY_FIGURES",
     "CompanyDataService",
     "UniverseHygieneService",

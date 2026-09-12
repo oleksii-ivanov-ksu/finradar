@@ -180,6 +180,8 @@ CELERY_TASK_ROUTES = {
     "market.universe_hygiene": {"queue": "ingest"},
     "market.sync_company_data": {"queue": "ingest"},
     "market.sync_company_data_all": {"queue": "ingest"},
+    "market.sync_news_latest": {"queue": "ingest"},
+    "market.prune_news": {"queue": "ingest"},
     "analysis.generate_view_for_filing": {"queue": "ingest"},
     "analysis.backfill_views": {"queue": "ingest"},
 }

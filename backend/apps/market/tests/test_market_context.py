@@ -189,3 +189,72 @@ def test_company_snapshot_endpoint(api_client):
     assert snap["peers"][0]["symbol"] == "HON" and snap["employees"][0]["count"] == 1000
     mmm.refresh_from_db()
     assert mmm.metrics_snapshot.pe_ttm == 18.0 and mmm.metrics_snapshot.roe_ttm == 25.0
+
+
+class FakeNewsFMP:
+    def stock_news_latest(self, page=0, limit=250):
+        if page:
+            return []
+        return [
+            {
+                "symbol": "MMM",
+                "publishedDate": "2026-09-12 10:00:00",
+                "title": "3M wins",
+                "url": "https://x/1",
+                "publisher": "P",
+                "site": "x",
+                "image": "https://x/i.jpg",
+            },
+            {
+                "symbol": "ZZZZ",
+                "publishedDate": "2026-09-12 09:00:00",
+                "title": "not ours",
+                "url": "https://x/2",
+            },
+        ]
+
+    def press_releases_latest(self, page=0, limit=250):
+        return (
+            []
+            if page
+            else [
+                {
+                    "symbol": "MMM",
+                    "publishedDate": "2026-09-12 08:00:00",
+                    "title": "3M announces",
+                    "url": "https://x/3",
+                }
+            ]
+        )
+
+    def general_news_latest(self, page=0, limit=100):
+        return (
+            []
+            if page
+            else [
+                {
+                    "symbol": None,
+                    "publishedDate": "2026-09-12 07:00:00",
+                    "title": "Markets today",
+                    "url": "https://x/4",
+                }
+            ]
+        )
+
+
+def test_news_latest_filters_to_universe_and_feed_endpoint(api_client):
+    from apps.market.models import NewsItem
+    from apps.market.services import NewsService
+
+    mmm = InstrumentFactory(ticker="MMM", is_tracked=True)
+    result = NewsService().sync_latest(FakeNewsFMP())
+    assert result == {"news": 1, "press": 1, "general": 1}
+    assert (
+        NewsItem.objects.count() == 3 and NewsItem.objects.get(url="https://x/1").instrument == mmm
+    )
+    api_client.force_authenticate(PortfolioFactory().owner)
+    feed = api_client.get(reverse("market:news-feed"), {"tickers": "MMM"}).data
+    assert feed["count"] == 2 and feed["results"][0]["image"] == "https://x/i.jpg"
+    general = api_client.get(reverse("market:news-feed"), {"kind": "general"}).data
+    assert general["count"] == 1 and general["results"][0]["ticker"] is None
+    assert api_client.get(reverse("market:news-feed"), {"q": "announces"}).data["count"] == 1
