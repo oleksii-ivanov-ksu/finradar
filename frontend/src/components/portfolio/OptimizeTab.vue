@@ -20,7 +20,7 @@ import EvidenceQuote from '@/components/EvidenceQuote.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtBps, fmtDate, fmtNumber, fmtPercent, fmtPp } from '@/utils/format'
+import { fmtBps, fmtDate, fmtMoney, fmtNumber, fmtPercent, fmtPp } from '@/utils/format'
 
 const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
