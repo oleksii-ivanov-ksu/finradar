@@ -45,7 +45,10 @@ const busy = ref(false)
 const error = ref<string | null>(null)
 const signals = ref<InvestmentView[]>([])
 let timer: number | undefined
-const extraTickers = computed(() => [...ui.screenerSelection])
+/** Screener picks that are not held yet; a company already in the portfolio needs no chip. */
+const extraTickers = computed(() =>
+  [...ui.screenerSelection].filter((ticker) => !heldTickers.value.has(ticker)),
+)
 /** Positions the investor wants to close in the next proposal (sold in full). */
 const dropTickers = ref<string[]>([])
 function toggleDrop(ticker: string) {
