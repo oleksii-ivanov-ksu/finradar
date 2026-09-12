@@ -17,6 +17,7 @@ import type {
   ProposalReason,
 } from '@/api/types'
 import EvidenceQuote from '@/components/EvidenceQuote.vue'
+import InfoTip from '@/components/InfoTip.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
@@ -150,6 +151,9 @@ function better(a?: number | null, b?: number | null): string {
   if (a == null || b == null) return ''
   return a - b > 0.005 ? 'up' : b - a > 0.005 ? 'down' : ''
 }
+const maxWeightPct = computed(() =>
+  profile.value ? Number(profile.value.max_position_weight) * 100 : 15,
+)
 const changes = computed(() => {
   const rows = current.value?.reasons ?? []
   const changed = rows.filter(isChanged)
@@ -244,7 +248,9 @@ const changes = computed(() => {
       </div>
       <div class="card">
         <div class="card-h">
-          <div class="card-title">{{ t('optimize.effect') }}</div>
+          <div class="card-title">
+            {{ t('optimize.effect') }}<InfoTip :text="t('optimize.tips.effect')" />
+          </div>
           <span
             v-if="current"
             class="badge"
@@ -263,14 +269,23 @@ const changes = computed(() => {
             <thead>
               <tr>
                 <th></th>
-                <th class="num">{{ t('optimize.colCurrent') }}</th>
-                <th class="num mut">{{ t('optimize.colEqual') }}</th>
-                <th class="num">{{ t('optimize.colProposed') }}</th>
+                <th class="num">
+                  {{ t('optimize.colCurrent') }}<InfoTip :text="t('optimize.tips.current')" />
+                </th>
+                <th class="num mut">
+                  {{ t('optimize.colEqual') }}<InfoTip :text="t('optimize.tips.equal')" />
+                </th>
+                <th class="num">
+                  {{ t('optimize.colProposed')
+                  }}<InfoTip :text="t('optimize.tips.proposed')" align="right" />
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="mut">{{ t('optimize.expReturn') }}</td>
+                <td class="mut">
+                  {{ t('optimize.expReturn') }}<InfoTip :text="t('optimize.tips.expReturn')" />
+                </td>
                 <td class="num">
                   {{ fmtPercent(current.metrics.expected_return_current_pct, 1) }}
                 </td>
@@ -286,11 +301,31 @@ const changes = computed(() => {
                       )
                     "
                     >{{ fmtPercent(current.metrics.expected_return_target_pct, 1) }}</b
-                  >
+                  ><InfoTip
+                    v-if="
+                      better(
+                        current.metrics.expected_return_target_pct,
+                        current.metrics.expected_return_current_pct,
+                      ) === 'down'
+                    "
+                    align="right"
+                    :title="t('optimize.tips.lowerReturnTitle')"
+                    :text="
+                      t('optimize.tips.lowerReturn', {
+                        cap: fmtPercent(maxWeightPct, 0),
+                        gain: fmtPp(
+                          (current.metrics.expected_return_target_pct ?? 0) -
+                            (current.metrics.expected_return_equal_pct ?? 0),
+                        ),
+                      })
+                    "
+                  />
                 </td>
               </tr>
               <tr>
-                <td class="mut">{{ t('optimize.volatility') }}</td>
+                <td class="mut">
+                  {{ t('optimize.volatility') }}<InfoTip :text="t('optimize.tips.volatility')" />
+                </td>
                 <td class="num">{{ fmtPercent(current.metrics.volatility_current_pct, 1) }}</td>
                 <td class="num mut">{{ fmtPercent(current.metrics.volatility_equal_pct, 1) }}</td>
                 <td class="num">
@@ -306,7 +341,9 @@ const changes = computed(() => {
                 </td>
               </tr>
               <tr>
-                <td class="mut">{{ t('optimize.rpr') }}</td>
+                <td class="mut">
+                  {{ t('optimize.rpr') }}<InfoTip :text="t('optimize.tips.rpr')" />
+                </td>
                 <td class="num">{{ fmtNumber(current.metrics.return_per_risk_current, 2) }}</td>
                 <td class="num mut">{{ fmtNumber(current.metrics.return_per_risk_equal, 2) }}</td>
                 <td class="num">
@@ -324,23 +361,29 @@ const changes = computed(() => {
             </tbody>
           </table>
           <div class="row-sb sm mt8">
-            <span class="mut">{{ t('optimize.activeVsCurrent') }}</span
-            ><b>{{ fmtPercent(current.metrics.active_share_vs_current_pct, 1) }}</b>
+            <span class="mut"
+              >{{ t('optimize.activeVsCurrent')
+              }}<InfoTip :text="t('optimize.tips.activeVsCurrent')"
+            /></span>
+            <b>{{ fmtPercent(current.metrics.active_share_vs_current_pct, 1) }}</b>
           </div>
           <div class="row-sb sm mt4">
-            <span class="mut">{{ t('optimize.activeShare') }}</span
-            ><b>{{ fmtPercent(current.metrics.active_share_pct, 1) }}</b>
+            <span class="mut"
+              >{{ t('optimize.activeShare') }}<InfoTip :text="t('optimize.tips.activeShare')"
+            /></span>
+            <b>{{ fmtPercent(current.metrics.active_share_pct, 1) }}</b>
           </div>
           <div v-if="(current.metrics.cash_target_pct ?? 0) >= 0.1" class="row-sb sm mt4">
-            <span class="mut">{{ t('optimize.unallocated') }}</span
-            ><b>{{ fmtPercent(current.metrics.cash_target_pct, 1) }}</b>
+            <span class="mut"
+              >{{ t('optimize.unallocated') }}<InfoTip :text="t('optimize.tips.unallocated')"
+            /></span>
+            <b>{{ fmtPercent(current.metrics.cash_target_pct, 1) }}</b>
           </div>
-          <div class="xs mut mt8">{{ t('optimize.rprNote') }}</div>
-          <div class="sm mut mt8">
-            {{ t('common.modelEstimate') }} · {{ t('optimize.viewsUsed') }}:
-            {{ current.metrics.views_used }} ·
+          <div class="xs mut mt8">
+            {{ t('optimize.viewsUsed') }}: {{ current.metrics.views_used }} ·
             {{ t('optimize.profileV', { v: current.profile_version_number }) }} ·
-            {{ t('optimize.asOf', { date: fmtDate(current.as_of) }) }}
+            {{ t('optimize.asOf', { date: fmtDate(current.as_of) })
+            }}<InfoTip :text="t('optimize.tips.model')" />
           </div>
           <div v-if="current.constraints.violations?.length" class="alert warn mt8">
             <div class="sm">

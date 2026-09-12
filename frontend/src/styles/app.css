@@ -79,3 +79,13 @@ button.lnk:hover{text-decoration:underline}
 .tbl.cmp th,.tbl.cmp td{padding:7px 16px;font-size:13px}
 .tbl.cmp th{font-size:10.5px}
 .tbl.cmp tr:last-child td{border-bottom:0}
+
+/* info tooltips (hover, keyboard focus or click) */
+.tip{position:relative;display:inline-flex;align-items:center;margin-left:4px;vertical-align:middle}
+.tip-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:help;padding:0}
+.tip-btn:hover,.tip-btn:focus-visible{color:var(--blue);background:var(--primary-bg,#eef4ff);outline:none}
+.tip-box{position:absolute;left:0;top:calc(100% + 6px);z-index:40;width:280px;max-width:min(280px,80vw);padding:9px 11px;border-radius:var(--r-sm);background:#1f2937;color:#fff;font-size:12px;font-weight:400;line-height:1.45;letter-spacing:0;text-transform:none;white-space:normal;text-align:left;box-shadow:0 8px 24px rgba(24,36,51,.18);opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .12s,transform .12s,visibility .12s}
+.tip.right .tip-box{left:auto;right:0}
+.tip:hover .tip-box,.tip:focus-within .tip-box,.tip.pinned .tip-box{opacity:1;visibility:visible;transform:none}
+.tip-title{display:block;margin-bottom:3px;font-weight:600}
+.num .tip{margin-left:2px}

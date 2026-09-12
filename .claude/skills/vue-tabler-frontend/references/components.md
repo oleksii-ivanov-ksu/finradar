@@ -9,6 +9,7 @@ Labels below are the prototype's Ukrainian ones; the app renders them via vue-i1
 | `KpiCard` | value, trend badge, note (`.kpi`) | Портфель/Огляд, Операції, Компанія |
 | `SegmentedControl` | pill toggles (benchmark, period, sentiment filter) | charts, screener |
 | `SubNav` | tabs inside a page (Огляд · Позиції · Аналіз · Оптимізація) | Портфель, Компанія |
+| `InfoTip` | ⓘ tooltip (hover, focus, click; `text`, optional `title`, `align`) — use instead of long explanatory paragraphs in cards | metrics, table headers |
 | `ViewBadge` | `±N бп` + confidence badge, tooltip with filing | tables, cards |
 | `SentimentBadge` | 5-level tone (+2..−2) with word + colour | Аналіз, Скринер, Компанія |
 | `FactCard` | fact type (прогноз/ризик/подія) + text + verbatim quote with `<mark>` + EDGAR link | Компанія, звіти |

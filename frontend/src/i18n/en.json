@@ -40,7 +40,8 @@
     "modelEstimate": "model estimate, not a forecast or a guarantee",
     "serverUnavailable": "Server unavailable.",
     "genericError": "Something went wrong. Please try again.",
-    "appTitle": "FinRadar — filing signals for your portfolio"
+    "appTitle": "FinRadar — filing signals for your portfolio",
+    "whatIsThis": "What is this?"
   },
   "nav": {
     "portfolio": "Portfolio",
@@ -317,7 +318,21 @@
     "volatility": "Volatility, annual",
     "rpr": "Return per unit of risk",
     "activeVsCurrent": "Deviation from current shares",
-    "rprNote": "Return per unit of risk = expected return ÷ volatility (a Sharpe ratio with zero risk-free rate). Expected returns come from the Black-Litterman posterior, volatility from the price covariance — a model estimate, not a forecast."
+    "tips": {
+      "effect": "What the model expects from three sets of weights: your current shares, equal shares (the method's neutral start) and the proposal. All figures are model estimates, not forecasts or guarantees.",
+      "current": "Your positions' current shares of invested capital (cash excluded).",
+      "equal": "Every position gets the same share. This is the neutral starting point of the method, before filing signals and profile limits are applied.",
+      "proposed": "Equal shares tilted towards positions with confident positive filing signals, then fitted to your profile limits (position cap, excluded sectors).",
+      "expReturn": "Annualised return the model expects for these weights. It comes from the Black-Litterman posterior: market-implied returns adjusted by the filing views. An estimate, not a forecast.",
+      "volatility": "How much the portfolio value typically swings in a year, from the covariance of daily prices over your profile's window. Lower is calmer.",
+      "rpr": "Expected return divided by volatility (a Sharpe ratio with zero risk-free rate). It lets you compare portfolios with different risk: higher means more return for each unit of risk.",
+      "activeVsCurrent": "Share of the portfolio that changes hands to reach the proposal (turnover). Larger means more trades.",
+      "activeShare": "How far the proposal moves away from equal shares. This is the strength of the signal tilt after profile limits.",
+      "unallocated": "Part of the invested capital left in cash because position caps prevent investing it all.",
+      "model": "Signals: the number of filing views used. Profile: the version of your risk profile applied. As of: the data snapshot the computation used.",
+      "lowerReturnTitle": "Why lower than current?",
+      "lowerReturn": "Your strongest position exceeds the profile's position cap ({cap}), so the proposal must move part of it into positions with lower expected return. That is a risk-profile effect, not the signals: the signals alone add {gain} against equal shares."
+    }
   },
   "screener": {
     "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",
