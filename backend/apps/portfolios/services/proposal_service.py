@@ -134,7 +134,14 @@ class ProposalService:
         as_of_dt = datetime.combine(as_of + timedelta(days=1), datetime.min.time(), tzinfo=UTC)
 
         valuation = ValuationService().valuate(portfolio, as_of)
-        base = {p.ticker: round(p.weight, 4) for p in valuation.positions if p.weight is not None}
+        # Rebalancing touches only the invested part: cash stays as it is, so all weights
+        # here are shares of the positions' market value, not of the whole portfolio.
+        invested_value = float(valuation.market_value)
+        values = {p.ticker: float(p.value) for p in valuation.positions if p.value is not None}
+        base = {
+            t: round(v / invested_value * 100, 4) if invested_value else 0.0
+            for t, v in values.items()
+        }
         tickers = sorted(set(base) | set(proposal.params.get("extra_tickers", [])))
         instruments = {i.ticker: i for i in Instrument.objects.filter(ticker__in=tickers)}
         sectors = {t: instruments[t].sector for t in tickers if t in instruments}
@@ -203,7 +210,11 @@ class ProposalService:
                     "label": _("negative signal — not lifted"),
                 }
             elif view.confidence not in USABLE_CONFIDENCE:
-                reasons[ticker] = {**entry, "status": "weak", "label": _("weak signal — not lifted")}
+                reasons[ticker] = {
+                    **entry,
+                    "status": "weak",
+                    "label": _("weak signal — not lifted"),
+                }
             else:
                 dispersion = (view.quant or {}).get("dispersion")
                 sigma = calibrate_sigma(
@@ -290,10 +301,13 @@ class ProposalService:
                 "equal": equal_weights.get(t, 0.0),
                 "target": target_weights.get(t, 0.0),
                 "delta_pp": round(target_weights.get(t, 0.0) - equal_weights.get(t, 0.0), 2),
+                **self._trade(base.get(t, 0.0), target_weights.get(t, 0.0), invested_value),
                 **reasons.get(t, {}),
             }
             for t in sorted(target_weights, key=lambda x: -target_weights[x])
         ]
+        buys = sum(r["trade_amount"] for r in reasons_list if r["action"] == "buy")
+        sells = -sum(r["trade_amount"] for r in reasons_list if r["action"] == "sell")
 
         proposal.universe = universe
         proposal.base_weights = base
@@ -305,12 +319,26 @@ class ProposalService:
         }
         proposal.metrics = {
             **self._metrics(equal, target, posterior, cov, tilt, len(view_inputs)),
-            "cash_target_pct": cash_pct,
+            "cash_target_pct": cash_pct,  # left unallocated inside the invested part (caps)
+            "invested_value": round(invested_value, 2),
+            "cash_value": round(float(portfolio.cash), 2),
+            "turnover_pct": round(0.5 * sum(abs(r["target"] - r["base"]) for r in reasons_list), 2),
+            "buy_total": round(buys, 2),
+            "sell_total": round(sells, 2),
         }
         proposal.status = ProposalVersion.Status.READY
         proposal.error = ""
         proposal.finished_at = timezone.now()
         proposal.save()
+
+    @staticmethod
+    def _trade(base_pct: float, target_pct: float, invested_value: float) -> dict:
+        """Indicative trade to move a position from its current share to the target one.
+        Below 0.25 pp (or $25) nothing is worth doing, so the position is a hold."""
+        amount = round((target_pct - base_pct) / 100 * invested_value, 2)
+        if abs(target_pct - base_pct) < 0.25 or abs(amount) < 25:
+            return {"action": "hold", "trade_amount": 0.0}
+        return {"action": "buy" if amount > 0 else "sell", "trade_amount": amount}
 
     @staticmethod
     def _metrics(

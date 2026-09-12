@@ -271,6 +271,8 @@ export interface ProposalReason {
   equal: number
   target: number
   delta_pp: number
+  action?: 'buy' | 'sell' | 'hold'
+  trade_amount?: number
   status?: 'used' | 'weak' | 'negative' | 'no_view' | 'excluded' | 'no_prices'
   label?: string
   view_id?: string
@@ -292,6 +294,11 @@ export interface ProposalMetrics {
   volatility_target_pct?: number
   active_share_pct?: number
   cash_target_pct?: number
+  invested_value?: number
+  cash_value?: number
+  turnover_pct?: number
+  buy_total?: number
+  sell_total?: number
   basis?: string
 }
 export interface Proposal {

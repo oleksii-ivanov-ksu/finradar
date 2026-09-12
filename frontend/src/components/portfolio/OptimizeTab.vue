@@ -141,12 +141,17 @@ function deltaNow(r: ProposalReason): number {
 function isChanged(r: ProposalReason): boolean {
   return Math.abs(deltaNow(r)) >= 0.1
 }
-/** Cash share now vs per plan: the plan invests idle cash, which lifts most shares. */
-const cash = computed(() => {
-  const v = store.valuation
-  const now = v && Number(v.total_value) ? (Number(v.cash) / Number(v.total_value)) * 100 : 0
-  const target = current.value?.metrics.cash_target_pct ?? 0
-  return { now, target, delta: target - now, invested: now - target >= 0.1 }
+/** Cash never takes part in the rebalance; only leftovers forced by caps are reported. */
+const unallocated = computed(() => current.value?.metrics.cash_target_pct ?? 0)
+const trades = computed(() => {
+  const rows = current.value?.reasons ?? []
+  return {
+    buys: rows.filter((r) => r.action === 'buy').length,
+    sells: rows.filter((r) => r.action === 'sell').length,
+    sellTotal: current.value?.metrics.sell_total ?? 0,
+    buyTotal: current.value?.metrics.buy_total ?? 0,
+    turnover: current.value?.metrics.turnover_pct ?? 0,
+  }
 })
 const changes = computed(() => {
   const rows = current.value?.reasons ?? []
@@ -308,11 +313,16 @@ const changes = computed(() => {
         <div class="card-title">{{ t('optimize.weights') }}</div>
         <span class="xs mut">{{ t('optimize.weightsHint') }}</span>
       </div>
-      <div v-if="ready && current && cash.invested" class="alert" style="margin: 12px 16px 0">
+      <div v-if="ready && current" class="alert" style="margin: 12px 16px 0">
         <IconInfoCircle class="ic" :size="18" style="flex: none; color: var(--blue)" />
         <div class="sm">
-          <b>{{ t('optimize.cashNoteTitle') }}</b>
-          {{ t('optimize.cashNote', { cash: fmtPercent(cash.now, 1) }) }}
+          <b>{{ t('optimize.rebalanceNoteTitle') }}</b>
+          {{
+            t('optimize.rebalanceNote', {
+              invested: fmtMoney(current.metrics.invested_value ?? 0),
+              cash: fmtMoney(current.metrics.cash_value ?? 0),
+            })
+          }}
         </div>
       </div>
       <div style="overflow-x: auto">
@@ -325,6 +335,7 @@ const changes = computed(() => {
               <th class="num">{{ t('optimize.now') }}</th>
               <th class="num">{{ t('optimize.proposed') }}</th>
               <th class="num">{{ t('optimize.deltaNow') }}</th>
+              <th>{{ t('optimize.action') }}</th>
               <th class="num mut">{{ t('optimize.equal') }}</th>
               <th class="num">{{ t('optimize.signalEffect') }}</th>
             </tr>
@@ -363,6 +374,13 @@ const changes = computed(() => {
                   }}</span
                   ><span v-else class="xs mut">{{ t('optimize.unchanged') }}</span>
                 </td>
+                <td>
+                  <span v-if="r.action === 'sell'" class="badge b-red"
+                    >{{ t('optimize.sell') }} ≈{{ fmtMoney(-(r.trade_amount ?? 0), 0) }}</span
+                  ><span v-else-if="r.action === 'buy'" class="badge b-green"
+                    >{{ t('optimize.buy') }} ≈{{ fmtMoney(r.trade_amount ?? 0, 0) }}</span
+                  ><span v-else class="xs mut">{{ t('optimize.hold') }}</span>
+                </td>
                 <td class="num mut xs">{{ fmtPercent(r.equal, 2) }}</td>
                 <td class="num">
                   <span
@@ -374,7 +392,7 @@ const changes = computed(() => {
                 </td>
               </tr>
               <tr v-if="expanded === r.ticker">
-                <td colspan="8" style="background: #f8fafc">
+                <td colspan="9" style="background: #f8fafc">
                   <div class="sm">
                     <b>{{ t('optimize.chain') }}</b> {{ t('optimize.share') }}
                     {{ fmtPercent(r.target, 1) }} ← {{ t('optimize.viewWord') }}
@@ -406,34 +424,29 @@ const changes = computed(() => {
                 </td>
               </tr>
             </template>
-            <tr
-              v-if="current?.reasons.length && (cash.now >= 0.1 || cash.target >= 0.1)"
-              class="cash-row"
-            >
+            <tr v-if="current?.reasons.length && unallocated >= 0.1" class="cash-row">
               <td>
-                <span class="tick">{{ t('optimize.cash') }}</span>
+                <span class="tick">{{ t('optimize.unallocated') }}</span>
               </td>
               <td><span class="mut sm">—</span></td>
               <td>
-                <span class="badge b-gray">{{
-                  cash.invested ? t('optimize.cashInvested') : t('optimize.cashKept')
-                }}</span>
+                <span class="badge b-gray">{{ t('optimize.unallocatedWhy') }}</span>
               </td>
-              <td class="num">{{ fmtPercent(cash.now, 2) }}</td>
+              <td class="num">{{ fmtPercent(0, 2) }}</td>
               <td class="num">
-                <b>{{ fmtPercent(cash.target, 2) }}</b>
+                <b>{{ fmtPercent(unallocated, 2) }}</b>
               </td>
               <td class="num">
-                <span v-if="Math.abs(cash.delta) >= 0.1" class="trend" :class="dCls(cash.delta)">{{
-                  fmtPp(cash.delta)
-                }}</span
-                ><span v-else class="xs mut">{{ t('optimize.unchanged') }}</span>
+                <span class="trend up">{{ fmtPp(unallocated) }}</span>
+              </td>
+              <td>
+                <span class="xs mut">{{ t('optimize.staysCash') }}</span>
               </td>
               <td class="num mut xs">—</td>
               <td class="num mut xs">—</td>
             </tr>
             <tr v-if="!current?.reasons.length">
-              <td colspan="8">
+              <td colspan="9">
                 <div class="empty">{{ t('optimize.pressCompute') }}</div>
               </td>
             </tr>
@@ -456,6 +469,18 @@ const changes = computed(() => {
             {{ fmtPercent(changes.down.base, 1) }} → {{ fmtPercent(changes.down.target, 1) }} ({{
               fmtPp(deltaNow(changes.down))
             }})</span
+          >
+        </div>
+        <div class="sm mt4">
+          <span v-if="trades.sells" class="badge b-red">{{
+            t('optimize.sellsSummary', { n: trades.sells, total: fmtMoney(trades.sellTotal, 0) })
+          }}</span>
+          <span v-if="trades.buys" class="badge b-green" :class="{ ml8: trades.sells }">{{
+            t('optimize.buysSummary', { n: trades.buys, total: fmtMoney(trades.buyTotal, 0) })
+          }}</span>
+          <span class="mut" style="margin-left: 8px"
+            >{{ t('optimize.turnover') }} {{ fmtPercent(trades.turnover, 1) }} ·
+            {{ t('optimize.tradesNote') }}</span
           >
         </div>
         <div v-if="current.status === 'ready'" class="row mt12">
