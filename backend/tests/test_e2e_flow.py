@@ -16,6 +16,7 @@ from apps.market.models import PriceBar
 from apps.market.tests.factories import InstrumentFactory
 from apps.portfolios.models import ProposalVersion
 from apps.portfolios.services import ProposalService
+from apps.users.models import User
 from finradar_core.pipeline.llm import ChatResult, ChatUsage
 
 pytestmark = pytest.mark.django_db
@@ -91,7 +92,7 @@ def test_full_investor_flow(api_client, monkeypatch):
     auth = api_client.post(reverse("users:demo-login")).data
     api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {auth['access']}")
     portfolio = api_client.get(reverse("portfolios:portfolio-list")).data[0]
-    assert portfolio["profile_label"] == "moderate"
+    assert portfolio["profile_label"] == "balanced"
     valuation = api_client.get(
         reverse("portfolios:portfolio-valuation", args=[portfolio["id"]])
     ).data
@@ -124,6 +125,15 @@ def test_full_investor_flow(api_client, monkeypatch):
     assert by_ticker["AMZN"]["status"] == "used" and by_ticker["AMZN"]["view_id"] == str(
         amzn_view.id
     )
+    # a demo account may run the method but never write: accepting is refused …
+    refused = api_client.post(
+        reverse("portfolios:proposal-decide", args=[portfolio["id"], proposal.id]),
+        {"action": "accept"},
+        format="json",
+    )
+    assert refused.status_code == 403 and refused.data["code"] == "demo_read_only"
+    # … so the rest of the journey continues as a regular account
+    User.objects.filter(id=auth["user"]["id"]).update(is_demo=False)
     accepted = api_client.post(
         reverse("portfolios:proposal-decide", args=[portfolio["id"], proposal.id]),
         {"action": "accept"},

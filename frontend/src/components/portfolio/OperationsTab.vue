@@ -12,6 +12,7 @@ import KpiCard from '@/components/KpiCard.vue'
 import ScrollTable from '@/components/ScrollTable.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { usePagedList } from '@/composables/usePagedList'
+import { useDemo } from '@/composables/useDemo'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate, fmtMoney, fmtNumber } from '@/utils/format'
@@ -20,6 +21,7 @@ const store = usePortfolioStore()
 const ui = useUiStore()
 const route = useRoute()
 const { t, locale } = useI18n()
+const { isDemo } = useDemo()
 /** Whole shares stay whole; fractional demo quantities show up to four decimals. */
 const fmtQty = (q: number) =>
   q.toLocaleString(locale.value === 'uk' ? 'uk-UA' : 'en-US', { maximumFractionDigits: 4 })
@@ -90,7 +92,7 @@ const kindCls: Record<TransactionKind, string> = {
     <button
       type="button"
       class="btn"
-      :disabled="!store.selected"
+      :disabled="!store.selected || isDemo"
       @click="ui.openOperation({ kind: 'deposit' })"
     >
       <IconCashBanknote class="ic sm" :size="16" />{{ t('operations.deposit') }}
@@ -98,7 +100,7 @@ const kindCls: Record<TransactionKind, string> = {
     <button
       type="button"
       class="btn"
-      :disabled="!store.selected"
+      :disabled="!store.selected || isDemo"
       @click="ui.openOperation({ kind: 'withdrawal' })"
     >
       <IconCashBanknoteOff class="ic sm" :size="16" />{{ t('operations.withdraw') }}
@@ -106,7 +108,7 @@ const kindCls: Record<TransactionKind, string> = {
     <button
       type="button"
       class="btn btn-primary"
-      :disabled="!store.selected"
+      :disabled="!store.selected || isDemo"
       @click="ui.openOperation()"
     >
       <IconPlus class="ic sm" :size="16" />{{ t('operations.add') }}

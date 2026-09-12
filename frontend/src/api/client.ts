@@ -1,7 +1,9 @@
 import axios from 'axios'
 
 import { currentLocale } from '@/i18n'
+import { i18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
+import { useUiStore } from '@/stores/ui'
 
 export const api = axios.create({ baseURL: '/api', timeout: 15_000 })
 
@@ -23,6 +25,10 @@ api.interceptors.response.use(
       const refreshed = await auth.refresh()
       if (refreshed) return api(error.config)
       auth.logout()
+    }
+    // A demo account tried to write: one consistent toast instead of scattered messages.
+    if (error.response?.status === 403 && error.response.data?.code === 'demo_read_only') {
+      useUiStore().toast(i18n.global.t('common.demoReadOnly'), 'info')
     }
     return Promise.reject(error)
   },

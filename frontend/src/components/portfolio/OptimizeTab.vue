@@ -23,6 +23,7 @@ import MetricsCompareTable, {
 import ApplyProposalModal from '@/components/portfolio/ApplyProposalModal.vue'
 import WeightsDiffTable from '@/components/portfolio/WeightsDiffTable.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
+import { useDemo } from '@/composables/useDemo'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate, fmtMoney, fmtNumber, fmtPercent, fmtPp } from '@/utils/format'
@@ -31,6 +32,7 @@ const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
 const ui = useUiStore()
 const { t, locale } = useI18n()
+const { isDemo } = useDemo()
 const tilt = ref(10)
 const tiltValue = computed(() => tilt.value / 10)
 const tiltWord = computed(() =>
@@ -507,12 +509,15 @@ const changes = computed(() => {
           <button
             type="button"
             class="btn btn-primary"
-            :disabled="current.constraints.feasible === false"
+            :disabled="current.constraints.feasible === false || isDemo"
+            :title="isDemo ? t('common.demoReadOnly') : ''"
             @click="accept"
           >
             {{ t('optimize.apply') }}
           </button>
-          <button type="button" class="btn" @click="reject">{{ t('optimize.reject') }}</button>
+          <button type="button" class="btn" :disabled="isDemo" @click="reject">
+            {{ t('optimize.reject') }}
+          </button>
           <button type="button" class="lnk" @click="compute">{{ t('optimize.recompute') }}</button>
         </div>
         <div v-else class="sm mut mt8">{{ t('optimize.staleNote') }}</div>

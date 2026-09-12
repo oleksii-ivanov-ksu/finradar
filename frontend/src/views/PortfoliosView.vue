@@ -8,6 +8,7 @@ import { portfoliosApi } from '@/api/portfolios'
 import type { Portfolio, Valuation } from '@/api/types'
 import AppModal from '@/components/AppModal.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import { useDemo } from '@/composables/useDemo'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate, fmtMoney, fmtPercent } from '@/utils/format'
@@ -15,6 +16,7 @@ import { fmtDate, fmtMoney, fmtPercent } from '@/utils/format'
 const store = usePortfolioStore()
 const ui = useUiStore()
 const { t } = useI18n()
+const { isDemo } = useDemo()
 const valuations = ref<Record<string, Valuation>>({})
 const open = ref(false)
 const form = ref({
@@ -71,7 +73,13 @@ const share = (p: Portfolio) =>
     :sub="t('portfolios.sub')"
   >
     <template #actions
-      ><button type="button" class="btn btn-primary" @click="open = true">
+      ><button
+        type="button"
+        class="btn btn-primary"
+        :disabled="isDemo"
+        :title="isDemo ? t('common.demoReadOnly') : ''"
+        @click="open = true"
+      >
         <IconPlus class="ic sm" :size="16" />{{ t('portfolios.create') }}
       </button></template
     >

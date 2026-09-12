@@ -45,7 +45,9 @@
     "shownOf": "Shown {n} of {total} — scroll for more",
     "listEnd": "End of list · {total} in total",
     "remove": "Remove",
-    "error": "Could not load."
+    "error": "Could not load.",
+    "demoBadge": "Demo · view only",
+    "demoReadOnly": "Demo account: browse freely and run the method — nothing is saved."
   },
   "nav": {
     "portfolio": "Portfolio",

@@ -108,6 +108,12 @@ function logout() {
         </button>
       </div>
       <NotificationsMenu />
+      <span
+        v-if="auth.user?.is_demo"
+        class="badge b-yellow demo-badge"
+        :title="t('common.demoReadOnly')"
+        >{{ t('common.demoBadge') }}</span
+      >
       <div class="avatar" :title="auth.user?.email">{{ auth.initials }}</div>
       <button type="button" class="icon-btn" :aria-label="t('nav.logout')" @click="logout">
         <IconLogout class="ic" :size="18" />

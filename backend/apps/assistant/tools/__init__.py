@@ -47,6 +47,9 @@ def available(ctx: ToolContext, tools_enabled: bool = True) -> list[ToolSpec]:
     for spec in ALL_TOOLS:
         if spec.kind == ToolKind.PROPOSE and ctx.portfolio is None:
             continue
+        # Demo accounts are read-only: Sofia explains but never prepares an action for them.
+        if spec.kind == ToolKind.PROPOSE and getattr(ctx.user, "is_demo", False):
+            continue
         if spec.money_scope == MoneyScope.LEDGER and ctx.money_scope == "percent_only":
             continue
         if spec.money_scope == MoneyScope.LEDGER and spec.kind == ToolKind.PROPOSE and ctx.as_of:

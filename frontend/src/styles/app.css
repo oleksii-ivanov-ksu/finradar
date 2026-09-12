@@ -1749,3 +1749,7 @@ button.lnk:hover {
     break-after: avoid;
   }
 }
+
+.demo-badge {
+  white-space: nowrap;
+}

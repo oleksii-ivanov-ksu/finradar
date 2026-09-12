@@ -23,6 +23,7 @@ import OutcomesChart from '@/components/profile/OutcomesChart.vue'
 import ProfileRadar from '@/components/profile/ProfileRadar.vue'
 import ProfileTimeline from '@/components/profile/ProfileTimeline.vue'
 import RiskGauge from '@/components/profile/RiskGauge.vue'
+import { useDemo } from '@/composables/useDemo'
 import { useAuthStore } from '@/stores/auth'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
@@ -37,6 +38,7 @@ const ui = useUiStore()
 const store = usePortfolioStore()
 const auth = useAuthStore()
 const { t, locale } = useI18n()
+const { isDemo } = useDemo()
 
 const profile = ref<ProfileVersion | null>(null)
 const versions = ref<ProfileVersion[]>([])
@@ -162,14 +164,16 @@ const acceptedCodes = computed(
     :sub="t('riskProfile.sub')"
   >
     <template #actions>
+      <span v-if="isDemo" class="xs mut">{{ t('common.demoReadOnly') }}</span>
       <RouterLink
-        v-if="profile"
+        v-if="profile && !isDemo"
         class="btn"
         :to="{ name: 'risk-profile-questionnaire', query: { block: 'constraints', prefill: '1' } }"
       >
         <IconEdit class="ic sm" :size="16" />{{ t('riskProfile.editConstraints') }}
       </RouterLink>
       <RouterLink
+        v-if="!isDemo"
         class="btn btn-primary"
         :to="{ name: 'risk-profile-questionnaire', query: profile ? { fresh: '1' } : {} }"
       >
