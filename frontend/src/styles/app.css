@@ -1518,3 +1518,33 @@ button.lnk:hover {
     animation: none;
   }
 }
+
+/* ---- analysis: assets table ------------------------------------------------------- */
+.share-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 110px;
+}
+.share-cell span {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.share-cell i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.share-cell i b {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+}
+.assets-tbl tfoot td {
+  border-top: 2px solid var(--border);
+  font-weight: 500;
+}

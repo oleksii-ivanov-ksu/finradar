@@ -41,7 +41,7 @@ ALLOWED_ROUTES = frozenset(
 )
 SCREENS = {
     "portfolio.overview": {"name": "portfolio", "params": {"tab": "overview"}},
-    "portfolio.positions": {"name": "portfolio", "params": {"tab": "positions"}},
+    "portfolio.positions": {"name": "portfolio", "params": {"tab": "analysis"}},
     "portfolio.analysis": {"name": "portfolio", "params": {"tab": "analysis"}},
     "portfolio.optimize": {"name": "portfolio", "params": {"tab": "optimize"}},
     "screener": {"name": "screener", "params": {}},

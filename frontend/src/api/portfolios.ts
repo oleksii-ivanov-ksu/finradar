@@ -40,10 +40,10 @@ export const portfoliosApi = {
     api
       .get<PortfolioReport>(`/portfolios/${id}/report/`, { params: { as_of: asOf ?? undefined } })
       .then((r) => r.data),
-  transactions: (id: string, limit?: number, offset = 0) =>
+  transactions: (id: string, limit?: number, offset = 0, ticker?: string) =>
     api
       .get<Transaction[]>(`/portfolios/${id}/transactions/`, {
-        params: limit ? { limit, offset } : {},
+        params: { ...(limit ? { limit, offset } : {}), ...(ticker ? { ticker } : {}) },
       })
       .then((r) => ({
         results: r.data,

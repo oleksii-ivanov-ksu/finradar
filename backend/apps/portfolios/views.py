@@ -159,9 +159,14 @@ class TransactionSummaryView(APIView):
 
 class TransactionListCreateView(APIView):
     def get(self, request: Request, pk) -> Response:
-        """``?limit=&offset=`` page of the ledger (newest first); ``X-Total-Count`` = size."""
+        """``?limit=&offset=`` page of the ledger (newest first); ``X-Total-Count`` = size.
+        ``?ticker=`` narrows it to one company (the position modal)."""
         portfolio = _portfolio(request, pk)
-        page = slice_page(request, portfolio.transactions.select_related("instrument"))
+        rows = portfolio.transactions.select_related("instrument")
+        ticker = (request.query_params.get("ticker") or "").upper()
+        if ticker:
+            rows = rows.filter(instrument__ticker=ticker)
+        page = slice_page(request, rows)
         return Response(TransactionSerializer(page.rows, many=True).data, headers=page.headers)
 
     def post(self, request: Request, pk) -> Response:

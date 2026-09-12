@@ -9,7 +9,6 @@ import { portfoliosApi } from '@/api/portfolios'
 import type { Transaction, TransactionKind } from '@/api/types'
 import AllocationBar from '@/components/AllocationBar.vue'
 import KpiCard from '@/components/KpiCard.vue'
-import PageHeader from '@/components/PageHeader.vue'
 import ScrollTable from '@/components/ScrollTable.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { usePagedList } from '@/composables/usePagedList'
@@ -25,7 +24,11 @@ const { t, locale } = useI18n()
 const fmtQty = (q: number) =>
   q.toLocaleString(locale.value === 'uk' ? 'uk-UA' : 'en-US', { maximumFractionDigits: 4 })
 
-/** The ledger is paged from the server (50 rows a time); the KPIs come from a summary call. */
+/**
+ * Operations tab of the portfolio: the ledger is paged from the server (50 rows a time);
+ * the KPIs come from a summary call. Mounted inside PortfolioView, so the portfolio is
+ * already loaded.
+ */
 const list = usePagedList<Transaction>(
   (offset, limit) => portfoliosApi.transactions(store.selected!.id, limit, offset),
   50,
@@ -57,7 +60,6 @@ async function reload() {
   await Promise.all([list.reset(), loadSummary(), store.loadValuation(true)])
 }
 onMounted(async () => {
-  await store.load()
   await reload()
   if (route.query.buy) ui.openOperation({ kind: 'buy', ticker: String(route.query.buy) })
 })
@@ -81,37 +83,35 @@ const kindCls: Record<TransactionKind, string> = {
 </script>
 
 <template>
-  <PageHeader
-    :pretitle="store.selected?.name ?? t('operations.pretitle')"
-    :title="t('operations.title')"
+  <div
+    class="row"
+    style="justify-content: flex-end; gap: 8px; margin-bottom: 12px; flex-wrap: wrap"
   >
-    <template #actions>
-      <button
-        type="button"
-        class="btn"
-        :disabled="!store.selected"
-        @click="ui.openOperation({ kind: 'deposit' })"
-      >
-        <IconCashBanknote class="ic sm" :size="16" />{{ t('operations.deposit') }}
-      </button>
-      <button
-        type="button"
-        class="btn"
-        :disabled="!store.selected"
-        @click="ui.openOperation({ kind: 'withdrawal' })"
-      >
-        <IconCashBanknoteOff class="ic sm" :size="16" />{{ t('operations.withdraw') }}
-      </button>
-      <button
-        type="button"
-        class="btn btn-primary"
-        :disabled="!store.selected"
-        @click="ui.openOperation()"
-      >
-        <IconPlus class="ic sm" :size="16" />{{ t('operations.add') }}
-      </button>
-    </template>
-  </PageHeader>
+    <button
+      type="button"
+      class="btn"
+      :disabled="!store.selected"
+      @click="ui.openOperation({ kind: 'deposit' })"
+    >
+      <IconCashBanknote class="ic sm" :size="16" />{{ t('operations.deposit') }}
+    </button>
+    <button
+      type="button"
+      class="btn"
+      :disabled="!store.selected"
+      @click="ui.openOperation({ kind: 'withdrawal' })"
+    >
+      <IconCashBanknoteOff class="ic sm" :size="16" />{{ t('operations.withdraw') }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      :disabled="!store.selected"
+      @click="ui.openOperation()"
+    >
+      <IconPlus class="ic sm" :size="16" />{{ t('operations.add') }}
+    </button>
+  </div>
   <div class="grid g-4" style="margin-bottom: 12px">
     <div class="card kpi" style="grid-column: span 2">
       <div class="card-b">

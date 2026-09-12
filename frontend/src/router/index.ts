@@ -24,10 +24,11 @@ const appRoutes: RouteRecordRaw[] = [
         name: 'portfolios',
         component: () => import('@/views/PortfoliosView.vue'),
       },
+      // The ledger lives in the portfolio tabs; the old address keeps working.
       {
         path: 'operations',
         name: 'operations',
-        component: () => import('@/views/OperationsView.vue'),
+        redirect: { name: 'portfolio', params: { tab: 'operations' } },
       },
       { path: 'calendar', name: 'calendar', component: () => import('@/views/CalendarView.vue') },
       {

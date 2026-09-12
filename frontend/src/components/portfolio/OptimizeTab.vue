@@ -433,7 +433,7 @@ const changes = computed(() => {
                   cash: fmtMoney(Number(current.applied_summary.cash_after ?? 0), 2),
                 })
               }}
-              <RouterLink :to="{ name: 'operations' }" class="lnk">{{
+              <RouterLink :to="{ name: 'portfolio', params: { tab: 'operations' } }" class="lnk">{{
                 t('optimize.openLedger')
               }}</RouterLink>
             </div>

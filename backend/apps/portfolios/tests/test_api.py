@@ -136,3 +136,22 @@ def test_transactions_are_paged_with_total_and_summary(api_client):
     assert len(page.data) == 3 and page["X-Total-Count"] == "7"
     summary = api_client.get(reverse("portfolios:transaction-summary", args=[portfolio.id])).data
     assert summary["deposited"] == "700.00" and summary["total"] == 7
+    ledger.record(
+        portfolio,
+        kind="withdrawal",
+        executed_at=datetime(2026, 1, 9, tzinfo=UTC),
+        amount=Decimal("50"),
+    )
+    instrument = InstrumentFactory(ticker="XYZ")
+    ledger.record(
+        portfolio,
+        kind="buy",
+        executed_at=datetime(2026, 1, 10, tzinfo=UTC),
+        instrument=instrument,
+        quantity=Decimal("2"),
+        price=Decimal("10"),
+    )
+    only = api_client.get(url, {"ticker": "xyz"})
+    assert len(only.data) == 1 and only.data[0]["ticker"] == "XYZ" and only["X-Total-Count"] == "1"
+    summary = api_client.get(reverse("portfolios:transaction-summary", args=[portfolio.id])).data
+    assert summary["withdrawn"] == "50.00"

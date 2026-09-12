@@ -8,9 +8,9 @@ import EmptyState from '@/components/EmptyState.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import SubNav from '@/components/SubNav.vue'
 import AnalysisTab from '@/components/portfolio/AnalysisTab.vue'
+import OperationsTab from '@/components/portfolio/OperationsTab.vue'
 import OptimizeTab from '@/components/portfolio/OptimizeTab.vue'
 import OverviewTab from '@/components/portfolio/OverviewTab.vue'
-import PositionsTab from '@/components/portfolio/PositionsTab.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtDate } from '@/utils/format'
@@ -21,16 +21,17 @@ const store = usePortfolioStore()
 const ui = useUiStore()
 const { t } = useI18n()
 const TABS = computed(() =>
-  ['overview', 'positions', 'analysis', 'optimize'].map((v) => ({
+  ['overview', 'analysis', 'optimize', 'operations'].map((v) => ({
     value: v,
     label: t(`portfolio.tabs.${v}`),
   })),
 )
 const tab = computed({
-  get: () =>
-    ['overview', 'positions', 'analysis', 'optimize'].includes(String(route.params.tab))
-      ? String(route.params.tab)
-      : 'overview',
+  get: () => {
+    const raw = String(route.params.tab)
+    if (raw === 'positions') return 'analysis' // the positions tab merged into analysis
+    return ['overview', 'analysis', 'optimize', 'operations'].includes(raw) ? raw : 'overview'
+  },
   set: (value: string) => router.replace({ name: 'portfolio', params: { tab: value } }),
 })
 watch(
@@ -70,8 +71,8 @@ watch(
   <template v-else-if="store.selected">
     <SubNav v-model="tab" :tabs="TABS" />
     <OverviewTab v-if="tab === 'overview'" :portfolio="store.selected" />
-    <PositionsTab v-else-if="tab === 'positions'" :portfolio="store.selected" />
     <AnalysisTab v-else-if="tab === 'analysis'" :portfolio="store.selected" />
+    <OperationsTab v-else-if="tab === 'operations'" :portfolio="store.selected" />
     <OptimizeTab v-else :portfolio="store.selected" />
   </template>
 </template>

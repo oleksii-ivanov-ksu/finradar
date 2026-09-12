@@ -86,9 +86,9 @@
     "optimize": "Optimize",
     "tabs": {
       "overview": "Overview",
-      "positions": "Positions",
       "analysis": "Analysis",
-      "optimize": "Optimization"
+      "optimize": "Optimization",
+      "operations": "Operations"
     },
     "emptyTitle": "No portfolios yet",
     "emptyText": "Create your first portfolio to see positions, filing signals and proposals.",
@@ -191,7 +191,11 @@
     "total": "Total",
     "footer": "Average price — from your buy operations.",
     "cash": "Cash",
-    "empty": "No positions yet — add a buy operation."
+    "empty": "No positions yet — add a buy operation.",
+    "pnlOverTime": "Result over time",
+    "pnlOverTimeSub": "value minus cost basis, from the first buy, daily closes",
+    "noHistory": "No trades of this company in the ledger yet.",
+    "moreOps": "+{n} more operations."
   },
   "analysis": {
     "title": "Portfolio assets",
@@ -224,7 +228,12 @@
       "freshest": "Latest report",
       "freshestNote": "newest filing behind a held company's signal",
       "sectors": "Sectors",
-      "activeShare": "{x} of the portfolio placed differently from {bench}"
+      "activeShare": "{x} of the portfolio placed differently from {bench}",
+      "positionsValue": "Positions value",
+      "positionsNote": "{n} positions · cash {cash}",
+      "pnl": "Result since purchase",
+      "pnlNote": "{pct} on {invested} invested",
+      "freshestShort": "latest report {d}"
     }
   },
   "optimize": {
