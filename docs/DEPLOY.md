@@ -101,6 +101,10 @@ nginx logs are the stock `/var/log/nginx/*.log`. Durable task history lives in t
 
 ## Operations
 
+- Accounts: `manage.py delete_user <email…> [--dry-run] [--yes] [--force]` removes a user
+  with every linked row (portfolios, proposals, decisions, chats, actions, profile versions,
+  pseudonymous research events); `--demo-older-than DAYS` targets stale demo accounts. The
+  beat task `users.purge_demo_accounts` does the latter nightly (`DEMO_ACCOUNT_TTL_DAYS`, 7).
 - Logs: `./deploy.sh logs backend` (live, any service) or `less /opt/finradar/logs/worker-ingest.log`.
 - Django shell / commands: `./deploy.sh ssh`, then `cd /opt/finradar/src && docker compose
   -f docker-compose.yml -f docker-compose.prod.yml exec backend python manage.py …`.

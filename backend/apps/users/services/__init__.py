@@ -1,3 +1,4 @@
+from apps.users.services.deletion_service import AccountDeletionService, DeletionReport
 from apps.users.services.profile_service import (
     ProfileBlockedError,
     ProfileDraftService,
@@ -12,7 +13,9 @@ from apps.users.services.questionnaire import (
 )
 
 __all__ = [
+    "AccountDeletionService",
     "BLOCKS",
+    "DeletionReport",
     "INDUSTRY_SCREENS",
     "QUESTIONNAIRE_VERSION",
     "ProfileBlockedError",

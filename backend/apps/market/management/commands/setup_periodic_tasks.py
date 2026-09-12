@@ -27,6 +27,7 @@ SCHEDULE = [
     ("market: universe hygiene", "market.universe_hygiene", "{}", ("30", "4", "mon")),
     ("market: news feed", "market.sync_news_latest", "{}", ("*/15", "*", "*")),
     ("market: prune news", "market.prune_news", "{}", ("0", "1", "sun")),
+    ("users: purge demo accounts", "users.purge_demo_accounts", "{}", ("30", "1", "*")),
     (
         "market: company news",
         "market.sync_company_data_all",
