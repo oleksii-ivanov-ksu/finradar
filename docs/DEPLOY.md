@@ -30,7 +30,7 @@ docker compose (docker-compose.yml + docker-compose.prod.yml)
 
 Server preparation (done once): Docker CE + compose plugin, nginx, certbot, 4 GB swap
 (`vm.swappiness=10`), ufw with `OpenSSH` and `Nginx Full`, SSH by key only, user `ubuntu`
-in the `docker` group.
+in the `docker` group, unattended security upgrades (Ubuntu default).
 
 ## docker-compose.prod.yml
 
@@ -55,24 +55,38 @@ committed ref:
 4. `compose run --rm frontend` (vite build) — `--seed` additionally runs `seed_universe`
    and `setup_periodic_tasks` on the first deploy.
 5. nginx snippets and site config installed (`finradar.conf` if certificates exist,
-   otherwise `finradar-http.conf`), `nginx -t`, reload; `docker image prune`.
+   otherwise `finradar-http.conf`), logrotate / Docker log config, backup cron and certbot
+   hook, `nginx -t`, reload; `docker image prune`.
 6. Health: `/api/health/`, landing and app hosts through nginx, `compose ps`.
 
 Other sub-commands: `env` (upload `.env.prod` as `/opt/finradar/.env`), `certbot`
-(Let's Encrypt via webroot for all hosts, then switch nginx to the HTTPS config),
-`db-push` (replace the server database with a `pg_dump` of the local one — the cheapest
-way to carry the research corpus and the LLM views over), `logs`, `ps`, `ssh`.
+(Let's Encrypt via webroot for both hosts, then switch nginx to the HTTPS config),
+`db-push [-y]` (replace the server database with a `pg_dump` of the local one — the cheapest
+way to carry the research corpus and the LLM views over), `s3-push` (mirror the local MinIO
+filings bucket into the Space), `logs`, `ps`, `ssh`.
 
 Without the helper the same steps are plain `docker compose -f docker-compose.yml
 -f docker-compose.prod.yml …` commands in `/opt/finradar/src`.
 
-## Cloudflare
+## HTTPS and Cloudflare
 
-Both DNS records are proxied. Origin certificates come from Let's Encrypt (HTTP-01 through
-the proxy), so the zone SSL mode must be **Full (strict)**; enable **Always Use HTTPS** at
-the edge — the origin never redirects (a redirect would loop under "Flexible"). Visitor IPs
-are restored from `CF-Connecting-IP` (`cloudflare-realip.conf`, ranges from
-cloudflare.com/ips).
+Both DNS records are proxied by Cloudflare. The origin holds its own Let's Encrypt
+certificates (`certbot certonly --webroot`, HTTP-01 through the proxy; `/.well-known/acme-challenge/`
+is exempt from the HTTPS redirect), renewed by the stock `certbot.timer` with a deploy hook
+that reloads nginx (`deploy/scripts/certbot-reload-nginx.sh`). TLS settings live in
+`snippets/ssl.conf`. The origin redirects HTTP→HTTPS by the *visitor's* scheme (`CF-Visitor`
+header, or `$scheme` for direct hits), so it never loops whatever the zone's SSL mode is.
+Zone settings to keep: SSL/TLS **Full (strict)**, "Always Use HTTPS" on. Visitor IPs are
+restored from `CF-Connecting-IP` (`cloudflare-realip.conf`, ranges from cloudflare.com/ips).
+
+## Backups
+
+`/etc/cron.daily/finradar-backup` (`deploy/scripts/backup.sh`) dumps the database
+(`pg_dump --clean`, gzip) to `/opt/finradar/backups/` and copies it to the S3 bucket under
+`backups/`. Snapshots older than **15 days** are deleted in both places, so the last 15
+days are always available. Restore: `gunzip -c <file> | docker compose … exec -T db psql -U
+finradar -d finradar` (stop backend/workers first). Filings are already in the bucket;
+nothing else on the server holds state.
 
 ## Logs
 
@@ -90,6 +104,4 @@ nginx logs are the stock `/var/log/nginx/*.log`. Durable task history lives in t
 - Logs: `./deploy.sh logs backend` (live, any service) or `less /opt/finradar/logs/worker-ingest.log`.
 - Django shell / commands: `./deploy.sh ssh`, then `cd /opt/finradar/src && docker compose
   -f docker-compose.yml -f docker-compose.prod.yml exec backend python manage.py …`.
-- Backups: `pg_dump` from the `db` container; filings live in the S3 bucket. Nothing else
-  on the server holds state.
 - Rollback: `./deploy.sh <previous sha>`.
