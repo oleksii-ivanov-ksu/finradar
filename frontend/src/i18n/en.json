@@ -1379,11 +1379,6 @@
           "New filings are checked daily; each filing is processed once"
         ],
         [
-          "Research corpus 2006–2025",
-          "Daily prices, fundamentals, analyst estimates, filings and one-stage LLM views verified by the research pipeline",
-          "Loaded once as the historical layer; never labelled as current analysis"
-        ],
-        [
           "Financial Modeling Prep (FMP)",
           "Delayed quotes (every 15 minutes during the U.S. session), exchange status and holidays, earnings / dividend / split calendars, key metrics and ratios with history, revenue segments, insider trades, analyst consensus and price targets, sector snapshots, Treasury yields, macro indicators, index membership, news headlines",
           "From every 5 minutes (exchange status) to weekly (history); the snapshot time is shown on each card"

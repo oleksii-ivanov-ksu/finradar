@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconAlertTriangle, IconMail, IconSchool } from '@tabler/icons-vue'
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -23,7 +23,7 @@ const SUPERVISOR_URL =
   'https://kspu.edu/About/Faculty/FPhysMathemInformatics/ChairInformatics/Staff/KobetzVN?culture=uk'
 
 const auth = useAuthStore()
-const { t, tm, rt } = useI18n()
+const { t, tm, rt, locale } = useI18n()
 
 const steps = computed(() =>
   (tm('about.how.steps') as Step[]).map((s) => ({ title: rt(s.title), text: rt(s.text) })),
@@ -42,8 +42,19 @@ const dataRows = computed(() =>
 )
 const limits = computed(() => (tm('about.limits.items') as string[]).map((l) => rt(l)))
 
-/* screenshots live in public/screens/<key>.jpg; a missing file simply hides the frame */
-const missingShots = reactive<Record<string, boolean>>({})
+/* screenshots live in public/screens/<key>.jpg (English UI); a <key>.<locale>.jpg variant is tried first for other locales;
+   a missing file simply hides the frame */
+const shotStage = reactive<Record<string, number>>({})
+function shotSrc(key: string): string {
+  const localized = locale.value !== 'en' && (shotStage[key] ?? 0) === 0
+  return localized ? `/screens/${key}.${locale.value}.jpg` : `/screens/${key}.jpg`
+}
+function shotFailed(key: string) {
+  shotStage[key] = (shotStage[key] ?? 0) + 1
+}
+watch(locale, () => {
+  for (const key of Object.keys(shotStage)) shotStage[key] = 0
+})
 </script>
 
 <template>
@@ -128,15 +139,10 @@ const missingShots = reactive<Record<string, boolean>>({})
     v-for="f in features"
     :key="f.key"
     class="card about-feature"
-    :class="{ noshot: missingShots[f.key] }"
+    :class="{ noshot: (shotStage[f.key] ?? 0) > 1 }"
   >
-    <div v-if="!missingShots[f.key]" class="about-shot">
-      <img
-        :src="`/screens/${f.key}.jpg`"
-        :alt="f.title"
-        loading="lazy"
-        @error="missingShots[f.key] = true"
-      />
+    <div v-if="(shotStage[f.key] ?? 0) <= 1" class="about-shot">
+      <img :src="shotSrc(f.key)" :alt="f.title" loading="lazy" @error="shotFailed(f.key)" />
     </div>
     <div class="about-feature-text">
       <div class="card-title">{{ f.title }}</div>

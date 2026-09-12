@@ -134,10 +134,13 @@ async function init() {
   await portfolio.load()
   if (portfolio.selected) await portfolio.loadValuation()
   await loadSessions()
+  // deep link: /sofia?q=… asks in the latest chat; add new=1 to start a fresh one first
   const pending = typeof route.query.q === 'string' ? route.query.q : ''
-  if (pending) {
+  const fresh = route.query.new === '1'
+  if (pending || fresh) {
     await router.replace({ name: 'sofia' })
-    await send(pending)
+    if (fresh) await newChat()
+    if (pending) await send(pending)
     return
   }
   if (sessions.value[0]) await open(sessions.value[0])
