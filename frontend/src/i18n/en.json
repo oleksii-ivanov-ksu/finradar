@@ -1255,7 +1255,8 @@
     "signIn": "Sign in",
     "footerNote": "Research prototype · demo mode · no real money · not investment advice",
     "copyright": "© 2026 Oleksii Ivanov · Kherson State University",
-    "backToApp": "← Back to the app"
+    "backToApp": "← Back to the app",
+    "home": "Home"
   },
   "about": {
     "pretitle": "About the system",
@@ -1582,5 +1583,108 @@
         ]
       }
     ]
+  },
+  "landing": {
+    "pretitle": "Research prototype · Kherson State University",
+    "title": "Portfolio advice you can trace back to the company's own report",
+    "sub": "FinRadar reads SEC 10-K and 10-Q filings with a language model, turns them into views on each company, builds a virtual portfolio for your risk profile and explains every weight with verbatim quotes from the report. The assistant Sofia answers your questions about it — in English or Ukrainian.",
+    "cta": "Sign in or try the demo",
+    "demoNote": "Test mode: virtual portfolios, no real money, 100 U.S. companies of the research corpus. Not investment advice.",
+    "heroAlt": "FinRadar portfolio overview",
+    "pillars": [
+      {
+        "icon": "fileSearch",
+        "title": "Facts from filings, not headlines",
+        "text": "Every signal starts from the company's own annual or quarterly report on SEC EDGAR. Quotes are checked against the source; anything that cannot be verified is rejected."
+      },
+      {
+        "icon": "chartPie",
+        "title": "A portfolio shaped by your profile",
+        "text": "A short questionnaire sets the limits — position and sector caps, excluded sectors, how strongly reports may move the weights. The optimiser works only inside them."
+      },
+      {
+        "icon": "sparkles",
+        "title": "Explanations, not black boxes",
+        "text": "Each proposed weight comes with the chain weight ← view ← facts ← quotes. You see why, you decide, and your decision is kept exactly as it was made."
+      }
+    ],
+    "how": {
+      "title": "How a recommendation is built",
+      "chain": "weight ← view ← facts ← quotes from the filing",
+      "steps": [
+        {
+          "title": "Filing",
+          "text": "A new 10-K or 10-Q is downloaded from SEC EDGAR, cleaned and split into sections."
+        },
+        {
+          "title": "View from the report",
+          "text": "One call to a language model returns a view in basis points, a confidence level, reasoning and verified quotes."
+        },
+        {
+          "title": "Optimisation",
+          "text": "Verified views become Black–Litterman inputs; your risk profile sets the constraints."
+        },
+        {
+          "title": "Explanation",
+          "text": "Every weight is explained by the chain; you accept or reject the proposal."
+        }
+      ]
+    },
+    "features": {
+      "title": "What you get",
+      "note": "Screenshots of the current version with demo data; the actual screens may differ slightly.",
+      "items": [
+        {
+          "key": "portfolio",
+          "title": "Portfolio overview",
+          "text": "Value, allocation, comparison with S&P 500, the freshest report signals for your positions — all with the time of the data snapshot."
+        },
+        {
+          "key": "optimize",
+          "title": "Optimisation with explanations",
+          "text": "Was → proposed → change for each position, the reason behind it and the constraints that were applied. Accept or reject as one decision."
+        },
+        {
+          "key": "company",
+          "title": "Company profile with evidence",
+          "text": "Signal timeline, key figures, valuation, analyst estimates, insiders and news — and the report quotes behind each view, with a link to EDGAR."
+        },
+        {
+          "key": "sofia",
+          "title": "Sofia, the assistant",
+          "text": "Ask about your portfolio, a company or a proposal. Sofia explains and cites existing artefacts; she prepares actions only when you ask and never executes them without your confirmation."
+        },
+        {
+          "key": "screener",
+          "title": "Screener of the research universe",
+          "text": "Filter the 100 companies by sector, signal, confidence, valuation and momentum; open any of them in one click."
+        },
+        {
+          "key": "markets",
+          "title": "Markets, calendar and news",
+          "text": "Indices, sectors, treasury yields and macro releases; reports, earnings and dividends of your positions; notifications about new filings."
+        }
+      ]
+    },
+    "sofia": {
+      "title": "Sofia answers in your language",
+      "text": "Write in English or Ukrainian — Sofia replies in the same language. She works only with what the system already knows: your positions, the verified views, the proposals and the quotes behind them.",
+      "example": "«Why does the proposal reduce Walmart?» → the view from the latest 10-Q, the two quotes it rests on, and the position cap from your profile."
+    },
+    "trust": {
+      "title": "What you can rely on",
+      "items": [
+        "Demo mode only: no broker, no orders, no real money.",
+        "Every card shows the time of its data snapshot; nothing is labelled real-time.",
+        "Sofia never sees your name, e-mail or action log, and never changes the portfolio on her own.",
+        "Model estimates are not forecasts and not investment advice.",
+        "Saved decisions are reproduced from their snapshot and are never rewritten by new data."
+      ]
+    },
+    "research": {
+      "title": "Built as part of a PhD dissertation",
+      "text": "FinRadar is the practical part of the dissertation of Oleksii Ivanov at Kherson State University (software engineering), supervised by Prof. Vitaliy Kobets. The system is used for research and demonstration; participation is voluntary and the data it collects is described in the privacy policy.",
+      "contact": "Questions, feedback or requests:"
+    }
   }
 }

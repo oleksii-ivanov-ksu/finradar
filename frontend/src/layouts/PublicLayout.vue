@@ -3,6 +3,7 @@ import { IconArrowRight } from '@tabler/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView } from 'vue-router'
 
+import AppEntryLink from '@/components/AppEntryLink.vue'
 import { setLocale, type Locale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
@@ -10,6 +11,7 @@ const auth = useAuthStore()
 const { t, locale } = useI18n()
 
 const links = [
+  { name: 'landing', key: 'public.home' },
   { name: 'about', key: 'public.about' },
   { name: 'terms', key: 'public.terms' },
   { name: 'privacy', key: 'public.privacy' },
@@ -20,7 +22,7 @@ const links = [
   <header class="topbar">
     <div class="topbar-in">
       <RouterLink
-        :to="auth.isAuthenticated ? { name: 'portfolio' } : { name: 'login' }"
+        :to="{ name: 'landing' }"
         class="brand"
         style="text-decoration: none; color: inherit"
       >
@@ -36,14 +38,12 @@ const links = [
           UK
         </button>
       </div>
-      <RouterLink
-        :to="auth.isAuthenticated ? { name: 'portfolio' } : { name: 'login' }"
-        class="btn btn-primary btn-sm"
-        style="text-decoration: none"
-      >
-        {{ auth.isAuthenticated ? t('public.openApp') : t('public.signIn') }}
-        <IconArrowRight class="ic sm" :size="16" />
-      </RouterLink>
+      <AppEntryLink>
+        <span class="btn btn-primary btn-sm">
+          {{ auth.isAuthenticated ? t('public.openApp') : t('public.signIn') }}
+          <IconArrowRight class="ic sm" :size="16" />
+        </span>
+      </AppEntryLink>
     </div>
   </header>
 
@@ -70,7 +70,11 @@ const links = [
     <div class="app-footer-in">
       <span>{{ t('public.footerNote') }}</span>
       <span class="app-footer-links">
-        <RouterLink v-for="item in links" :key="item.name" :to="{ name: item.name }">
+        <RouterLink
+          v-for="item in links.filter((l) => l.name !== 'landing')"
+          :key="item.name"
+          :to="{ name: item.name }"
+        >
           {{ t(item.key) }}
         </RouterLink>
       </span>

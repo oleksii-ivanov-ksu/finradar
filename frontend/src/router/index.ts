@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { APP_ORIGIN, isLandingHost } from '@/hosts'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
@@ -11,7 +12,8 @@ const router = createRouter({
       component: () => import('@/layouts/AppLayout.vue'),
       meta: { requiresAuth: true },
       children: [
-        { path: '', redirect: { name: 'portfolio' } },
+        // on the landing host the root belongs to the landing page (see the public layout)
+        ...(isLandingHost ? [] : [{ path: '', redirect: { name: 'portfolio' } }]),
         {
           path: 'portfolio/:tab?',
           name: 'portfolio',
@@ -53,6 +55,12 @@ const router = createRouter({
       path: '/',
       component: () => import('@/layouts/PublicLayout.vue'),
       children: [
+        {
+          path: isLandingHost ? '' : 'welcome',
+          alias: isLandingHost ? ['welcome'] : [],
+          name: 'landing',
+          component: () => import('@/views/LandingView.vue'),
+        },
         { path: 'about', name: 'about', component: () => import('@/views/AboutView.vue') },
         { path: 'terms', name: 'terms', component: () => import('@/views/TermsView.vue') },
         { path: 'privacy', name: 'privacy', component: () => import('@/views/PrivacyView.vue') },
@@ -64,6 +72,11 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const auth = useAuthStore()
+  // the landing host only serves public pages; the app itself lives on APP_ORIGIN
+  if (isLandingHost && APP_ORIGIN && (to.meta.requiresAuth || to.name === 'login')) {
+    window.location.href = `${APP_ORIGIN}${to.fullPath}`
+    return false
+  }
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: { next: to.fullPath } }
   }

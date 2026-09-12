@@ -857,9 +857,141 @@ button.lnk:hover {
   text-decoration: underline;
 }
 
+/* landing page (fin-radar.net) */
+.hero {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 32px;
+  align-items: center;
+  padding: 24px 0 8px;
+}
+.hero-title {
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 6px 0 12px;
+}
+.hero-sub {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.hero-cta .btn {
+  text-decoration: none;
+}
+.hero-note {
+  margin-top: 12px;
+}
+.hero-shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
+}
+.landing-pillar {
+  display: grid;
+  gap: 8px;
+}
+.landing-pillar p {
+  margin: 0;
+}
+.landing-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--azure-bg);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+}
+.landing-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.landing-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.landing-step-n {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.landing-h {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 28px 0 12px;
+}
+.landing-feature {
+  overflow: hidden;
+}
+.landing-shot {
+  background: #f3f6fa;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 14px 0;
+  max-height: 260px;
+  overflow: hidden;
+}
+.landing-shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+}
+.landing-feature p {
+  margin: 6px 0 0;
+}
+.landing-features-note {
+  margin: 10px 0 0;
+}
+.landing-research .card-b {
+  display: grid;
+  gap: 8px;
+}
+.landing-research p {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .hero-title {
+    font-size: 28px;
+  }
+  .landing-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* --- Sofia chat list: six rows visible, the rest loads on scroll ------------------- */
 .chat-list-scroll {
-  max-height: calc(6 * 57px);
+  /* ten table rows (57px each) plus the header */
+  max-height: calc(10 * 57px + 40px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
