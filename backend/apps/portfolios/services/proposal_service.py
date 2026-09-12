@@ -187,7 +187,7 @@ class ProposalService:
         for ticker in usable:
             view = views.get(ticker)
             if view is None:
-                reasons[ticker] = {"status": "no_view", "label": _("no fresh report — unchanged")}
+                reasons[ticker] = {"status": "no_view", "label": _("no fresh report — not lifted")}
                 continue
             entry = {
                 "view_id": str(view.id),
@@ -200,10 +200,10 @@ class ProposalService:
                 reasons[ticker] = {
                     **entry,
                     "status": "negative",
-                    "label": _("negative signal — unchanged"),
+                    "label": _("negative signal — not lifted"),
                 }
             elif view.confidence not in USABLE_CONFIDENCE:
-                reasons[ticker] = {**entry, "status": "weak", "label": _("weak signal — unchanged")}
+                reasons[ticker] = {**entry, "status": "weak", "label": _("weak signal — not lifted")}
             else:
                 dispersion = (view.quant or {}).get("dispersion")
                 sigma = calibrate_sigma(

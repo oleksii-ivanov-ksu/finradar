@@ -53,3 +53,5 @@ button.lnk:hover{text-decoration:underline}
 .msg .md p:last-child{margin-bottom:0}
 .msg .md ul{margin:4px 0 6px;padding-left:18px}
 .msg .md li{margin:2px 0}
+
+.tbl tr.cash-row td{background:#fafbfc;border-top:2px solid var(--border)}

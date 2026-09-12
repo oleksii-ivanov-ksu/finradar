@@ -141,6 +141,13 @@ function deltaNow(r: ProposalReason): number {
 function isChanged(r: ProposalReason): boolean {
   return Math.abs(deltaNow(r)) >= 0.1
 }
+/** Cash share now vs per plan: the plan invests idle cash, which lifts most shares. */
+const cash = computed(() => {
+  const v = store.valuation
+  const now = v && Number(v.total_value) ? (Number(v.cash) / Number(v.total_value)) * 100 : 0
+  const target = current.value?.metrics.cash_target_pct ?? 0
+  return { now, target, delta: target - now, invested: now - target >= 0.1 }
+})
 const changes = computed(() => {
   const rows = current.value?.reasons ?? []
   const changed = rows.filter(isChanged)
@@ -301,6 +308,13 @@ const changes = computed(() => {
         <div class="card-title">{{ t('optimize.weights') }}</div>
         <span class="xs mut">{{ t('optimize.weightsHint') }}</span>
       </div>
+      <div v-if="ready && current && cash.invested" class="alert" style="margin: 12px 16px 0">
+        <IconInfoCircle class="ic" :size="18" style="flex: none; color: var(--blue)" />
+        <div class="sm">
+          <b>{{ t('optimize.cashNoteTitle') }}</b>
+          {{ t('optimize.cashNote', { cash: fmtPercent(cash.now, 1) }) }}
+        </div>
+      </div>
       <div style="overflow-x: auto">
         <table class="tbl">
           <thead>
@@ -312,6 +326,7 @@ const changes = computed(() => {
               <th class="num">{{ t('optimize.proposed') }}</th>
               <th class="num">{{ t('optimize.deltaNow') }}</th>
               <th class="num mut">{{ t('optimize.equal') }}</th>
+              <th class="num">{{ t('optimize.signalEffect') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -349,9 +364,17 @@ const changes = computed(() => {
                   ><span v-else class="xs mut">{{ t('optimize.unchanged') }}</span>
                 </td>
                 <td class="num mut xs">{{ fmtPercent(r.equal, 2) }}</td>
+                <td class="num">
+                  <span
+                    v-if="Math.abs(r.delta_pp) >= 0.05"
+                    class="trend"
+                    :class="dCls(r.delta_pp)"
+                    >{{ fmtPp(r.delta_pp) }}</span
+                  ><span v-else class="xs mut">—</span>
+                </td>
               </tr>
               <tr v-if="expanded === r.ticker">
-                <td colspan="7" style="background: #f8fafc">
+                <td colspan="8" style="background: #f8fafc">
                   <div class="sm">
                     <b>{{ t('optimize.chain') }}</b> {{ t('optimize.share') }}
                     {{ fmtPercent(r.target, 1) }} ← {{ t('optimize.viewWord') }}
@@ -383,8 +406,34 @@ const changes = computed(() => {
                 </td>
               </tr>
             </template>
+            <tr
+              v-if="current?.reasons.length && (cash.now >= 0.1 || cash.target >= 0.1)"
+              class="cash-row"
+            >
+              <td>
+                <span class="tick">{{ t('optimize.cash') }}</span>
+              </td>
+              <td><span class="mut sm">—</span></td>
+              <td>
+                <span class="badge b-gray">{{
+                  cash.invested ? t('optimize.cashInvested') : t('optimize.cashKept')
+                }}</span>
+              </td>
+              <td class="num">{{ fmtPercent(cash.now, 2) }}</td>
+              <td class="num">
+                <b>{{ fmtPercent(cash.target, 2) }}</b>
+              </td>
+              <td class="num">
+                <span v-if="Math.abs(cash.delta) >= 0.1" class="trend" :class="dCls(cash.delta)">{{
+                  fmtPp(cash.delta)
+                }}</span
+                ><span v-else class="xs mut">{{ t('optimize.unchanged') }}</span>
+              </td>
+              <td class="num mut xs">—</td>
+              <td class="num mut xs">—</td>
+            </tr>
             <tr v-if="!current?.reasons.length">
-              <td colspan="7">
+              <td colspan="8">
                 <div class="empty">{{ t('optimize.pressCompute') }}</div>
               </td>
             </tr>

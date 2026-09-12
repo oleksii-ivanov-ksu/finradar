@@ -232,7 +232,7 @@
     "rprSignals": "With filing signals",
     "activeShare": "Deviation from equal shares",
     "cashTarget": "Cash per plan",
-    "cashNote": "when the cap prevents full investment",
+    "cashNote": "Cash is {cash} of the portfolio now and the plan puts it to work, so most shares rise. The effect of filing signals alone is the last column, Δ against equal shares: only confident positive signals lift a share, the rest are filled down to keep the total at 100%.",
     "viewsUsed": "signals used",
     "profileV": "Profile v{v}",
     "asOf": "data as of {date}",
@@ -263,9 +263,9 @@
     "delta": "Δ, pp",
     "labels": {
       "used": "used",
-      "weak": "weak signal — unchanged",
-      "negative": "negative signal — unchanged",
-      "no_view": "no fresh report — unchanged",
+      "weak": "weak signal — not lifted",
+      "negative": "negative signal — not lifted",
+      "no_view": "no fresh report — not lifted",
       "excluded": "excluded by profile — weight 0",
       "no_prices": "no price history — not included"
     },
@@ -276,7 +276,7 @@
     "multiplier": "multiplier",
     "quotesFrom": "quotes from {form} of {date}",
     "loading": "Loading…",
-    "weightsFooter": "A share grows only on a confident positive signal; otherwise it stays equal (within profile limits).",
+    "weightsFooter": "Proposed shares add up to 100% of the portfolio (cash included). A share is lifted only on a confident positive signal; others stay at or below equal within profile limits.",
     "signals": "Signals from the latest reports",
     "quotesVerified": "quotes verified",
     "candidates": "Worth considering",
@@ -295,7 +295,12 @@
     "noChanges": "No position changes — current weights already match the proposal.",
     "largestUp": "largest increase",
     "largestDown": "largest decrease",
-    "reviewNote": "Review the changes in the table below, then apply or reject."
+    "reviewNote": "Review the changes in the table below, then apply or reject.",
+    "signalEffect": "Signal effect, pp",
+    "cash": "Cash",
+    "cashInvested": "invested per plan",
+    "cashKept": "kept",
+    "cashNoteTitle": "Idle cash is invested."
   },
   "screener": {
     "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",

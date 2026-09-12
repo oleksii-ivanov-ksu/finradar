@@ -138,14 +138,14 @@ msgstr "Для оптимізації потрібно щонайменше дв
 msgid "Not enough price history to estimate risk (60+ trading days needed)."
 msgstr "Недостатньо історії цін для оцінки ризику (потрібно 60+ торгових днів)."
 
-msgid "no fresh report — unchanged"
-msgstr "немає свіжого звіту — без змін"
+msgid "no fresh report — not lifted"
+msgstr "немає свіжого звіту — не підвищено"
 
-msgid "negative signal — unchanged"
-msgstr "негативний сигнал — без змін"
+msgid "negative signal — not lifted"
+msgstr "негативний сигнал — не підвищено"
 
-msgid "weak signal — unchanged"
-msgstr "слабкий сигнал — без змін"
+msgid "weak signal — not lifted"
+msgstr "слабкий сигнал — не підвищено"
 
 msgid "used"
 msgstr "враховано"
