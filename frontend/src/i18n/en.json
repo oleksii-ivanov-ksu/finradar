@@ -308,7 +308,8 @@
     "sellsSummary": "sell {n}: ≈{total}",
     "buysSummary": "buy {n}: ≈{total}",
     "turnover": "turnover",
-    "tradesNote": "indicative amounts, no trades are created"
+    "tradesNote": "indicative amounts, no trades are created",
+    "vsEqual": "vs equal"
   },
   "screener": {
     "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",

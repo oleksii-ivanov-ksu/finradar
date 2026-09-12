@@ -57,3 +57,15 @@ button.lnk:hover{text-decoration:underline}
 .tbl tr.cash-row td{background:#fafbfc;border-top:2px solid var(--border)}
 
 .ml8{margin-left:8px}
+
+/* optimisation weights table */
+.wtbl td,.wtbl th{white-space:nowrap}
+.wtbl td{padding-top:11px;padding-bottom:11px}
+.wtbl .tick small{margin-top:2px}
+.wtbl .trend{font-weight:600}
+.wtbl .badge{white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;line-height:1.5}
+.pill.sell{background:var(--red-bg,#fdecec);color:var(--red,#d63939)}
+.pill.buy{background:var(--green-bg,#e6f6ee);color:var(--green,#2fb344)}
+.pill.hold{background:#f1f4f8;color:var(--muted)}
+.pill.sell::before,.pill.buy::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
