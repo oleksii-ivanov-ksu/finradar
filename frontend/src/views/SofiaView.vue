@@ -16,6 +16,7 @@ import { track } from '@/api/research'
 import PageHeader from '@/components/PageHeader.vue'
 import SubNav from '@/components/SubNav.vue'
 import MessageBlocks from '@/components/sofia/MessageBlocks.vue'
+import { useDemo } from '@/composables/useDemo'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
 import { fmtBps, fmtDate, fmtDateShort, fmtDateTime } from '@/utils/format'
@@ -26,6 +27,7 @@ const ui = useUiStore()
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const { isDemo } = useDemo()
 
 /** One pane at a time: the conversation itself or the history of chats, both full width. */
 const view = ref<'chat' | 'history'>('chat')
@@ -59,7 +61,7 @@ const secondsLeft = computed(() =>
     ? Math.max(1, Math.ceil((new Date(blocked.value.reset_at).getTime() - now.value) / 1000))
     : 0,
 )
-const inputDisabled = computed(() => busy.value || blocked.value !== null)
+const inputDisabled = computed(() => busy.value || blocked.value !== null || isDemo.value)
 async function loadQuota() {
   try {
     quota.value = await assistantApi.quota()
@@ -358,7 +360,10 @@ async function init() {
     return
   }
   if (routeSessionId.value) await showSession(routeSessionId.value)
-  else showFresh()
+  else {
+    showFresh()
+    if (isDemo.value) view.value = 'history' // demo: the seeded explanations are the content
+  }
 }
 watch(routeSessionId, async (id, previous) => {
   if (id === previous) return
@@ -399,7 +404,8 @@ watch(
     :sub="t('sofia.pageSub')"
   >
     <template #actions>
-      <button type="button" class="btn btn-primary" @click="newChat">
+      <span v-if="isDemo" class="xs mut">{{ t('sofia.demoNote') }}</span>
+      <button v-else type="button" class="btn btn-primary" @click="newChat">
         <IconPlus class="ic sm" :size="16" />{{ t('sofia.newChat') }}
       </button>
     </template>
@@ -441,6 +447,7 @@ watch(
               <td class="nowrap mut">{{ s.as_of ? fmtDate(s.as_of) : t('common.today') }}</td>
               <td class="num">
                 <button
+                  v-if="!isDemo"
                   type="button"
                   class="icon-btn"
                   :aria-label="t('sofia.delete')"
@@ -495,6 +502,7 @@ watch(
         <IconHistory class="ic sm" :size="15" />{{ t('sofia.tabs.historyShort') }}
       </button>
       <button
+        v-if="!isDemo"
         type="button"
         class="btn btn-sm"
         :disabled="!current || !messages.length || busy"
@@ -505,6 +513,12 @@ watch(
     </div>
     <div ref="list" class="sofia-msgs chat-msgs" aria-live="polite">
       <div v-if="loading" class="xs mut">{{ t('common.loading') }}</div>
+      <template v-else-if="!messages.length && isDemo">
+        <div class="msg bot">{{ t('sofia.demoGreeting') }}</div>
+        <button type="button" class="btn btn-sm" @click="view = 'history'">
+          <IconHistory class="ic sm" :size="15" />{{ t('sofia.tabs.historyShort') }}
+        </button>
+      </template>
       <template v-else-if="!messages.length">
         <div class="msg bot">{{ t('sofia.greeting') }}</div>
         <div class="chips">
@@ -569,7 +583,8 @@ watch(
         <div class="sm">{{ blockedText() }}</div>
       </div>
     </div>
-    <form class="sofia-in" @submit.prevent="send()">
+    <div v-if="isDemo" class="sofia-in sofia-in-demo xs mut">{{ t('sofia.demoInput') }}</div>
+    <form v-else class="sofia-in" @submit.prevent="send()">
       <input
         v-model="input"
         type="text"

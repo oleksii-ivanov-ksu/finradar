@@ -13,10 +13,10 @@ class DemoReadOnly(BasePermission):
     """Demo accounts browse everything but write nothing.
 
     Exceptions are the demo's whole point: running the recommendation method (creating a
-    proposal), talking to Sofia (sessions and messages), interface preferences on ``me``,
-    token refresh and research event logging. Every other unsafe request is refused with
-    ``403 demo_read_only`` — the ledger, plan application, decisions, portfolios, the risk
-    profile and Sofia's action confirmations stay read-only.
+    proposal), interface preferences on ``me``, token refresh and research event logging.
+    Every other unsafe request is refused with ``403 demo_read_only`` — the ledger, plan
+    application, decisions, portfolios, the risk profile and Sofia (the demo login seeds a
+    few read-only chats instead; see ``assistant.services.demo_chats``).
     """
 
     message = "Demo account is read-only: browse freely, run the method — but nothing is saved."
@@ -24,9 +24,6 @@ class DemoReadOnly(BasePermission):
     ALLOWED_URL_NAMES = frozenset(
         {
             "proposal-list",  # POST = compute a proposal (the method itself)
-            "session",  # Sofia: new chat
-            "session-detail",  # Sofia: rename / delete own chat
-            "messages",  # Sofia: ask
             "me",  # language / consent toggles
             "token-refresh",
             "token-obtain",

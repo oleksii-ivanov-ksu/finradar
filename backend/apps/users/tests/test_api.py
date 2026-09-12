@@ -55,6 +55,13 @@ def test_demo_login_seeds_profile_and_portfolio(api_client, monkeypatch):
         and portfolio.cash > 0
         and portfolio.profile_version.risk_tolerance == "moderate"
     )
+    # a read-only demo cannot talk to Sofia, so it arrives with seeded conversations
+    sessions = list(user.chat_sessions.order_by("created_at"))
+    assert len(sessions) == 4
+    first = list(sessions[0].messages.all())
+    assert [m.role for m in first] == ["user", "assistant"]
+    assert first[1].blocks[0]["type"] == "text" and first[1].model == "demo-seed"
+    assert any(b["type"] == "position_list" for b in first[1].blocks)
 
 
 def test_profile_flow(api_client):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-12 20:05+0000\n"
+"POT-Creation-Date: 2026-09-12 21:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,6 +26,67 @@ msgstr "Порожнє запитання."
 #, python-format
 msgid "The assistant is temporarily unavailable (%(err)s)."
 msgstr "Помічниця тимчасово недоступна (%(err)s)."
+
+msgid "What is in my portfolio?"
+msgstr "Що в моєму портфелі?"
+
+msgid "What is in my portfolio and which positions are the largest?"
+msgstr "Що в моєму портфелі і які позиції найбільші?"
+
+#, python-format
+msgid "You hold %(n)d companies; shares are of the whole portfolio including cash. The largest are %(top)s. Cash is %(cash)s — the optimiser keeps at least the minimum from your profile there. Shares below are as of %(date)s."
+msgstr "У вас %(n)d компаній; частки — від усього портфеля з готівкою. Найбільші: %(top)s. Готівка — %(cash)s; оптимізатор тримає в ній щонайменше мінімум з вашого профілю. Частки нижче — станом на %(date)s."
+
+msgid "shown in the table"
+msgstr "показано в таблиці"
+
+msgid "The portfolio has no priced positions yet."
+msgstr "У портфелі ще немає позицій із ціною."
+
+msgid "What do the latest filings say?"
+msgstr "Що кажуть останні звіти?"
+
+msgid "What do the latest reports say about my companies?"
+msgstr "Що кажуть останні звіти про мої компанії?"
+
+#, python-format
+msgid "Of your companies %(n)d have an analysed 10-K/10-Q: %(pos)d with a positive view, %(neg)d negative. The strongest signal is %(ticker)s (%(bps)+d bps, confidence %(conf)s) from its %(form)s of %(date)s. A view is the model's self-assessment of the filing text, not a forecast; the sources are listed below."
+msgstr "З ваших компаній %(n)d мають проаналізований 10-K/10-Q: %(pos)d з позитивним поглядом, %(neg)d — з негативним. Найсильніший сигнал — %(ticker)s (%(bps)+d бп, впевненість %(conf)s) зі звіту %(form)s від %(date)s. Погляд — самооцінка моделі за текстом звіту, не прогноз; джерела нижче."
+
+msgid "None of your companies has an analysed report yet."
+msgstr "Жодна з ваших компаній ще не має проаналізованого звіту."
+
+#, python-format
+msgid "Why %(ticker)s has this share"
+msgstr "Чому %(ticker)s має таку частку"
+
+#, python-format
+msgid "Why does %(ticker)s have such a share in my portfolio?"
+msgstr "Чому %(ticker)s має таку частку в моєму портфелі?"
+
+#, python-format
+msgid "The share of %(ticker)s follows the chain «share ← view ← facts ← quotes»: the current share is what your operations bought; a proposal would move it towards the target only on a confident positive filing view and within your position cap. The details and the verbatim quotes from the report are below."
+msgstr "Частка %(ticker)s читається за ланцюжком «частка ← погляд ← факти ← цитати»: поточна частка — це те, що купили ваші операції; пропозиція зрушить її до цілі лише за впевненого позитивного погляду зі звітності та в межах вашого ліміту позиції. Деталі й дослівні цитати зі звіту — нижче."
+
+#, python-format
+msgid "%(ticker)s has no analysed report yet, so its share stays where your operations left it — no view lifts or lowers it."
+msgstr "%(ticker)s ще не має проаналізованого звіту, тож частка лишається такою, якою її залишили ваші операції — жоден погляд її не піднімає й не знижує."
+
+msgid "My risk profile"
+msgstr "Мій профіль ризику"
+
+msgid "What is my risk profile and how does it affect the optimisation?"
+msgstr "Який у мене профіль ризику і як він впливає на оптимізацію?"
+
+#, python-format
+msgid "Your level is «%(label)s» (%(score)d of 100): knowledge %(k)d, financial capacity %(c)d, attitude to risk %(t)d. It bounds the optimiser — one company at most %(cap)s%%, one sector at most %(sector)s, at least %(cash)s%% in cash — and sets how much the filing views may move the shares. The level is a set of constraints, not a judgement of you; every answer can be changed on the profile page."
+msgstr "Ваш рівень — «%(label)s» (%(score)d зі 100): знання %(k)d, фінансова спроможність %(c)d, ставлення до ризику %(t)d. Він обмежує оптимізатор — одна компанія щонайбільше %(cap)s%%, один сектор щонайбільше %(sector)s, готівки щонайменше %(cash)s%% — і задає, наскільки погляди зі звітності можуть рухати частки. Рівень — набір обмежень, а не оцінка вас; будь-яку відповідь можна змінити на сторінці профілю."
+
+msgid "no limit"
+msgstr "без ліміту"
+
+msgid "The risk profile has not been filled in yet."
+msgstr "Профіль ризику ще не заповнено."
 
 #, python-format
 msgid "Recorded a %(kind)s operation in the demo ledger. Cash is now %(cash)s. Target weights did not change; the latest proposal may now be stale."
@@ -699,9 +760,6 @@ msgstr "верхня межа частки однієї компанії"
 msgid "Sector cap"
 msgstr "Ліміт сектора"
 
-msgid "no limit"
-msgstr "без ліміту"
-
 msgid "upper bound of one sector's weight"
 msgstr "верхня межа частки одного сектора"
 
@@ -728,14 +786,17 @@ msgstr "жорсткі обмеження: вага = 0"
 msgid "Minimum cash"
 msgstr "Мінімальна готівка"
 
-msgid "checked against the portfolio; shown when breached"
-msgstr "перевіряється на портфелі; показується при порушенні"
+msgid "cash buffer the optimiser keeps out of the market; checked on the portfolio"
+msgstr "буфер готівки, який оптимізатор тримає поза ринком; перевіряється на портфелі"
 
 msgid "Comfortable one-year range"
 msgstr "Комфортний річний діапазон"
 
 msgid "stress-test threshold and alerts on the portfolio page"
 msgstr "поріг стрес-тесту та сповіщення на сторінці портфеля"
+
+msgid "Self-registration is disabled. Accounts are issued on request."
+msgstr "Самостійна реєстрація вимкнена. Облікові записи видаються за запитом."
 
 msgid "The profile is not filled in yet."
 msgstr "Профіль ще не заповнено."
@@ -746,5 +807,5 @@ msgstr "Портфель не знайдено."
 msgid "Not enough price history for the illustration."
 msgstr "Недостатньо історії цін для ілюстрації."
 
-msgid "Self-registration is disabled. Accounts are issued on request."
-msgstr "Самостійна реєстрація вимкнена. Облікові записи видаються за запитом."
+#~ msgid "checked against the portfolio; shown when breached"
+#~ msgstr "перевіряється на портфелі; показується при порушенні"

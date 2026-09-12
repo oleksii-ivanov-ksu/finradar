@@ -48,8 +48,9 @@ def test_demo_cannot_write_but_can_read_and_compute(api_client, demo_portfolio):
     # the method itself is allowed (it fails for lack of a profile here, but is not forbidden)
     computed = api_client.post(reverse("portfolios:proposal-list", args=[pid]), {}, format="json")
     assert computed.status_code != 403
-    # Sofia chat is allowed, language preference too
-    assert api_client.post(reverse("assistant:session"), {}, format="json").status_code != 403
+    # Sofia is read-only too: no new chats, no messages; language preference is allowed
+    assert api_client.post(reverse("assistant:session"), {}, format="json").status_code == 403
+    assert api_client.get(reverse("assistant:session")).status_code == 200
     assert api_client.patch(reverse("users:me"), {"language": "uk"}).status_code == 200
 
 

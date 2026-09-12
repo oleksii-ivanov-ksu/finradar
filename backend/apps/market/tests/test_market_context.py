@@ -258,3 +258,20 @@ def test_news_latest_filters_to_universe_and_feed_endpoint(api_client):
     general = api_client.get(reverse("market:news-feed"), {"kind": "general"}).data
     assert general["count"] == 1 and general["results"][0]["ticker"] is None
     assert api_client.get(reverse("market:news-feed"), {"q": "announces"}).data["count"] == 1
+
+
+def test_tape_is_public_and_benchmarks_first(api_client):
+    from apps.market.models import InstrumentQuote
+
+    spy = InstrumentFactory(ticker="SPY", is_tracked=True, is_etf=True)
+    aos = InstrumentFactory(ticker="AOS", is_tracked=True)
+    now = datetime.now(UTC)
+    InstrumentQuote.objects.create(instrument=aos, price="70.10", change_pct=1.2, retrieved_at=now)
+    InstrumentQuote.objects.create(
+        instrument=spy, price="500.00", change_pct=-0.3, retrieved_at=now
+    )
+    # anonymous: the landing page shows the tape without an account
+    response = api_client.get(reverse("market:markets-tape"))
+    assert response.status_code == 200
+    assert [i["ticker"] for i in response.data["items"]] == ["SPY", "AOS"]
+    assert response.data["items"][0]["is_etf"] is True

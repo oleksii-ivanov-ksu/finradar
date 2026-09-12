@@ -3,6 +3,7 @@ from dataclasses import asdict
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db.models import Count
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -67,7 +68,8 @@ class DemoLoginView(APIView):
 
     def post(self, request: Request) -> Response:
         return Response(
-            _auth_payload(CreateDemoUserUseCase().execute()), status=status.HTTP_201_CREATED
+            _auth_payload(CreateDemoUserUseCase().execute(get_language() or "en")),
+            status=status.HTTP_201_CREATED,
         )
 
 

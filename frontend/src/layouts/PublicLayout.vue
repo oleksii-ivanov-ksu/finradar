@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView } from 'vue-router'
 
 import AppEntryLink from '@/components/AppEntryLink.vue'
+import TickerTape from '@/components/TickerTape.vue'
 import { setLocale, type Locale } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
@@ -19,6 +20,7 @@ const links = [
 </script>
 
 <template>
+  <TickerTape />
   <header class="topbar">
     <div class="topbar-in">
       <RouterLink

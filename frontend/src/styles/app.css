@@ -1753,3 +1753,8 @@ button.lnk:hover {
 .demo-badge {
   white-space: nowrap;
 }
+
+.sofia-in-demo {
+  text-align: center;
+  padding: 12px 16px;
+}

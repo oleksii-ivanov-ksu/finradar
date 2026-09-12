@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
 import { marketApi } from '@/api/market'
 import type { TapeItem } from '@/api/types'
+import { appUrl, isLandingHost } from '@/hosts'
 import { fmtDateTime, fmtMoney, fmtPercent } from '@/utils/format'
 
 /**
@@ -48,12 +50,17 @@ const cls = (x: number | null) => (x == null ? '' : x > 0.005 ? 'up' : x < -0.00
   >
     <div class="tape-viewport">
       <div class="tape-track" :style="{ animationDuration: duration }">
-        <RouterLink
+        <component
+          :is="isLandingHost ? 'a' : RouterLink"
           v-for="(it, i) in loop"
           :key="`${it.ticker}-${i}`"
           class="tape-item"
           :class="{ etf: it.is_etf }"
-          :to="{ name: 'company', params: { ticker: it.ticker } }"
+          v-bind="
+            isLandingHost
+              ? { href: appUrl(`/company/${it.ticker}`) }
+              : { to: { name: 'company', params: { ticker: it.ticker } } }
+          "
           :title="it.name"
         >
           <b>{{ it.ticker }}</b>
@@ -61,7 +68,7 @@ const cls = (x: number | null) => (x == null ? '' : x > 0.005 ? 'up' : x < -0.00
           <span class="tape-chg" :class="cls(it.change_pct)">{{
             it.change_pct == null ? '—' : fmtPercent(it.change_pct, 2, true)
           }}</span>
-        </RouterLink>
+        </component>
       </div>
     </div>
   </div>

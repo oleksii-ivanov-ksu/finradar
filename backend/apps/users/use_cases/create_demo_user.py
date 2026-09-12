@@ -46,7 +46,7 @@ DEMO_ANSWERS = {
 
 class CreateDemoUserUseCase:
     @transaction.atomic
-    def execute(self) -> RegisterUserOutput:
+    def execute(self, language: str = "en") -> RegisterUserOutput:
         token = secrets.token_hex(4)
         user = User.objects.create_user(
             email=f"demo-{token}@finradar.local",
@@ -55,6 +55,10 @@ class CreateDemoUserUseCase:
             is_demo=True,
         )
         profile = ProfileService().create_version(user, DEMO_ANSWERS)
-        DemoPortfolioService().create_for(user, profile)
+        portfolio = DemoPortfolioService().create_for(user, profile)
+        # Demo accounts cannot talk to Sofia; a few seeded chats show what she does.
+        from apps.assistant.services.demo_chats import seed_demo_chats
+
+        seed_demo_chats(user, portfolio, language)
         access, refresh = issue_tokens(user)
         return RegisterUserOutput(success=True, user=user, access=access, refresh=refresh)

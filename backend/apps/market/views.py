@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics
+from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -403,7 +404,10 @@ class NewsFeedView(APIView):
 
 class TapeView(APIView):
     """Quotes of the benchmarks and the tracked universe for the ticker tape (delayed
-    provider quotes with their own timestamp — the UI shows that time, never «live»)."""
+    provider quotes with their own timestamp — the UI shows that time, never «live»).
+    Public: the landing page shows the same tape and the data holds nothing personal."""
+
+    permission_classes = [AllowAny]
 
     def get(self, request: Request) -> Response:
         def build():

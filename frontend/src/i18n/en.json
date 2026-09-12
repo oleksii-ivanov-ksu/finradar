@@ -1511,7 +1511,10 @@
       "messages": "Messages",
       "last": "Last activity",
       "asOf": "Data as of"
-    }
+    },
+    "demoNote": "Demo: saved explanations only",
+    "demoGreeting": "In the demo Sofia does not answer new questions — but a few of her explanations of this portfolio are saved in the history.",
+    "demoInput": "Demo account: chatting is off; open the history to read Sofia's explanations of this portfolio."
   },
   "notifications": {
     "title": "Notifications",

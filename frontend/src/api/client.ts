@@ -1,11 +1,13 @@
 import axios from 'axios'
 
+import { appUrl } from '@/hosts'
 import { currentLocale } from '@/i18n'
 import { i18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 
-export const api = axios.create({ baseURL: '/api', timeout: 15_000 })
+// on the landing host the API lives on the app origin (CORS allows the landing origin)
+export const api = axios.create({ baseURL: appUrl('/api'), timeout: 15_000 })
 
 api.interceptors.request.use((config) => {
   const auth = useAuthStore()
