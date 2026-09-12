@@ -1457,7 +1457,7 @@ button.lnk:hover {
 .tape {
   display: flex;
   align-items: stretch;
-  height: 30px;
+  height: 28px;
   background: #0f172a;
   color: #e2e8f0;
   border-bottom: 1px solid #1e293b;

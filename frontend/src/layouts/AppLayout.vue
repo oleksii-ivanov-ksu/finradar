@@ -72,6 +72,7 @@ function logout() {
 </script>
 
 <template>
+  <TickerTape />
   <header class="topbar">
     <div class="topbar-in">
       <RouterLink
@@ -115,7 +116,6 @@ function logout() {
       </button>
     </div>
   </header>
-  <TickerTape />
 
   <nav class="mainnav">
     <div class="mainnav-in">

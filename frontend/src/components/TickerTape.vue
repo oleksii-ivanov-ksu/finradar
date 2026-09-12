@@ -7,7 +7,7 @@ import type { TapeItem } from '@/api/types'
 import { fmtDateTime, fmtMoney, fmtPercent } from '@/utils/format'
 
 /**
- * Exchange-style ticker tape between the topbar and the menu: benchmarks first, then the
+ * Exchange-style ticker tape above the topbar: benchmarks first, then the
  * tracked universe, each with the delayed quote and the day change. The list is rendered
  * twice for a seamless CSS loop; hover pauses it; the snapshot time is the tooltip of the
  * strip (nothing here is «real-time», but the owner wants no visible label).
