@@ -209,6 +209,12 @@ ASSISTANT_RATE_PER_WEEK = env.int("ASSISTANT_RATE_PER_WEEK", default=100)
 RESEARCH_DATA_DIR = Path("/research-data")
 
 # --- Logging (never log secrets; see core.logging_filters) -------------------
+# Console always (Docker captures it). In production LOG_DIR names a bind-mounted directory
+# and every process additionally appends to <LOG_DIR>/<LOG_NAME>.log; rotation is done by
+# logrotate on the host (WatchedFileHandler reopens the file), so gunicorn workers and
+# Celery child processes can share one file safely.
+LOG_DIR = env("LOG_DIR", default="")
+LOG_NAME = env("LOG_NAME", default="backend")
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -230,3 +236,13 @@ LOGGING = {
         "finradar_core": {"level": "INFO"},
     },
 }
+if LOG_DIR:
+    LOGGING["handlers"]["file"] = {
+        "class": "logging.handlers.WatchedFileHandler",
+        "filename": str(Path(LOG_DIR) / f"{LOG_NAME}.log"),
+        "formatter": "standard",
+        "filters": ["redact_secrets"],
+    }
+    LOGGING["root"]["handlers"].append("file")
+# keep the handlers above: Celery must not replace the root logger's configuration
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False

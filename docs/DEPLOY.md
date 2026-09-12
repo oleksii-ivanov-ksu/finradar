@@ -25,6 +25,8 @@ docker compose (docker-compose.yml + docker-compose.prod.yml)
 | `/opt/finradar/src/backend/staticfiles/` | `collectstatic` output (admin, API docs) |
 | `/etc/nginx/sites-available/finradar.conf` | copied from `deploy/nginx/finradar.conf` (HTTPS) or `finradar-http.conf` (bootstrap) |
 | `/etc/nginx/snippets/finradar/` | `deploy/nginx/snippets/*` + `cloudflare-realip.conf` |
+| `/opt/finradar/logs/` | application logs: `backend.log`, `worker.log`, `worker-ingest.log`, `beat.log`, `gunicorn-access.log` |
+| `/etc/logrotate.d/finradar`, `/etc/docker/daemon.json` | from `deploy/logrotate/`, `deploy/docker/` |
 
 Server preparation (done once): Docker CE + compose plugin, nginx, certbot, 4 GB swap
 (`vm.swappiness=10`), ufw with `OpenSSH` and `Nginx Full`, SSH by key only, user `ubuntu`
@@ -72,9 +74,20 @@ the edge — the origin never redirects (a redirect would loop under "Flexible")
 are restored from `CF-Connecting-IP` (`cloudflare-realip.conf`, ranges from
 cloudflare.com/ips).
 
+## Logs
+
+Every process logs to stdout (Docker json-file driver, capped at 5 × 50 MB per container by
+`daemon.json`) **and**, because `LOG_DIR=/app/logs` is set in production, to
+`/opt/finradar/logs/<LOG_NAME>.log` on the host — `backend`, `worker`, `worker-ingest`,
+`beat`, plus `gunicorn-access.log`. The files survive container re-creation and deploys;
+logrotate rotates them daily or at 50 MB, keeps 14 generations compressed (`copytruncate`,
+so writers never need to reopen). The same `RedactSecretsFilter` applies to both outputs.
+nginx logs are the stock `/var/log/nginx/*.log`. Durable task history lives in the database
+(`MethodRun`, `BackfillRun`); Celery results in Redis expire after a day.
+
 ## Operations
 
-- Logs: `./deploy.sh logs backend` (or any service).
+- Logs: `./deploy.sh logs backend` (live, any service) or `less /opt/finradar/logs/worker-ingest.log`.
 - Django shell / commands: `./deploy.sh ssh`, then `cd /opt/finradar/src && docker compose
   -f docker-compose.yml -f docker-compose.prod.yml exec backend python manage.py …`.
 - Backups: `pg_dump` from the `db` container; filings live in the S3 bucket. Nothing else

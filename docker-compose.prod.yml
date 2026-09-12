@@ -5,13 +5,16 @@
 # and filings go to an external S3 bucket (DigitalOcean Spaces) instead of the local MinIO.
 # See docs/DEPLOY.md.
 
+x-prod-env: &prod-env
+  DJANGO_SETTINGS_MODULE: config.settings.production
+  LOG_DIR: /app/logs # /opt/finradar/logs on the host, rotated by logrotate (deploy/logrotate)
+
 x-prod-backend: &prod-backend
   image: finradar-backend:latest # one image shared by backend, workers and beat
   restart: unless-stopped
-  environment:
-    DJANGO_SETTINGS_MODULE: config.settings.production
   volumes: !override
     - ./backend/staticfiles:/app/backend/staticfiles
+    - ../logs:/app/logs
   depends_on: !override
     db:
       condition: service_healthy
@@ -37,21 +40,25 @@ services:
 
   backend:
     <<: *prod-backend
+    environment: { <<: *prod-env, LOG_NAME: backend }
     command: >
       gunicorn config.wsgi:application
       --bind 0.0.0.0:8000 --workers 3 --threads 2 --timeout 120
-      --access-logfile - --error-logfile -
+      --access-logfile /app/logs/gunicorn-access.log --error-logfile -
     ports: !override
       - "127.0.0.1:8000:8000"
 
   worker:
     <<: *prod-backend
+    environment: { <<: *prod-env, LOG_NAME: worker }
 
   worker-ingest:
     <<: *prod-backend
+    environment: { <<: *prod-env, LOG_NAME: worker-ingest }
 
   beat:
     <<: *prod-backend
+    environment: { <<: *prod-env, LOG_NAME: beat }
 
   frontend:
     # one-shot build; run with `docker compose … run --rm frontend`

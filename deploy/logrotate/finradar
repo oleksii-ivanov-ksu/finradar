@@ -1,0 +1,11 @@
+# Application logs written by the containers into /opt/finradar/logs (installed by deploy.sh)
+/opt/finradar/logs/*.log {
+    daily
+    maxsize 50M
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}
