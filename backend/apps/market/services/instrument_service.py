@@ -98,6 +98,7 @@ class InstrumentService:
                     "sub_industry": row.get("sub_industry", ""),
                     "tags": row.get("tags", []),
                     "is_tracked": True,
+                    "is_active": True,  # universe members are never hidden by the list sync
                 },
             )
             instruments.append(instrument)
