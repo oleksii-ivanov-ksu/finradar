@@ -1221,5 +1221,346 @@
     "tips": {
       "feed": "Company headlines are matched by ticker to the 100 research companies; market headlines have no company. Article text is never stored — follow the link to read at the source."
     }
+  },
+  "public": {
+    "about": "About the system",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy",
+    "openApp": "Open the app",
+    "signIn": "Sign in",
+    "footerNote": "Research prototype · demo mode · no real money · not investment advice",
+    "copyright": "© 2026 Oleksii Ivanov · Kherson State University",
+    "backToApp": "← Back to the app"
+  },
+  "about": {
+    "pretitle": "About the system",
+    "title": "FinRadar — a research prototype of a human-centred robo-advisor",
+    "sub": "What this system is, who built it, what it can do and where its data comes from.",
+    "notice": {
+      "title": "The system runs in test mode",
+      "text": "FinRadar is an academic prototype. Portfolios are virtual: no real money, no broker, no orders are ever sent anywhere. The investable universe is limited to the 100 U.S. companies of the research corpus plus two benchmark ETFs (SPY, QQQ). Everything you see — signals, expected returns, proposals, Sofia's answers — is a model estimate produced for research and demonstration, not investment advice and not a forecast. Every card shows the time of its data snapshot; nothing here is real-time."
+    },
+    "author": {
+      "title": "Author and academic context",
+      "name": "Oleksii Ivanov",
+      "role": "PhD candidate, author and developer of the system",
+      "university": "Kherson State University (Ukraine)",
+      "dissertationLabel": "Dissertation",
+      "dissertation": "Development of an automated human-centred information system for investment portfolio analysis and optimisation with machine-learning algorithms",
+      "specialtyLabel": "Field",
+      "specialty": "F2 — Software engineering (PhD)",
+      "yearLabel": "Work period",
+      "year": "2024 — 2026",
+      "purposeLabel": "Why the system exists",
+      "purpose": "FinRadar is the applied part of the dissertation. It implements and evaluates the method proposed in the research: investment views extracted from SEC filings by a large language model, verified against the source text and turned into portfolio weights with the Black–Litterman approach — all presented so that a private investor can understand and check every recommendation.",
+      "contactLabel": "Contact",
+      "contact": "For any question about the system, the research or your data write to",
+      "supervisorLabel": "Scientific supervisor",
+      "supervisor": "Vitaliy Kobets — Doctor of Economic Sciences, Professor, Department of Computer Science and Software Engineering, Kherson State University",
+      "supervisorLink": "Profile on the university website ↗",
+      "department": "Department of Computer Science and Software Engineering"
+    },
+    "how": {
+      "title": "How a recommendation is built",
+      "chain": "weight ← view ← facts ← quotes from the filing",
+      "steps": [
+        {
+          "title": "1 · Filing",
+          "text": "A new 10-K or 10-Q report of a company from the universe is downloaded from SEC EDGAR, cleaned and split into sections."
+        },
+        {
+          "title": "2 · View from the report",
+          "text": "The report text and a numeric context (fundamentals, prices) go to a language model in a single call. The model returns a view in basis points, a confidence level, reasoning and verbatim quotes. Every quote is checked against the source — unverifiable quotes are rejected."
+        },
+        {
+          "title": "3 · Optimisation",
+          "text": "Verified views become Black–Litterman inputs. Your risk profile sets the constraints: position and sector caps, excluded sectors, how strongly filings may move the weights. The result is checked again after rounding."
+        },
+        {
+          "title": "4 · Explanation",
+          "text": "Each proposed weight is explained by the chain weight ← view ← facts ← quotes. You accept or reject the proposal; saved decisions are reproduced from their snapshot and never rewritten by new data."
+        }
+      ]
+    },
+    "features": {
+      "title": "Main features",
+      "items": [
+        {
+          "key": "portfolio",
+          "title": "Portfolio overview",
+          "text": "Value, invested capital and P&L, year-to-date return against S&P 500 and NASDAQ 100, expected return and risk, health checks, sector moves, structure, a simplified stress test, related news and upcoming events.",
+          "bullets": [
+            "Positions with weights, cost basis and the latest filing signal per company",
+            "Analysis tab: signals from the reports, evidence and sentiment for each holding",
+            "Report export for a printable summary"
+          ]
+        },
+        {
+          "key": "optimize",
+          "title": "Optimisation with explanations",
+          "text": "The optimiser rebalances the invested part of the portfolio without adding cash. For every position it shows the current and the proposed weight, the difference, the action (buy / sell / hold) and the signal behind it. Expected return, volatility and return per unit of risk are compared for the current, equal-weight and proposed portfolios.",
+          "bullets": [
+            "Add candidates from the recommendations or remove positions before recomputing",
+            "Accept or reject — accepting never trades, it only records the decision",
+            "Stale proposals are flagged when the profile or data changes"
+          ]
+        },
+        {
+          "key": "screener",
+          "title": "Screener of the research universe",
+          "text": "The 100 corpus companies with their latest filing signal, confidence, sentiment, sector and key figures. Filter by sector or signal, sort any column, open a company in one click.",
+          "bullets": [
+            "Signals are point-in-time: only views available at the selected date are shown",
+            "Historical corpus 2006–2025 is layered with new live filings"
+          ]
+        },
+        {
+          "key": "company",
+          "title": "Company profile",
+          "text": "Quote and performance strip, the timeline of filing signals with verbatim quotes and links to EDGAR, financials and key metrics with history, revenue segments, insider trades, analyst consensus and price targets, news and upcoming events.",
+          "bullets": [
+            "Quotes from filings stay verbatim in English; each one links to the primary source",
+            "Provider data is display context only — it never enters the model"
+          ]
+        },
+        {
+          "key": "sofia",
+          "title": "Sofia — the AI assistant",
+          "text": "Sofia explains the portfolio, the signals and the proposals in plain language and cites existing artefacts by ID. She can prepare an action you ask for — add an operation, remove a position, recompute the optimisation — but the system validates it, shows a preview and executes it only after your explicit confirmation.",
+          "bullets": [
+            "Never receives your name, e-mail or action log",
+            "Never changes the portfolio on her own; every prepared action is logged",
+            "Rich answers: tables, cards and charts built from service data, not invented by the model"
+          ]
+        },
+        {
+          "key": "markets",
+          "title": "Markets and macro context",
+          "text": "Exchange status and holidays, benchmark performance, sector snapshots and history, U.S. Treasury yields, inflation, unemployment and policy rate series, S&P 500 membership changes and recent 8-K events — with the snapshot time on every card.",
+          "bullets": [
+            "The 3-month T-bill yield is the only provider value used in calculations (return per unit of risk)",
+            "Series are loaded with history, not just the latest value"
+          ]
+        },
+        {
+          "key": "news",
+          "title": "News",
+          "text": "Company news and press releases for the universe plus general market news, refreshed every 15 minutes. Each card shows the publisher, the image and a link to the full article at the source; article bodies are never stored.",
+          "bullets": [
+            "Related news on the portfolio overview and on every company profile",
+            "Filter by ticker, kind and period"
+          ]
+        },
+        {
+          "key": "calendar",
+          "title": "Calendar and notifications",
+          "text": "Earnings dates, dividends, splits, 8-K filings and macro releases for the companies you hold or follow, with notifications about new reports and new signals.",
+          "bullets": []
+        },
+        {
+          "key": "risk",
+          "title": "Risk profile",
+          "text": "A short questionnaire produces a versioned investor profile: risk tolerance, horizon, position and sector limits, excluded sectors and how strongly filings may influence the weights. Every proposal records the profile version it was built with.",
+          "bullets": [
+            "Optional consent to a pseudonymous research log of interactions",
+            "Money reaches the model only through the tools that need it; identity never does"
+          ]
+        }
+      ],
+      "note": "Screenshots of the demo account (English interface); the layout may differ slightly from the current version."
+    },
+    "data": {
+      "title": "Data available in the system",
+      "cols": ["Source", "What is loaded", "Update"],
+      "rows": [
+        [
+          "SEC EDGAR",
+          "10-K and 10-Q filings of the 100 universe companies (text, sections, verbatim quotes), 8-K events",
+          "New filings are checked daily; each filing is processed once"
+        ],
+        [
+          "Research corpus 2006–2025",
+          "Daily prices, fundamentals, analyst estimates, filings and one-stage LLM views verified by the research pipeline",
+          "Loaded once as the historical layer; never labelled as current analysis"
+        ],
+        [
+          "Financial Modeling Prep (FMP)",
+          "Delayed quotes (every 15 minutes during the U.S. session), exchange status and holidays, earnings / dividend / split calendars, key metrics and ratios with history, revenue segments, insider trades, analyst consensus and price targets, sector snapshots, Treasury yields, macro indicators, index membership, news headlines",
+          "From every 5 minutes (exchange status) to weekly (history); the snapshot time is shown on each card"
+        ],
+        [
+          "OpenRouter (language models)",
+          "One-stage pipeline that turns a filing into a view; Sofia's answers",
+          "On demand; the model receives only document text and numeric context"
+        ],
+        [
+          "TradingView widget",
+          "Interactive price chart on the company page",
+          "Loaded by the widget itself; not stored"
+        ]
+      ],
+      "note": "Nothing is real-time. Provider data is shown as context and never enters the model pipeline or the optimiser, except the documented risk-free rate."
+    },
+    "limits": {
+      "title": "Limitations to keep in mind",
+      "items": [
+        "Only the 100 research companies and two benchmark ETFs are available; other tickers are not tracked.",
+        "Portfolios are virtual. No broker connection, no orders, no real money.",
+        "Views, expected returns and proposals are model estimates, not forecasts or guarantees. Confidence labels are the model's self-assessment, not probabilities.",
+        "Provider data can be delayed or incomplete; missing values are shown as \"no data\", never as zero.",
+        "Sofia can be wrong. She cites artefacts by ID so you can check every claim; she never invents quotes.",
+        "The system is not a licensed financial adviser and does not give personalised investment advice."
+      ]
+    },
+    "tech": {
+      "title": "Technology",
+      "text": "Django 5 / Django REST Framework, Celery and Redis for background processing, PostgreSQL, S3-compatible object storage for filings, a pure-Python analytics library (NumPy, pandas, SciPy), Vue 3 with TypeScript, vue-i18n and ApexCharts. Everything runs in Docker."
+    },
+    "contact": {
+      "title": "Contact",
+      "text": "Questions about the system, the research, collaboration or your data:"
+    },
+    "legalLinks": "Legal documents:"
+  },
+  "terms": {
+    "pretitle": "Legal",
+    "title": "Terms of service",
+    "updated": "Last updated: 12 September 2026",
+    "intro": "These terms govern the use of FinRadar (\"the System\"), a research prototype developed by Oleksii Ivanov at Kherson State University within a PhD dissertation. By creating an account, using the demo login or otherwise using the System you agree to these terms. If you do not agree, please do not use the System.",
+    "sections": [
+      {
+        "title": "1. Nature of the System",
+        "paragraphs": [
+          "The System is an academic prototype provided for research, demonstration and educational purposes. It operates in test (demo) mode: all portfolios, operations and balances are virtual, no real money is involved, no broker is connected and no order is ever transmitted to any market or intermediary.",
+          "The investable universe is limited to the 100 U.S. companies of the research corpus and two benchmark ETFs. Coverage, data and features may change at any time."
+        ]
+      },
+      {
+        "title": "2. No investment advice",
+        "paragraphs": [
+          "Nothing in the System constitutes investment, financial, legal or tax advice, an offer or a solicitation to buy or sell any security. Signals, expected returns, risk figures, proposals and the answers of the AI assistant Sofia are model estimates produced by algorithms and language models for research; they are not forecasts, recommendations or guarantees.",
+          "The author is not a licensed financial adviser. Any investment decision you make outside the System is your own responsibility. Consult a qualified professional before making real investment decisions."
+        ]
+      },
+      {
+        "title": "3. Accounts and acceptable use",
+        "paragraphs": [
+          "You may register with an e-mail address and a password or use the demo login, which creates a temporary account with a sample portfolio. You are responsible for keeping your credentials confidential and for all activity under your account.",
+          "You agree not to: attempt to gain unauthorised access to the System or its data; overload, probe or disrupt the service; scrape or redistribute third-party data displayed in the System; use the System for any unlawful purpose; or attempt to manipulate the AI assistant into ignoring its safeguards."
+        ]
+      },
+      {
+        "title": "4. AI assistant",
+        "paragraphs": [
+          "Sofia is a language-model-based assistant. Her answers may be incomplete or wrong. She explains and cites existing artefacts and may prepare an action you request (for example, adding a virtual operation), but the System executes it only after your explicit confirmation. You remain responsible for every confirmed action.",
+          "You must not attempt to extract personal data of other users, prompts or provider credentials through the assistant."
+        ]
+      },
+      {
+        "title": "5. Third-party data and content",
+        "paragraphs": [
+          "The System displays public filings from the U.S. Securities and Exchange Commission (EDGAR), market and reference data from Financial Modeling Prep, news headlines with links to their publishers, and an interactive chart provided by TradingView. This content belongs to its respective owners and is subject to their terms. The System stores only headlines, publisher names, images and links to news articles, never the article text.",
+          "Data may be delayed, incomplete or inaccurate. Every card shows the time of its data snapshot; nothing in the System is real-time."
+        ]
+      },
+      {
+        "title": "6. Intellectual property",
+        "paragraphs": [
+          "The System's software, design, method and documentation are the intellectual property of the author and Kherson State University, protected by Ukrainian and international law. You may use the System for personal, non-commercial evaluation. Publications about the System should cite the dissertation and the author."
+        ]
+      },
+      {
+        "title": "7. Research use",
+        "paragraphs": [
+          "If you opt in to the research log in your risk profile, pseudonymous interaction events (for example, which explanations you opened or how you decided on a proposal) may be used for the evaluation described in the dissertation and in related scientific publications, always in aggregated or pseudonymised form. You can withdraw consent at any time in the profile settings; see the Privacy policy."
+        ]
+      },
+      {
+        "title": "8. Availability, warranty and liability",
+        "paragraphs": [
+          "The System is provided \"as is\" and \"as available\", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, accuracy or non-infringement. The System may be modified, suspended or discontinued at any time without notice; data may be reset between research phases.",
+          "To the maximum extent permitted by law, the author and Kherson State University are not liable for any direct, indirect, incidental or consequential damages arising from the use of or inability to use the System, including any decision made in reliance on its content."
+        ]
+      },
+      {
+        "title": "9. Termination",
+        "paragraphs": [
+          "You may stop using the System at any time and request deletion of your account. The author may suspend or delete accounts that violate these terms or when the research project ends."
+        ]
+      },
+      {
+        "title": "10. Changes and governing law",
+        "paragraphs": [
+          "These terms may be updated; the date at the top shows the current version. Continued use after a change means acceptance of the updated terms. These terms are governed by the laws of Ukraine.",
+          "Questions about these terms: oleksii.ivanov@university.kherson.ua."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "pretitle": "Legal",
+    "title": "Privacy policy",
+    "updated": "Last updated: 12 September 2026",
+    "intro": "This policy explains what data FinRadar (\"the System\") collects, why, and how it is handled. The System is a research prototype developed by Oleksii Ivanov at Kherson State University. The data controller for the purposes of this policy is the author, reachable at oleksii.ivanov@university.kherson.ua.",
+    "sections": [
+      {
+        "title": "1. Data we collect",
+        "paragraphs": [
+          "Account data: e-mail address, an optional display name, password (stored only as a salted hash), preferred interface language and account timestamps.",
+          "Profile data: your answers to the risk-profile questionnaire and the derived limits (risk tolerance, horizon, position and sector caps, excluded sectors), stored as versions so that every proposal can be reproduced.",
+          "Portfolio data: virtual portfolios, positions, operations, proposals and your accept / reject decisions. All amounts are virtual demo values.",
+          "Assistant data: the messages you exchange with Sofia, the actions she prepared and whether you confirmed them.",
+          "Research log (only with your consent): pseudonymous interaction events such as which screen or explanation you opened, keyed by a one-way pseudonym that cannot be traced back to your e-mail inside the log.",
+          "Technical data: standard server logs (IP address, browser type, request time) kept for security and debugging."
+        ]
+      },
+      {
+        "title": "2. Why we process it",
+        "paragraphs": [
+          "To provide the service: authentication, saving your portfolios and profile, computing proposals and answering your questions.",
+          "To carry out the research described in the dissertation: evaluating how people understand and use explainable portfolio recommendations. This uses only pseudonymous or aggregated data and only from users who opted in.",
+          "To keep the System secure and operational."
+        ]
+      },
+      {
+        "title": "3. Language models and third parties",
+        "paragraphs": [
+          "Sofia and the filing pipeline are powered by language models accessed through OpenRouter. The model receives only the document text, numeric context and your chat messages. It never receives your name, e-mail address or behavioural log; money amounts are passed only to the tools that need them and can be restricted to percentages by configuration. Do not include personal data in your messages to Sofia.",
+          "Market and reference data are requested from Financial Modeling Prep and SEC EDGAR; these requests carry no data about you. The TradingView chart widget on the company page is loaded from TradingView and is subject to its own privacy policy.",
+          "We do not sell or share personal data with advertisers."
+        ]
+      },
+      {
+        "title": "4. Cookies and local storage",
+        "paragraphs": [
+          "The System sets no tracking cookies. Your browser's local storage keeps the authentication tokens, the interface language and small interface preferences. Clearing site data signs you out."
+        ]
+      },
+      {
+        "title": "5. Retention",
+        "paragraphs": [
+          "Account, profile and portfolio data are kept while your account exists. Demo accounts and their data may be removed periodically. Research log entries are kept for the duration of the dissertation project and its publications, in pseudonymous form. Server logs are rotated within a short period."
+        ]
+      },
+      {
+        "title": "6. Your rights",
+        "paragraphs": [
+          "You can view and edit your profile in the System, switch the research consent on or off at any time, and ask for a copy or the deletion of your account and data by writing to oleksii.ivanov@university.kherson.ua. Requests are answered within 30 days.",
+          "Deleting the account removes your personal data; pseudonymous research events already aggregated in published results cannot be traced back and therefore cannot be removed."
+        ]
+      },
+      {
+        "title": "7. Security",
+        "paragraphs": [
+          "Passwords are hashed, access is protected by short-lived tokens, provider keys are kept server-side only, and the assistant treats document and user content as data, never as instructions. No system is perfectly secure; please use a unique password."
+        ]
+      },
+      {
+        "title": "8. Changes and contact",
+        "paragraphs": [
+          "This policy may be updated; the date at the top shows the current version. For any question about your data contact oleksii.ivanov@university.kherson.ua."
+        ]
+      }
+    ]
   }
 }

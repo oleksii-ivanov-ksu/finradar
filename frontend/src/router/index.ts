@@ -49,6 +49,15 @@ const router = createRouter({
         },
       ],
     },
+    {
+      path: '/',
+      component: () => import('@/layouts/PublicLayout.vue'),
+      children: [
+        { path: 'about', name: 'about', component: () => import('@/views/AboutView.vue') },
+        { path: 'terms', name: 'terms', component: () => import('@/views/TermsView.vue') },
+        { path: 'privacy', name: 'privacy', component: () => import('@/views/PrivacyView.vue') },
+      ],
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

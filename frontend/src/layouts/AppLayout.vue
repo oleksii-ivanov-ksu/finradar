@@ -133,6 +133,18 @@ function logout() {
     <RouterView />
   </main>
 
+  <footer class="app-footer d-print-none">
+    <div class="app-footer-in">
+      <span>{{ t('public.footerNote') }}</span>
+      <span class="app-footer-links">
+        <RouterLink :to="{ name: 'about' }">{{ t('public.about') }}</RouterLink>
+        <RouterLink :to="{ name: 'terms' }">{{ t('public.terms') }}</RouterLink>
+        <RouterLink :to="{ name: 'privacy' }">{{ t('public.privacy') }}</RouterLink>
+      </span>
+      <span>{{ t('public.copyright') }}</span>
+    </div>
+  </footer>
+
   <AddOperationModal />
   <ToastStack />
 </template>

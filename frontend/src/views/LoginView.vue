@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { errorMessage } from '@/api/errors'
 import { setLocale, type Locale } from '@/i18n'
@@ -119,5 +119,10 @@ async function demo() {
         <span class="xs mut">{{ t('auth.demoNote') }}</span>
       </div>
     </form>
+    <div class="login-links xs mut">
+      <RouterLink :to="{ name: 'about' }">{{ t('public.about') }}</RouterLink>
+      <RouterLink :to="{ name: 'terms' }">{{ t('public.terms') }}</RouterLink>
+      <RouterLink :to="{ name: 'privacy' }">{{ t('public.privacy') }}</RouterLink>
+    </div>
   </main>
 </template>
