@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.market.models import (
+    AnalystConsensus,
     AnalystEstimate,
     CorporateEvent,
     Filing,
@@ -132,5 +133,44 @@ class AnalystEstimateSerializer(serializers.ModelSerializer):
             "num_analysts_revenue",
             "retrieved_at",
             "source",
+        ]
+        read_only_fields = fields
+
+
+class AnalystConsensusSerializer(serializers.ModelSerializer):
+    total = serializers.IntegerField(read_only=True)
+    upside_pct = serializers.SerializerMethodField()
+
+    @staticmethod
+    def get_upside_pct(row: AnalystConsensus) -> float | None:
+        """Consensus target versus the latest close, in percent."""
+        last = row.instrument.prices.order_by("-date").values_list("close", flat=True).first()
+        if not last or not row.target_consensus:
+            return None
+        return round((row.target_consensus / float(last) - 1) * 100, 1)
+
+    class Meta:
+        model = AnalystConsensus
+        fields = [
+            "strong_buy",
+            "buy",
+            "hold",
+            "sell",
+            "strong_sell",
+            "total",
+            "consensus",
+            "target_high",
+            "target_low",
+            "target_consensus",
+            "target_median",
+            "target_last_quarter_avg",
+            "target_last_quarter_count",
+            "target_last_year_avg",
+            "target_last_year_count",
+            "upside_pct",
+            "recent_grades",
+            "rating_history",
+            "source",
+            "retrieved_at",
         ]
         read_only_fields = fields

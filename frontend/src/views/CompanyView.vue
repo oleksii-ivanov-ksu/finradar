@@ -13,6 +13,7 @@ import type {
   InvestmentView,
   InvestmentViewDetail,
   AnalystEstimate,
+  AnalystConsensus,
 } from '@/api/types'
 import ApexChart from '@/components/ApexChart.vue'
 import EvidenceQuote from '@/components/EvidenceQuote.vue'
@@ -20,6 +21,7 @@ import KpiCard from '@/components/KpiCard.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import SentimentBadge from '@/components/SentimentBadge.vue'
 import StateBlock from '@/components/StateBlock.vue'
+import InfoTip from '@/components/InfoTip.vue'
 import SegmentedControl from '@/components/SegmentedControl.vue'
 import SubNav from '@/components/SubNav.vue'
 import TradingViewChart from '@/components/TradingViewChart.vue'
@@ -27,7 +29,15 @@ import ViewBadge from '@/components/ViewBadge.vue'
 import { useAsync } from '@/composables/useAsync'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtBps, fmtDate, fmtMoney, fmtNumber, fmtPercent, noData } from '@/utils/format'
+import {
+  fmtBps,
+  fmtDate,
+  fmtDateShort,
+  fmtMoney,
+  fmtNumber,
+  fmtPercent,
+  noData,
+} from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -48,6 +58,7 @@ const views = ref<InvestmentView[]>([])
 const filings = ref<Filing[]>([])
 const fundamentals = ref<FundamentalRecord[]>([])
 const estimates = ref<AnalystEstimate[]>([])
+const consensus = ref<AnalystConsensus | null>(null)
 const estPeriod = ref<'quarter' | 'annual'>('quarter')
 const latestDetail = ref<InvestmentViewDetail | null>(null)
 const expanded = ref<string | null>(null)
@@ -58,12 +69,14 @@ async function load() {
   latestDetail.value = null
   await instrument.run()
   if (!instrument.data.value) return
-  ;[views.value, filings.value, fundamentals.value, estimates.value] = await Promise.all([
-    analysisApi.instrumentViews(ticker.value, store.asOfDate),
-    marketApi.filings(ticker.value),
-    marketApi.fundamentals(ticker.value),
-    marketApi.estimates(ticker.value, estPeriod.value),
-  ])
+  ;[views.value, filings.value, fundamentals.value, estimates.value, consensus.value] =
+    await Promise.all([
+      analysisApi.instrumentViews(ticker.value, store.asOfDate),
+      marketApi.filings(ticker.value),
+      marketApi.fundamentals(ticker.value),
+      marketApi.estimates(ticker.value, estPeriod.value),
+      marketApi.consensus(ticker.value),
+    ])
   if (views.value[0]) latestDetail.value = await analysisApi.view(views.value[0].id)
   await store.loadValuation()
 }
@@ -72,6 +85,46 @@ watch([ticker, locale], load)
 watch(estPeriod, async () => {
   estimates.value = await marketApi.estimates(ticker.value, estPeriod.value)
 })
+/** Sell-side consensus buckets: buy = strong buy + buy, sell = sell + strong sell. */
+const buckets = computed(() => {
+  const c = consensus.value
+  if (!c || !c.total) return null
+  const buy = c.strong_buy + c.buy
+  const sell = c.sell + c.strong_sell
+  const pct = (n: number) => (n / c.total) * 100
+  const verdict = buy > c.total / 2 ? 'buy' : sell > c.total / 2 ? 'sell' : 'hold'
+  return { buy, hold: c.hold, sell, total: c.total, pct, verdict }
+})
+const ratingSeries = computed(() => {
+  const h = consensus.value?.rating_history ?? []
+  return [
+    { name: t('company.buy'), data: h.map((r) => r.strong_buy + r.buy) },
+    { name: t('company.holdWord'), data: h.map((r) => r.hold) },
+    { name: t('company.sellWord'), data: h.map((r) => r.sell + r.strong_sell) },
+  ]
+})
+const ratingOptions = computed(() => ({
+  chart: { type: 'bar', stacked: true, toolbar: { show: false }, fontFamily: 'inherit' },
+  colors: ['#2fb344', '#f59f00', '#d63939'],
+  plotOptions: { bar: { columnWidth: '55%', borderRadius: 3 } },
+  xaxis: {
+    categories: (consensus.value?.rating_history ?? []).map((r) => fmtDateShort(r.date)),
+    labels: { style: { fontSize: '11px' } },
+  },
+  yaxis: { labels: { style: { fontSize: '11px' } } },
+  legend: { position: 'top', fontSize: '12px' },
+  dataLabels: { enabled: false },
+  grid: { borderColor: '#eef1f5' },
+}))
+const actionCls: Record<string, string> = {
+  upgrade: 'b-green',
+  downgrade: 'b-red',
+  initiate: 'b-azure',
+  initialise: 'b-azure',
+  initialize: 'b-azure',
+  maintain: 'b-gray',
+  reiterate: 'b-gray',
+}
 const lastActual = computed(() => {
   const q = quarters.value[0]
   return q
@@ -543,69 +596,267 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
       </div>
     </div>
 
-    <div v-else class="card">
-      <div class="card-h">
-        <div class="card-title">{{ t('company.analystsTitle') }}</div>
-        <SegmentedControl
-          v-model="estPeriod"
-          :options="[
-            { value: 'quarter', label: t('company.estQuarterly') },
-            { value: 'annual', label: t('company.estAnnual') },
-          ]"
-        />
-      </div>
-      <div style="overflow-x: auto">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th>{{ t('company.period') }}</th>
-              <th class="num">{{ t('company.epsLow') }}</th>
-              <th class="num">{{ t('company.epsAvg') }}</th>
-              <th class="num">{{ t('company.epsHigh') }}</th>
-              <th class="num">{{ t('company.revenueAvg') }}</th>
-              <th class="num">{{ t('company.revenueRange') }}</th>
-              <th class="num">{{ t('company.analystsCount') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="e in estimates" :key="e.id">
-              <td>
-                <b>{{ fmtDate(e.period_end) }}</b>
-                <span v-if="new Date(e.period_end) < new Date()" class="xs mut">
-                  · {{ t('company.reported') }}</span
+    <div v-else>
+      <div class="grid g-3" style="margin-bottom: 16px">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">{{ t('company.consensusTitle') }}</div>
+            <InfoTip :text="t('company.tips.consensus')" align="right" />
+          </div>
+          <div class="card-b">
+            <template v-if="buckets">
+              <div class="kpi-row">
+                <span
+                  class="kpi-val"
+                  :class="
+                    buckets.verdict === 'buy' ? 'up' : buckets.verdict === 'sell' ? 'down' : ''
+                  "
+                  >{{ t(`company.verdict.${buckets.verdict}`) }}</span
                 >
-              </td>
-              <td class="num mut">{{ e.eps_low != null ? fmtNumber(e.eps_low, 2) : '—' }}</td>
-              <td class="num">
-                <b>{{ e.eps_avg != null ? fmtNumber(e.eps_avg, 2) : '—' }}</b>
-              </td>
-              <td class="num mut">{{ e.eps_high != null ? fmtNumber(e.eps_high, 2) : '—' }}</td>
-              <td class="num">
-                <b>{{ e.revenue_avg != null ? fmtNumber(e.revenue_avg / 1e9, 1) : '—' }}</b>
-              </td>
-              <td class="num mut">
-                {{ e.revenue_low != null ? fmtNumber(e.revenue_low / 1e9, 1) : '—' }} –
-                {{ e.revenue_high != null ? fmtNumber(e.revenue_high / 1e9, 1) : '—' }}
-              </td>
-              <td class="num mut">
-                {{ e.num_analysts_eps ?? '—' }} / {{ e.num_analysts_revenue ?? '—' }}
-              </td>
-            </tr>
-            <tr v-if="!estimates.length">
-              <td colspan="7">
-                <div class="empty">{{ t('company.noEstimates') }}</div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                <span
+                  class="badge"
+                  :class="
+                    buckets.verdict === 'buy'
+                      ? 'b-green'
+                      : buckets.verdict === 'sell'
+                        ? 'b-red'
+                        : 'b-yellow'
+                  "
+                  >{{ fmtPercent(buckets.pct(buckets[buckets.verdict]), 0) }}</span
+                >
+              </div>
+              <div class="kpi-note">
+                {{
+                  t('company.consensusNote', {
+                    n: buckets[buckets.verdict],
+                    total: buckets.total,
+                    verdict: t(`company.verdictLower.${buckets.verdict}`),
+                  })
+                }}
+              </div>
+              <div class="xs mut mt8">
+                {{ t('company.providerLabel') }} {{ consensus?.consensus }} ·
+                {{ t('company.asOf') }} {{ fmtDate(consensus?.retrieved_at) }}
+              </div>
+            </template>
+            <div v-else class="empty">{{ t('company.noConsensus') }}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">{{ t('company.distribution') }}</div>
+            <InfoTip :text="t('company.tips.distribution')" align="right" />
+          </div>
+          <div class="card-b">
+            <template v-if="buckets">
+              <div class="row-sb sm">
+                <span>{{ t('company.buy') }}</span
+                ><b>{{ buckets.buy }}</b>
+              </div>
+              <div class="progress mt4">
+                <i
+                  :style="{ width: buckets.pct(buckets.buy) + '%', background: 'var(--green)' }"
+                ></i>
+              </div>
+              <div class="row-sb sm mt8">
+                <span>{{ t('company.holdWord') }}</span
+                ><b>{{ buckets.hold }}</b>
+              </div>
+              <div class="progress mt4">
+                <i
+                  :style="{ width: buckets.pct(buckets.hold) + '%', background: 'var(--yellow)' }"
+                ></i>
+              </div>
+              <div class="row-sb sm mt8">
+                <span>{{ t('company.sellWord') }}</span
+                ><b>{{ buckets.sell }}</b>
+              </div>
+              <div class="progress mt4">
+                <i
+                  :style="{ width: buckets.pct(buckets.sell) + '%', background: 'var(--red)' }"
+                ></i>
+              </div>
+              <div class="xs mut mt8">
+                {{
+                  t('company.strongNote', {
+                    sb: consensus?.strong_buy ?? 0,
+                    ss: consensus?.strong_sell ?? 0,
+                  })
+                }}
+              </div>
+            </template>
+            <div v-else class="empty">{{ noData() }}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">{{ t('company.priceTarget') }}</div>
+            <InfoTip :text="t('company.tips.target')" align="right" />
+          </div>
+          <div class="card-b">
+            <template v-if="consensus?.target_consensus">
+              <div class="kpi-row">
+                <span class="kpi-val">{{ fmtMoney(consensus.target_consensus, 0) }}</span>
+                <span
+                  v-if="consensus.upside_pct != null"
+                  class="trend"
+                  :class="consensus.upside_pct >= 0 ? 'up' : 'down'"
+                  >{{ t('company.upside') }} {{ fmtPercent(consensus.upside_pct, 1, true) }}</span
+                >
+              </div>
+              <div class="kpi-note">
+                {{ t('company.targetNote') }} · {{ t('company.range') }}
+                {{ fmtMoney(consensus.target_low ?? 0, 0) }}–{{
+                  fmtMoney(consensus.target_high ?? 0, 0)
+                }}
+              </div>
+              <div class="xs mut mt8">
+                {{ t('company.median') }} {{ fmtMoney(consensus.target_median ?? 0, 0) }} ·
+                {{ t('company.lastQuarter') }}
+                {{ fmtMoney(consensus.target_last_quarter_avg ?? 0, 0) }} ({{
+                  consensus.target_last_quarter_count ?? 0
+                }}) · {{ t('company.lastYear') }}
+                {{ fmtMoney(consensus.target_last_year_avg ?? 0, 0) }} ({{
+                  consensus.target_last_year_count ?? 0
+                }})
+              </div>
+            </template>
+            <div v-else class="empty">{{ noData() }}</div>
+          </div>
+        </div>
       </div>
-      <div class="card-f">
-        <span v-if="lastActual"
-          >{{ t('company.lastReported', { period: fmtDate(lastActual.period) }) }}: EPS
-          {{ fmtNumber(lastActual.eps, 2) }} · {{ t('company.revenue') }}
-          {{ fmtNumber(lastActual.revenue / 1e9, 1) }} {{ t('company.bn') }} ·
-        </span>
-        {{ t('company.analystsText') }}
+
+      <div
+        v-if="consensus?.rating_history.length || consensus?.recent_grades.length"
+        class="grid g-2"
+        style="margin-bottom: 16px"
+      >
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">{{ t('company.ratingTrend') }}</div>
+            <span class="xs mut">{{ t('company.monthly') }}</span>
+          </div>
+          <div class="card-b">
+            <div class="chart-box">
+              <ApexChart
+                v-if="consensus?.rating_history.length"
+                type="bar"
+                :series="ratingSeries"
+                :options="ratingOptions"
+                :height="240"
+              />
+              <div v-else class="empty">{{ noData() }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">{{ t('company.recentGrades') }}</div>
+            <span class="xs mut">{{ t('company.byFirm') }}</span>
+          </div>
+          <div style="overflow-x: auto; max-height: 300px; overflow-y: auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>{{ t('company.date') }}</th>
+                  <th>{{ t('company.firm') }}</th>
+                  <th>{{ t('company.gradeChange') }}</th>
+                  <th>{{ t('company.actionCol') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(g, i) in consensus?.recent_grades ?? []" :key="i">
+                  <td class="sm">{{ fmtDate(g.date) }}</td>
+                  <td class="sm">{{ g.firm }}</td>
+                  <td class="sm">
+                    <span v-if="g.previous && g.previous !== g.new" class="mut"
+                      >{{ g.previous }} → </span
+                    >{{ g.new }}
+                  </td>
+                  <td>
+                    <span class="badge" :class="actionCls[g.action] ?? 'b-gray'">{{
+                      t(`company.actions.${g.action}`, g.action)
+                    }}</span>
+                  </td>
+                </tr>
+                <tr v-if="!consensus?.recent_grades.length">
+                  <td colspan="4">
+                    <div class="empty">{{ noData() }}</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">{{ t('company.analystsTitle') }}</div>
+          <SegmentedControl
+            v-model="estPeriod"
+            :options="[
+              { value: 'quarter', label: t('company.estQuarterly') },
+              { value: 'annual', label: t('company.estAnnual') },
+            ]"
+          />
+        </div>
+        <div style="overflow-x: auto">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>{{ t('company.period') }}</th>
+                <th class="num">{{ t('company.epsLow') }}</th>
+                <th class="num">{{ t('company.epsAvg') }}</th>
+                <th class="num">{{ t('company.epsHigh') }}</th>
+                <th class="num">{{ t('company.revenueAvg') }}</th>
+                <th class="num">{{ t('company.revenueRange') }}</th>
+                <th class="num">{{ t('company.analystsCount') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="e in estimates" :key="e.id">
+                <td>
+                  <b>{{ fmtDate(e.period_end) }}</b>
+                  <span v-if="new Date(e.period_end) < new Date()" class="xs mut">
+                    · {{ t('company.reported') }}</span
+                  >
+                </td>
+                <td class="num mut">{{ e.eps_low != null ? fmtNumber(e.eps_low, 2) : '—' }}</td>
+                <td class="num">
+                  <b>{{ e.eps_avg != null ? fmtNumber(e.eps_avg, 2) : '—' }}</b>
+                </td>
+                <td class="num mut">{{ e.eps_high != null ? fmtNumber(e.eps_high, 2) : '—' }}</td>
+                <td class="num">
+                  <b>{{ e.revenue_avg != null ? fmtNumber(e.revenue_avg / 1e9, 1) : '—' }}</b>
+                </td>
+                <td class="num mut">
+                  {{ e.revenue_low != null ? fmtNumber(e.revenue_low / 1e9, 1) : '—' }} –
+                  {{ e.revenue_high != null ? fmtNumber(e.revenue_high / 1e9, 1) : '—' }}
+                </td>
+                <td class="num mut">
+                  {{ e.num_analysts_eps ?? '—' }} / {{ e.num_analysts_revenue ?? '—' }}
+                </td>
+              </tr>
+              <tr v-if="!estimates.length">
+                <td colspan="7">
+                  <div class="empty">{{ t('company.noEstimates') }}</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-f">
+          <span v-if="lastActual"
+            >{{ t('company.lastReported', { period: fmtDate(lastActual.period) }) }}: EPS
+            {{ fmtNumber(lastActual.eps, 2) }} · {{ t('company.revenue') }}
+            {{ fmtNumber(lastActual.revenue / 1e9, 1) }} {{ t('company.bn') }} ·
+          </span>
+          {{ t('company.analystsText') }}
+        </div>
+      </div>
+      <div class="card mt16">
+        <div class="card-f" style="border-top: 0">{{ t('company.externalNote') }}</div>
       </div>
     </div>
   </StateBlock>

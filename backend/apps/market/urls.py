@@ -29,6 +29,11 @@ urlpatterns = [
         views.InstrumentEstimatesView.as_view(),
         name="instrument-estimates",
     ),
+    path(
+        "instruments/<str:ticker>/consensus/",
+        views.InstrumentConsensusView.as_view(),
+        name="instrument-consensus",
+    ),
     path("sectors/", views.SectorListView.as_view(), name="sector-list"),
     path("events/", views.EventListView.as_view(), name="event-list"),
 ]

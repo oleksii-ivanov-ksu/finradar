@@ -524,7 +524,56 @@
     "analystsCount": "Analysts (EPS / rev.)",
     "reported": "reported",
     "noEstimates": "No consensus estimates from the provider for this company.",
-    "lastReported": "Last reported quarter ({period})"
+    "lastReported": "Last reported quarter ({period})",
+    "consensusTitle": "Consensus",
+    "distribution": "Recommendation split",
+    "priceTarget": "Price target",
+    "verdict": {
+      "buy": "Buy",
+      "hold": "Hold",
+      "sell": "Sell"
+    },
+    "verdictLower": {
+      "buy": "buy",
+      "hold": "hold",
+      "sell": "sell"
+    },
+    "consensusNote": "{n} of {total} analysts say {verdict}",
+    "providerLabel": "Provider verdict:",
+    "noConsensus": "No analyst coverage from the provider.",
+    "buy": "Buy",
+    "holdWord": "Hold",
+    "sellWord": "Sell",
+    "strongNote": "incl. strong buy {sb} · strong sell {ss}",
+    "upside": "upside",
+    "targetNote": "12-month consensus",
+    "range": "range",
+    "median": "median",
+    "lastQuarter": "last quarter avg",
+    "lastYear": "last year avg",
+    "ratingTrend": "Ratings over time",
+    "monthly": "monthly snapshots",
+    "recentGrades": "Recent rating actions",
+    "byFirm": "by analyst firm",
+    "date": "Date",
+    "firm": "Firm",
+    "gradeChange": "Rating",
+    "actionCol": "Action",
+    "actions": {
+      "upgrade": "upgrade",
+      "downgrade": "downgrade",
+      "maintain": "maintain",
+      "reiterate": "reiterate",
+      "initiate": "initiate",
+      "initialise": "initiate",
+      "initialize": "initiate"
+    },
+    "externalNote": "Analyst ratings and price targets are external data. They do not enter the system's filing signal or the optimiser and are shown for comparison only.",
+    "tips": {
+      "consensus": "Majority verdict of sell-side analysts covering the company, from the provider's ratings feed. The percentage is the share of analysts in the majority bucket.",
+      "distribution": "How many analysts currently rate the stock buy (incl. strong buy), hold or sell (incl. strong sell).",
+      "target": "Average 12-month price target across analysts; upside compares it with the latest close. Median and recent averages show how targets moved."
+    }
   },
   "riskProfile": {
     "pretitle": "Your profile",

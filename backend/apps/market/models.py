@@ -197,6 +197,42 @@ class AnalystEstimate(BaseModel):
         ordering = ["instrument", "-period_end"]
 
 
+class AnalystConsensus(BaseModel):
+    """Latest snapshot of sell-side consensus for a company (FMP grades / price targets).
+
+    External data shown for comparison only: it never enters the filing signal or the
+    optimiser. One row per instrument, refreshed by the fundamentals sync.
+    """
+
+    instrument = models.OneToOneField(
+        Instrument, on_delete=models.CASCADE, related_name="analyst_consensus"
+    )
+    strong_buy = models.PositiveSmallIntegerField(default=0)
+    buy = models.PositiveSmallIntegerField(default=0)
+    hold = models.PositiveSmallIntegerField(default=0)
+    sell = models.PositiveSmallIntegerField(default=0)
+    strong_sell = models.PositiveSmallIntegerField(default=0)
+    consensus = models.CharField(max_length=24, blank=True)
+    target_high = models.FloatField(null=True, blank=True)
+    target_low = models.FloatField(null=True, blank=True)
+    target_consensus = models.FloatField(null=True, blank=True)
+    target_median = models.FloatField(null=True, blank=True)
+    target_last_quarter_avg = models.FloatField(null=True, blank=True)
+    target_last_quarter_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    target_last_year_avg = models.FloatField(null=True, blank=True)
+    target_last_year_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    recent_grades = models.JSONField(default=list, blank=True)
+    # [{date, firm, previous, new, action}]
+    rating_history = models.JSONField(default=list, blank=True)
+    # [{date, strong_buy, buy, hold, sell, strong_sell}] oldest first
+    source = models.CharField(max_length=16, choices=DataSource.choices, default=DataSource.FMP)
+    retrieved_at = models.DateTimeField()
+
+    @property
+    def total(self) -> int:
+        return self.strong_buy + self.buy + self.hold + self.sell + self.strong_sell
+
+
 class CorporateEvent(BaseModel):
     """Calendar rows: earnings dates, ex-dividend dates, macro releases."""
 

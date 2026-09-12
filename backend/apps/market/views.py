@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.market.models import Instrument
 from apps.market.serializers import (
+    AnalystConsensusSerializer,
     AnalystEstimateSerializer,
     CorporateEventSerializer,
     FilingSerializer,
@@ -20,6 +21,7 @@ from apps.market.serializers import (
     PriceBarSerializer,
 )
 from apps.market.services import (
+    AnalystConsensusService,
     CalendarService,
     FilingService,
     FundamentalService,
@@ -145,6 +147,17 @@ class InstrumentEstimatesView(APIView):
         ).order_by("period_end")[:8]
         rows = sorted([*past, *future], key=lambda e: e.period_end)
         return Response(AnalystEstimateSerializer(rows, many=True).data)
+
+
+class InstrumentConsensusView(APIView):
+    """Latest sell-side consensus snapshot (external data, comparison only); 404 when none."""
+
+    def get(self, request: Request, ticker: str) -> Response:
+        instrument = _instrument_or_404(ticker)
+        row = AnalystConsensusService.get(instrument)
+        if row is None:
+            return Response({"error": "no consensus data"}, status=404)
+        return Response(AnalystConsensusSerializer(row).data)
 
 
 class EventListView(generics.ListAPIView):

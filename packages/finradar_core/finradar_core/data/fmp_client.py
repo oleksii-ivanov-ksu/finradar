@@ -264,6 +264,29 @@ class FMPClient:
             self.get("/analyst-estimates", {"symbol": symbol, "period": period, "limit": limit})
         )
 
+    # --- analyst consensus (external data, shown for comparison only) ---------------
+
+    def grades_consensus(self, symbol: str) -> dict[str, Any]:
+        """Current buy/hold/sell counts and the consensus verdict."""
+        rows = list(self.get("/grades-consensus", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def price_target_consensus(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/price-target-consensus", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def price_target_summary(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/price-target-summary", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def grades(self, symbol: str, limit: int = 20) -> list[dict[str, Any]]:
+        """Recent rating actions by analyst firms (upgrade / downgrade / maintain)."""
+        return list(self.get("/grades", {"symbol": symbol, "limit": limit}))
+
+    def grades_historical(self, symbol: str, limit: int = 12) -> list[dict[str, Any]]:
+        """Monthly snapshots of rating counts."""
+        return list(self.get("/grades-historical", {"symbol": symbol, "limit": limit}))
+
     def earnings(self, symbol: str, limit: int = 12) -> list[dict[str, Any]]:
         """Past and upcoming earnings dates with EPS/revenue estimates and actuals."""
         return list(self.get("/earnings", {"symbol": symbol, "limit": limit}))

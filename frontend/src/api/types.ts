@@ -120,6 +120,35 @@ export interface Filing {
   sections_found: string[]
   source: string
 }
+export interface AnalystConsensus {
+  strong_buy: number
+  buy: number
+  hold: number
+  sell: number
+  strong_sell: number
+  total: number
+  consensus: string
+  target_high: number | null
+  target_low: number | null
+  target_consensus: number | null
+  target_median: number | null
+  target_last_quarter_avg: number | null
+  target_last_quarter_count: number | null
+  target_last_year_avg: number | null
+  target_last_year_count: number | null
+  upside_pct: number | null
+  recent_grades: { date: string; firm: string; previous: string; new: string; action: string }[]
+  rating_history: {
+    date: string
+    strong_buy: number
+    buy: number
+    hold: number
+    sell: number
+    strong_sell: number
+  }[]
+  source: string
+  retrieved_at: string
+}
 export interface AnalystEstimate {
   id: string
   period_end: string

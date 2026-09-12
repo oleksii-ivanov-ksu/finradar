@@ -7,6 +7,7 @@ import type {
   Page,
   PriceBar,
   AnalystEstimate,
+  AnalystConsensus,
 } from '@/api/types'
 
 export interface InstrumentQuery {
@@ -43,5 +44,10 @@ export const marketApi = {
         params: { period_type },
       })
       .then((r) => r.data),
+  consensus: (ticker: string) =>
+    api
+      .get<AnalystConsensus>(`/market/instruments/${ticker}/consensus/`)
+      .then((r) => r.data)
+      .catch(() => null),
   sectors: () => api.get<{ sectors: string[] }>('/market/sectors/').then((r) => r.data.sectors),
 }
