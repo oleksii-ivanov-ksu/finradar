@@ -6,8 +6,10 @@ import { useI18n } from 'vue-i18n'
 import { analysisApi } from '@/api/analysis'
 import { authApi } from '@/api/auth'
 import { calendarApi, type CalendarEvent } from '@/api/calendar'
+import { marketApi } from '@/api/market'
 import { portfoliosApi } from '@/api/portfolios'
 import type {
+  SectorSnapshot,
   History,
   InvestmentView,
   Portfolio,
@@ -21,7 +23,7 @@ import SegmentedControl from '@/components/SegmentedControl.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { useAsync } from '@/composables/useAsync'
 import { usePortfolioStore } from '@/stores/portfolio'
-import { fmtDateShort, fmtMoney, fmtNumber, fmtPercent } from '@/utils/format'
+import { fmtDate, fmtDateShort, fmtMoney, fmtNumber, fmtPercent } from '@/utils/format'
 
 const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
@@ -50,6 +52,7 @@ const proposal = ref<Proposal | null>(null)
 const latestProposal = ref<Proposal | null>(null)
 const signals = ref<InvestmentView[]>([])
 const events = ref<CalendarEvent[]>([])
+const sectorMoves = ref<{ date: string | null; rows: SectorSnapshot[] }>({ date: null, rows: [] })
 
 async function loadAll() {
   await Promise.all([valuation.run(), history.run(), ytd.run(), year.run()])
@@ -66,6 +69,11 @@ async function loadAll() {
     : ((await portfoliosApi.proposals(props.portfolio.id)).find((p) => p.status === 'ready') ??
       null)
   signals.value = await analysisApi.signals(store.asOfDate)
+  try {
+    sectorMoves.value = await marketApi.sectorSnapshot('sector', 1)
+  } catch {
+    sectorMoves.value = { date: null, rows: [] }
+  }
   const today = new Date().toISOString().slice(0, 10)
   const tickers = (valuation.data.value?.positions ?? []).map((p) => p.ticker).join(',')
   const all = await calendarApi.events({ from: today, tickers })
@@ -193,6 +201,38 @@ const chartOptions = computed(() => ({
   yaxis: { labels: { formatter: (x: number) => `${x.toFixed(0)}%`, style: { colors: '#667382' } } },
   tooltip: { x: { format: 'dd.MM.yyyy' }, y: { formatter: (x: number) => fmtPercent(x, 1, true) } },
   legend: { position: 'top', horizontalAlign: 'left', markers: { radius: 2 } },
+}))
+const heldSectors = computed(() => new Set(sectors.value.map(([name]) => name)))
+const sectorBars = computed(() =>
+  [...sectorMoves.value.rows]
+    .filter((r) => r.average_change != null)
+    .sort((a, b) => (b.average_change ?? 0) - (a.average_change ?? 0)),
+)
+const sectorBarSeries = computed(() => [
+  {
+    name: t('portfolio.sectorMoves.dayChange'),
+    data: sectorBars.value.map((r) => Math.round((r.average_change ?? 0) * 100) / 100),
+  },
+])
+const sectorBarOptions = computed(() => ({
+  chart: { type: 'bar', toolbar: { show: false }, fontFamily: 'inherit' },
+  plotOptions: { bar: { horizontal: true, barHeight: '62%', borderRadius: 3, distributed: true } },
+  colors: sectorBars.value.map((r) =>
+    heldSectors.value.has(r.name)
+      ? (r.average_change ?? 0) >= 0
+        ? '#2fb344'
+        : '#d63939'
+      : '#c9d3df',
+  ),
+  legend: { show: false },
+  dataLabels: { enabled: false },
+  xaxis: {
+    categories: sectorBars.value.map((r) => r.name),
+    labels: { formatter: (v: number) => `${v}%`, style: { fontSize: '11px' } },
+  },
+  yaxis: { labels: { style: { fontSize: '11px' } } },
+  tooltip: { y: { formatter: (v: number) => fmtPercent(v, 2, true) } },
+  grid: { borderColor: '#eef1f5' },
 }))
 const donutSeries = computed(() => sectors.value.map(([, w]) => Math.round(w * 10) / 10))
 const donutOptions = computed(() => ({
@@ -445,6 +485,29 @@ const donutOptions = computed(() => ({
   </div>
 
   <div class="grid g-3 mt16">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-title">{{ t('portfolio.sectorMoves.title') }}</div>
+        <span class="xs mut">{{
+          sectorMoves.date
+            ? t('portfolio.sectorMoves.asOf', { date: fmtDate(sectorMoves.date) })
+            : ''
+        }}</span>
+      </div>
+      <div class="card-b">
+        <div class="chart-box">
+          <ApexChart
+            v-if="sectorBars.length"
+            type="bar"
+            :series="sectorBarSeries"
+            :options="sectorBarOptions"
+            :height="290"
+          />
+          <div v-else class="empty">{{ t('common.noData') }}</div>
+        </div>
+        <div class="xs mut mt4">{{ t('portfolio.sectorMoves.note') }}</div>
+      </div>
+    </div>
     <div class="card">
       <div class="card-h">
         <div class="card-title">{{ t('portfolio.sectors') }}</div>

@@ -155,6 +155,12 @@
       "earnings": "earnings report",
       "exDiv": "ex-dividend date",
       "none": "no events coming up"
+    },
+    "sectorMoves": {
+      "title": "Sectors today",
+      "asOf": "as of {date}",
+      "dayChange": "day change",
+      "note": "Average daily change per sector (provider, NASDAQ-listed). Coloured bars — sectors held in the portfolio."
     }
   },
   "positions": {
@@ -326,21 +332,26 @@
       "proposed": "Equal shares tilted towards positions with confident positive filing signals, then fitted to your profile limits (position cap, excluded sectors).",
       "expReturn": "Annualised return the model expects for these weights. It comes from the Black-Litterman posterior: market-implied returns adjusted by the filing views. An estimate, not a forecast.",
       "volatility": "How much the portfolio value typically swings in a year, from the covariance of daily prices over your profile's window. Lower is calmer.",
-      "rpr": "Expected return divided by volatility (a Sharpe ratio with zero risk-free rate). It lets you compare portfolios with different risk: higher means more return for each unit of risk.",
+      "rpr": "Expected return minus the risk-free rate, divided by volatility (the Sharpe ratio). Higher means more return per unit of risk; use it to compare portfolios with different risk.",
       "activeVsCurrent": "Share of the portfolio that changes hands to reach the proposal (turnover). Larger means more trades.",
       "activeShare": "How far the proposal moves away from equal shares. This is the strength of the signal tilt after profile limits.",
       "unallocated": "Part of the invested capital left in cash because position caps prevent investing it all.",
       "model": "Signals: the number of filing views used. Profile: the version of your risk profile applied. As of: the data snapshot the computation used.",
       "lowerReturnTitle": "Why lower than current?",
       "lowerReturn": "Your strongest position exceeds the profile's position cap ({cap}), so the proposal must move part of it into positions with lower expected return. That is a risk-profile effect, not the signals: the signals alone add {gain} against equal shares.",
-      "remove": "Click a position to exclude it from the next proposal: its share becomes 0 and the proposal shows it as a full sale. The freed capital is redistributed among the remaining positions by the same rules. Click again to keep it."
+      "remove": "Click a position to exclude it from the next proposal: its share becomes 0 and the proposal shows it as a full sale. The freed capital is redistributed among the remaining positions by the same rules. Click again to keep it.",
+      "riskFree": "The yield of the 3-month US treasury bill on the proposal date (point-in-time). Return per unit of risk subtracts it from the expected return before dividing by volatility."
     },
     "removeTitle": "Positions to remove",
     "removeHint": "Remove from the portfolio in this proposal (sell all)",
     "keepHint": "Keep this position",
     "willSell": "Will be sold in full:",
     "removeFromSelection": "Remove from the proposal",
-    "clearAdded": "clear all"
+    "clearAdded": "clear all",
+    "showAll": "Show all rows (+{n})",
+    "showChanged": "Show only the largest changes",
+    "riskFree": "Risk-free rate",
+    "riskFreeAsOf": "3-month treasury bill as of {date}"
   },
   "screener": {
     "pretitle": "{n} companies of the research universe · views from the latest 10-K/10-Q",
@@ -442,7 +453,15 @@
     "payment": "payment",
     "estimate": "estimate",
     "previous": "prev.",
-    "footer": "Report and dividend dates per the data provider; macro events — US, high impact. Not recommendations."
+    "footer": "Report, dividend, split and 8-K dates per the data provider; macro events — US, high and medium impact. Not recommendations.",
+    "reports": "Reports",
+    "dividendsSplits": "Dividends & splits",
+    "filing8kShort": "8-K",
+    "split": "stock split",
+    "filing8k": "material event (8-K)",
+    "filing8kBadge": "8-K filing",
+    "form": "form",
+    "accepted": "accepted"
   },
   "company": {
     "title": "Company",
@@ -572,8 +591,30 @@
     "tips": {
       "consensus": "Majority verdict of sell-side analysts covering the company, from the provider's ratings feed. The percentage is the share of analysts in the majority bucket.",
       "distribution": "How many analysts currently rate the stock buy (incl. strong buy), hold or sell (incl. strong sell).",
-      "target": "Average 12-month price target across analysts; upside compares it with the latest close. Median and recent averages show how targets moved."
-    }
+      "target": "Average 12-month price target across analysts; upside compares it with the latest close. Median and recent averages show how targets moved.",
+      "quote": "Delayed provider quote; the time shown is the provider's snapshot in New York time. Not real-time.",
+      "sectorContext": "Average daily change and price/earnings of all listed companies in the same sector and industry, per the provider. A yardstick for the company's valuation, not part of the filing signal."
+    },
+    "quoteAsOf": "quote as of",
+    "performance": "Performance",
+    "perfNote": "from end-of-day prices",
+    "perf": {
+      "1D": "1 day",
+      "5D": "1 week",
+      "1M": "1 month",
+      "3M": "3 months",
+      "6M": "6 months",
+      "YTD": "YTD",
+      "1Y": "1 year",
+      "3Y": "3 years",
+      "5Y": "5 years"
+    },
+    "sectorContext": "Sector context",
+    "sectorDay": "Sector today · {name}",
+    "industryDay": "Industry today · {name}",
+    "sectorPe": "Sector price/earnings",
+    "industryPe": "Industry price/earnings",
+    "sectorAsOf": "provider averages as of {date} (NASDAQ-listed companies)"
   },
   "riskProfile": {
     "pretitle": "Your profile",
@@ -692,5 +733,24 @@
   "kpi": {
     "returnPerRisk": "Return per unit of risk",
     "beta": "Market sensitivity"
+  },
+  "market": {
+    "open": "open",
+    "closed": "closed",
+    "openCloses": "{x} open · closes in {when}",
+    "closedOpens": "{x} closed · opens {when} ET",
+    "closedHoliday": "{x} closed · {name}",
+    "inHm": "{h}h {m}m",
+    "inM": "{m} min",
+    "inDays": "{n} d",
+    "session": "session {open}–{close}, {days}",
+    "closesAt": "closes",
+    "opensAt": "opens",
+    "earlyClose": "early close",
+    "earlyCloseAt": "early close {time}",
+    "todayHoliday": "today",
+    "nextHolidays": "Next holidays",
+    "providerNote": "Exchange status per the data provider and the regular session calendar; not our data freshness.",
+    "checked": "checked"
   }
 }

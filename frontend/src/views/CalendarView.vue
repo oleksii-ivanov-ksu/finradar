@@ -26,8 +26,17 @@ onMounted(async () => {
   await events.run()
 })
 watch(filter, () => events.run())
+const KIND_FILTERS: Record<string, string[]> = {
+  earnings: ['earnings'],
+  dividend: ['dividend', 'split'],
+  filing_8k: ['filing_8k'],
+  macro: ['macro'],
+}
 const rows = computed(() =>
-  (events.data.value ?? []).filter((e) => filter.value !== 'macro' || e.kind === 'macro'),
+  (events.data.value ?? []).filter((e) => {
+    const kinds = KIND_FILTERS[filter.value]
+    return !kinds || kinds.includes(e.kind)
+  }),
 )
 const today = new Date().toISOString().slice(0, 10)
 function detail(e: CalendarEvent): string {
@@ -37,6 +46,10 @@ function detail(e: CalendarEvent): string {
       : t('calendar.epsEstimate', { e: e.payload.epsEstimated ?? t('common.noData') })
   if (e.kind === 'dividend')
     return `$${fmtNumber(Number(e.payload.dividend ?? 0), 2)} ${t('calendar.perShare')} · ${t('calendar.payment')} ${fmtDate(String(e.payload.paymentDate ?? ''))}`
+  if (e.kind === 'split')
+    return `${e.payload.numerator ?? '?'}:${e.payload.denominator ?? '?'}${e.payload.splitType ? ` · ${e.payload.splitType}` : ''}`
+  if (e.kind === 'filing_8k')
+    return `${t('calendar.form')} ${e.payload.form ?? '8-K'} · ${t('calendar.accepted')} ${fmtDate(String(e.payload.accepted ?? ''))}`
   return [
     e.payload.estimate != null
       ? `${t('calendar.estimate')} ${e.payload.estimate}${e.payload.unit ?? ''}`
@@ -57,13 +70,15 @@ const badge = (e: CalendarEvent) =>
             ? `${t('common.macro')} · ${t('common.important')}`
             : t('common.macro'),
       }
-    : {
-        cls: 'b-azure',
-        text:
-          e.ticker && held.value.includes(e.ticker)
-            ? t('common.portfolio')
-            : t(`calendar.${e.kind}`),
-      }
+    : e.kind === 'filing_8k'
+      ? { cls: 'b-purple', text: t('calendar.filing8kBadge') }
+      : {
+          cls: 'b-azure',
+          text:
+            e.ticker && held.value.includes(e.ticker)
+              ? t('common.portfolio')
+              : t(`calendar.${e.kind}`),
+        }
 </script>
 
 <template>
@@ -78,6 +93,9 @@ const badge = (e: CalendarEvent) =>
         :options="[
           { value: 'all', label: t('common.all') },
           { value: 'portfolio', label: t('nav.portfolio') },
+          { value: 'earnings', label: t('calendar.reports') },
+          { value: 'dividend', label: t('calendar.dividendsSplits') },
+          { value: 'filing_8k', label: t('calendar.filing8kShort') },
           { value: 'macro', label: t('common.macro') },
         ]"
     /></template>
@@ -115,7 +133,11 @@ const badge = (e: CalendarEvent) =>
                 ? t('portfolio.events.earnings')
                 : e.kind === 'dividend'
                   ? t('portfolio.events.exDiv')
-                  : e.title
+                  : e.kind === 'split'
+                    ? t('calendar.split')
+                    : e.kind === 'filing_8k'
+                      ? t('calendar.filing8k')
+                      : e.title
             }}<span v-if="e.country && e.kind === 'macro'" class="mut"> ({{ e.country }})</span>
           </td>
           <td>
@@ -123,8 +145,16 @@ const badge = (e: CalendarEvent) =>
           </td>
           <td class="sm mut">{{ detail(e) }}</td>
           <td>
+            <a
+              v-if="e.kind === 'filing_8k' && (e.payload.final_link || e.payload.link)"
+              :href="String(e.payload.final_link || e.payload.link)"
+              target="_blank"
+              rel="noopener"
+              @click.stop
+              >EDGAR ↗</a
+            >
             <RouterLink
-              v-if="e.ticker"
+              v-else-if="e.ticker"
               :to="{ name: 'company', params: { ticker: e.ticker } }"
               @click.stop
               >{{ t('calendar.profile') }}</RouterLink

@@ -10,18 +10,20 @@ import { portfoliosApi } from '@/api/portfolios'
 import { track } from '@/api/research'
 import type {
   InvestmentView,
-  InvestmentViewDetail,
   Portfolio,
   ProfileVersion,
   Proposal,
   ProposalReason,
 } from '@/api/types'
-import EvidenceQuote from '@/components/EvidenceQuote.vue'
 import InfoTip from '@/components/InfoTip.vue'
+import MetricsCompareTable, {
+  type MetricsCompareRow,
+} from '@/components/portfolio/MetricsCompareTable.vue'
+import WeightsDiffTable from '@/components/portfolio/WeightsDiffTable.vue'
 import ViewBadge from '@/components/ViewBadge.vue'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtBps, fmtDate, fmtMoney, fmtNumber, fmtPercent, fmtPp } from '@/utils/format'
+import { fmtDate, fmtMoney, fmtNumber, fmtPercent, fmtPp } from '@/utils/format'
 
 const props = defineProps<{ portfolio: Portfolio }>()
 const store = usePortfolioStore()
@@ -39,8 +41,6 @@ const proposals = ref<Proposal[]>([])
 const current = ref<Proposal | null>(null)
 const busy = ref(false)
 const error = ref<string | null>(null)
-const expanded = ref<string | null>(null)
-const viewDetails = ref<Record<string, InvestmentViewDetail>>({})
 const signals = ref<InvestmentView[]>([])
 let timer: number | undefined
 const extraTickers = computed(() => [...ui.screenerSelection])
@@ -51,8 +51,6 @@ function toggleDrop(ticker: string) {
     ? dropTickers.value.filter((t) => t !== ticker)
     : [...dropTickers.value, ticker]
 }
-const dCls = (d: number) => (Math.abs(d) < 0.05 ? 'flat' : d > 0 ? 'up' : 'down')
-
 async function load() {
   try {
     profile.value = await authApi.profile()
@@ -118,13 +116,6 @@ async function reject() {
   current.value = await portfoliosApi.decide(props.portfolio.id, current.value.id, 'reject')
   ui.toast(t('optimize.toastRejected'), 'info')
 }
-async function toggle(ticker: string, viewId?: string) {
-  expanded.value = expanded.value === ticker ? null : ticker
-  if (expanded.value)
-    track('evidence.opened', { ticker, view_id: viewId ?? null, place: 'optimize' })
-  if (viewId && !viewDetails.value[viewId])
-    viewDetails.value[viewId] = await analysisApi.view(viewId)
-}
 const heldTickers = computed(() => new Set((store.valuation?.positions ?? []).map((p) => p.ticker)))
 const heldSignals = computed(() => signals.value.filter((s) => heldTickers.value.has(s.ticker)))
 const candidates = computed(() =>
@@ -155,13 +146,43 @@ const trades = computed(() => {
     turnover: current.value?.metrics.turnover_pct ?? 0,
   }
 })
-/** Class for the proposed value: green when it beats the current one, red when worse. */
-function better(a?: number | null, b?: number | null): string {
-  if (a == null || b == null) return ''
-  return a - b > 0.005 ? 'up' : b - a > 0.005 ? 'down' : ''
-}
 const maxWeightPct = computed(() =>
   profile.value ? Number(profile.value.max_position_weight) * 100 : 15,
+)
+const metricRows = computed<MetricsCompareRow[]>(() => {
+  const m = current.value?.metrics ?? {}
+  return [
+    {
+      key: 'expected_return_pct',
+      values: [
+        m.expected_return_current_pct,
+        m.expected_return_equal_pct,
+        m.expected_return_target_pct,
+      ],
+      better: 'higher',
+      digits: 1,
+      unit: 'pct',
+    },
+    {
+      key: 'volatility_pct',
+      values: [m.volatility_current_pct, m.volatility_equal_pct, m.volatility_target_pct],
+      better: 'lower',
+      digits: 1,
+      unit: 'pct',
+    },
+    {
+      key: 'return_per_risk',
+      values: [m.return_per_risk_current, m.return_per_risk_equal, m.return_per_risk_target],
+      better: 'higher',
+      digits: 2,
+      unit: 'ratio',
+    },
+  ]
+})
+const gainVsEqualPp = computed(
+  () =>
+    (current.value?.metrics.expected_return_target_pct ?? 0) -
+    (current.value?.metrics.expected_return_equal_pct ?? 0),
 )
 const changes = computed(() => {
   const rows = current.value?.reasons ?? []
@@ -315,101 +336,11 @@ const changes = computed(() => {
           >
         </div>
         <div v-if="ready && current" class="card-b">
-          <table class="tbl cmp">
-            <thead>
-              <tr>
-                <th></th>
-                <th class="num">
-                  {{ t('optimize.colCurrent') }}<InfoTip :text="t('optimize.tips.current')" />
-                </th>
-                <th class="num mut">
-                  {{ t('optimize.colEqual') }}<InfoTip :text="t('optimize.tips.equal')" />
-                </th>
-                <th class="num">
-                  {{ t('optimize.colProposed')
-                  }}<InfoTip :text="t('optimize.tips.proposed')" align="right" />
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="mut">
-                  {{ t('optimize.expReturn') }}<InfoTip :text="t('optimize.tips.expReturn')" />
-                </td>
-                <td class="num">
-                  {{ fmtPercent(current.metrics.expected_return_current_pct, 1) }}
-                </td>
-                <td class="num mut">
-                  {{ fmtPercent(current.metrics.expected_return_equal_pct, 1) }}
-                </td>
-                <td class="num">
-                  <b
-                    :class="
-                      better(
-                        current.metrics.expected_return_target_pct,
-                        current.metrics.expected_return_current_pct,
-                      )
-                    "
-                    >{{ fmtPercent(current.metrics.expected_return_target_pct, 1) }}</b
-                  ><InfoTip
-                    v-if="
-                      better(
-                        current.metrics.expected_return_target_pct,
-                        current.metrics.expected_return_current_pct,
-                      ) === 'down'
-                    "
-                    align="right"
-                    :title="t('optimize.tips.lowerReturnTitle')"
-                    :text="
-                      t('optimize.tips.lowerReturn', {
-                        cap: fmtPercent(maxWeightPct, 0),
-                        gain: fmtPp(
-                          (current.metrics.expected_return_target_pct ?? 0) -
-                            (current.metrics.expected_return_equal_pct ?? 0),
-                        ),
-                      })
-                    "
-                  />
-                </td>
-              </tr>
-              <tr>
-                <td class="mut">
-                  {{ t('optimize.volatility') }}<InfoTip :text="t('optimize.tips.volatility')" />
-                </td>
-                <td class="num">{{ fmtPercent(current.metrics.volatility_current_pct, 1) }}</td>
-                <td class="num mut">{{ fmtPercent(current.metrics.volatility_equal_pct, 1) }}</td>
-                <td class="num">
-                  <b
-                    :class="
-                      better(
-                        current.metrics.volatility_current_pct,
-                        current.metrics.volatility_target_pct,
-                      )
-                    "
-                    >{{ fmtPercent(current.metrics.volatility_target_pct, 1) }}</b
-                  >
-                </td>
-              </tr>
-              <tr>
-                <td class="mut">
-                  {{ t('optimize.rpr') }}<InfoTip :text="t('optimize.tips.rpr')" />
-                </td>
-                <td class="num">{{ fmtNumber(current.metrics.return_per_risk_current, 2) }}</td>
-                <td class="num mut">{{ fmtNumber(current.metrics.return_per_risk_equal, 2) }}</td>
-                <td class="num">
-                  <b
-                    :class="
-                      better(
-                        current.metrics.return_per_risk_target,
-                        current.metrics.return_per_risk_current,
-                      )
-                    "
-                    >{{ fmtNumber(current.metrics.return_per_risk_target, 2) }}</b
-                  >
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <MetricsCompareTable
+            :rows="metricRows"
+            :cap-pct="maxWeightPct"
+            :gain-vs-equal-pp="gainVsEqualPp"
+          />
           <div class="row-sb sm mt8">
             <span class="mut"
               >{{ t('optimize.activeVsCurrent')
@@ -428,6 +359,19 @@ const changes = computed(() => {
               >{{ t('optimize.unallocated') }}<InfoTip :text="t('optimize.tips.unallocated')"
             /></span>
             <b>{{ fmtPercent(current.metrics.cash_target_pct, 1) }}</b>
+          </div>
+          <div v-if="current.metrics.risk_free_rate_pct != null" class="row-sb sm mt4">
+            <span class="mut"
+              >{{ t('optimize.riskFree') }}<InfoTip :text="t('optimize.tips.riskFree')"
+            /></span>
+            <b
+              >{{ fmtPercent(current.metrics.risk_free_rate_pct, 2) }}
+              <span class="xs mut">{{
+                t('optimize.riskFreeAsOf', {
+                  date: fmtDate(String(current.metrics.risk_free_date)),
+                })
+              }}</span></b
+            >
           </div>
           <div class="xs mut mt8">
             {{ t('optimize.viewsUsed') }}: {{ current.metrics.views_used }} ·
@@ -476,133 +420,7 @@ const changes = computed(() => {
           }}
         </div>
       </div>
-      <div style="overflow-x: auto">
-        <table class="tbl wtbl">
-          <thead>
-            <tr>
-              <th>{{ t('optimize.asset') }}</th>
-              <th>{{ t('optimize.view') }}</th>
-              <th class="num">{{ t('optimize.now') }}</th>
-              <th class="num">{{ t('optimize.proposed') }}</th>
-              <th class="num">{{ t('optimize.deltaNow') }}</th>
-              <th>{{ t('optimize.action') }}</th>
-              <th class="num">{{ t('optimize.signalEffect') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template v-for="r in current?.reasons ?? []" :key="r.ticker">
-              <tr
-                class="rowlink"
-                :class="{ changed: isChanged(r) }"
-                @click="toggle(r.ticker, r.view_id)"
-              >
-                <td>
-                  <span class="tick"
-                    >{{ r.ticker
-                    }}<small>{{ t(`optimize.labels.${r.status ?? 'no_view'}`) }}</small></span
-                  >
-                </td>
-                <td class="nowrap">
-                  <ViewBadge
-                    v-if="r.view_bps !== undefined"
-                    :view-bps="r.view_bps"
-                    :confidence="r.confidence"
-                    :title="r.filing_type ? `${r.filing_type}, ${fmtDate(r.filing_date)}` : ''"
-                  /><span v-else class="mut sm">—</span>
-                </td>
-                <td class="num nowrap" :class="{ mut: !isChanged(r) }">
-                  {{ fmtPercent(r.base, 1) }}
-                </td>
-                <td class="num nowrap">
-                  <b v-if="isChanged(r)">{{ fmtPercent(r.target, 1) }}</b
-                  ><span v-else class="mut">{{ fmtPercent(r.target, 1) }}</span>
-                </td>
-                <td class="num nowrap">
-                  <span v-if="isChanged(r)" class="trend" :class="dCls(deltaNow(r))">{{
-                    fmtPp(deltaNow(r))
-                  }}</span
-                  ><span v-else class="xs mut">{{ t('optimize.unchanged') }}</span>
-                </td>
-                <td class="nowrap">
-                  <span v-if="r.action === 'sell'" class="pill sell"
-                    >{{ t('optimize.sell') }} · {{ fmtMoney(-(r.trade_amount ?? 0), 0) }}</span
-                  ><span v-else-if="r.action === 'buy'" class="pill buy"
-                    >{{ t('optimize.buy') }} · {{ fmtMoney(r.trade_amount ?? 0, 0) }}</span
-                  ><span v-else class="pill hold">{{ t('optimize.hold') }}</span>
-                </td>
-                <td class="num nowrap">
-                  <span
-                    v-if="Math.abs(r.delta_pp) >= 0.05"
-                    class="trend"
-                    :class="dCls(r.delta_pp)"
-                    >{{ fmtPp(r.delta_pp) }}</span
-                  ><span v-else class="xs mut">—</span>
-                  <small class="mut xs" style="display: block"
-                    >{{ t('optimize.vsEqual') }} {{ fmtPercent(r.equal, 1) }}</small
-                  >
-                </td>
-              </tr>
-              <tr v-if="expanded === r.ticker">
-                <td colspan="7" style="background: #f8fafc">
-                  <div class="sm">
-                    <b>{{ t('optimize.chain') }}</b> {{ t('optimize.share') }}
-                    {{ fmtPercent(r.target, 1) }} ← {{ t('optimize.viewWord') }}
-                    {{
-                      r.view_bps !== undefined
-                        ? `${fmtBps(r.view_bps)} (${t('common.confidence')}: ${t(`common.${r.confidence}`)})`
-                        : t('optimize.absent')
-                    }}<span v-if="r.multiplier">
-                      ← {{ t('optimize.multiplier') }} ×{{ fmtNumber(r.multiplier, 2) }}</span
-                    ><span v-if="r.filing_type">
-                      ←
-                      {{
-                        t('optimize.quotesFrom', {
-                          form: r.filing_type,
-                          date: fmtDate(r.filing_date),
-                        })
-                      }}</span
-                    >
-                  </div>
-                  <template v-if="r.view_id && viewDetails[r.view_id]"
-                    ><div class="sm mt8">{{ viewDetails[r.view_id].reasoning }}</div>
-                    <EvidenceQuote
-                      v-for="e in viewDetails[r.view_id].evidence"
-                      :key="e.position"
-                      :evidence="e"
-                      :edgar-url="viewDetails[r.view_id].edgar_url"
-                  /></template>
-                  <div v-else-if="r.view_id" class="xs mut mt8">{{ t('optimize.loading') }}</div>
-                </td>
-              </tr>
-            </template>
-            <tr v-if="current?.reasons.length && unallocated >= 0.1" class="cash-row">
-              <td>
-                <span class="tick"
-                  >{{ t('optimize.unallocated')
-                  }}<small>{{ t('optimize.unallocatedWhy') }}</small></span
-                >
-              </td>
-              <td><span class="mut sm">—</span></td>
-              <td class="num">{{ fmtPercent(0, 1) }}</td>
-              <td class="num">
-                <b>{{ fmtPercent(unallocated, 1) }}</b>
-              </td>
-              <td class="num">
-                <span class="trend up">{{ fmtPp(unallocated) }}</span>
-              </td>
-              <td>
-                <span class="pill hold">{{ t('optimize.staysCash') }}</span>
-              </td>
-              <td class="num mut xs">—</td>
-            </tr>
-            <tr v-if="!current?.reasons.length">
-              <td colspan="7">
-                <div class="empty">{{ t('optimize.pressCompute') }}</div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <WeightsDiffTable :rows="current?.reasons ?? []" :unallocated-pct="unallocated" />
       <div v-if="ready && current && !current.is_active" class="card-f">
         <div class="sm">
           <b v-if="changes.count">{{

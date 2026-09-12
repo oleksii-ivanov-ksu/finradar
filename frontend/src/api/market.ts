@@ -8,6 +8,10 @@ import type {
   PriceBar,
   AnalystEstimate,
   AnalystConsensus,
+  ExchangeSession,
+  MacroResponse,
+  SectorSnapshot,
+  TreasuryResponse,
 } from '@/api/types'
 
 export interface InstrumentQuery {
@@ -49,5 +53,18 @@ export const marketApi = {
       .get<AnalystConsensus>(`/market/instruments/${ticker}/consensus/`)
       .then((r) => r.data)
       .catch(() => null),
+  exchanges: () => api.get<ExchangeSession[]>('/market/exchanges/status/').then((r) => r.data),
+  treasury: (days = 365) =>
+    api.get<TreasuryResponse>('/market/rates/treasury/', { params: { days } }).then((r) => r.data),
+  sectorSnapshot: (level: 'sector' | 'industry' = 'sector', days = 1) =>
+    api
+      .get<{ date: string | null; rows: SectorSnapshot[] }>('/market/sectors/snapshot/', {
+        params: { level, days },
+      })
+      .then((r) => r.data),
+  macro: (names: string[], days = 3650) =>
+    api
+      .get<MacroResponse>('/market/macro/indicators/', { params: { names: names.join(','), days } })
+      .then((r) => r.data),
   sectors: () => api.get<{ sectors: string[] }>('/market/sectors/').then((r) => r.data.sectors),
 }

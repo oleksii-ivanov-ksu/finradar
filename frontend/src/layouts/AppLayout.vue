@@ -17,6 +17,7 @@ import { RouterLink, RouterView, useRouter } from 'vue-router'
 
 import { authApi } from '@/api/auth'
 import AddOperationModal from '@/components/AddOperationModal.vue'
+import MarketChip from '@/components/MarketChip.vue'
 import NotificationsMenu from '@/components/NotificationsMenu.vue'
 import ToastStack from '@/components/ToastStack.vue'
 import { setLocale, type Locale } from '@/i18n'
@@ -93,6 +94,7 @@ function logout() {
         {{ t('topbar.asOf') }}
         <b>{{ portfolio.asOfDate ? fmtDate(portfolio.asOfDate) : t('common.today') }}</b>
       </div>
+      <MarketChip />
       <div class="seg" :aria-label="t('common.language')">
         <button type="button" :class="{ on: locale === 'en' }" @click="switchLocale('en')">
           EN

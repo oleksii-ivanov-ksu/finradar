@@ -101,3 +101,28 @@ button.lnk:hover{text-decoration:underline}
 .chip.add:hover{color:var(--red,#d63939);background:var(--red-bg,#f9dcdc)}
 .btn.btn-added{background:var(--green-bg,#daf0de);border-color:transparent;color:var(--green,#2fb344)}
 .btn.btn-added:hover{background:var(--red-bg,#f9dcdc);color:var(--red,#d63939)}
+
+/* market-hours chip in the topbar */
+.asof.mkt{position:relative;cursor:default}
+.asof.mkt .mkt-label{white-space:nowrap}
+.mkt-tip{width:340px;top:calc(100% + 8px);left:auto;right:0;cursor:auto}
+.asof.mkt:hover .mkt-tip,.asof.mkt:focus-within .mkt-tip,.asof.mkt.pinned .mkt-tip{opacity:1;visibility:visible;transform:none}
+.mkt-row{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.mkt-row:last-of-type{border-bottom:0}
+.mkt-row b{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.mkt-foot{margin-top:6px;font-size:11px;opacity:.75}
+@media (max-width:900px){.asof.mkt .mkt-label{display:none}}
+
+/* --- accessibility helper + Sofia blocks ------------------------------------------- */
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wtbl-compact td,.wtbl-compact th{padding-top:7px;padding-bottom:7px;font-size:12.5px}
+
+/* performance strip on the company page */
+.perf-strip{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.perf-cell{text-align:center;padding:6px 2px;border-radius:var(--r-sm);background:#f8fafc}
+.perf-cell b{display:block;font-size:14px;margin-top:2px}
+@media (max-width:900px){.perf-strip{grid-template-columns:repeat(3,1fr)}}
+.asof{white-space:nowrap}
+.mkt-tip b,.mkt-tip{color:#fff}
+.topbar-in{gap:12px}
+@media (max-width:1200px){.asof.mkt .mkt-label{max-width:150px;overflow:hidden;text-overflow:ellipsis}}

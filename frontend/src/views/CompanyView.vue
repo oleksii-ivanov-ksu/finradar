@@ -125,6 +125,27 @@ const actionCls: Record<string, string> = {
   maintain: 'b-gray',
   reiterate: 'b-gray',
 }
+const quote = computed(() => instrument.data.value?.quote ?? null)
+const quoteTime = computed(() => {
+  const iso = quote.value?.quote_at
+  if (!iso) return ''
+  return (
+    new Intl.DateTimeFormat(locale.value === 'uk' ? 'uk-UA' : 'en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/New_York',
+      hour12: false,
+    }).format(new Date(iso)) + ' ET'
+  )
+})
+const PERF_KEYS = ['1D', '5D', '1M', '3M', '6M', 'YTD', '1Y', '3Y', '5Y'] as const
+const performance = computed(() => {
+  const perf = instrument.data.value?.performance ?? {}
+  return PERF_KEYS.map((k) => ({ key: k, value: perf[k] as number | null | undefined }))
+})
+const sectorCtx = computed(() => instrument.data.value?.sector_context ?? null)
 const lastActual = computed(() => {
   const q = quarters.value[0]
   return q
@@ -269,12 +290,27 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
         <span class="mut" style="font-weight: 400">{{ ticker }}</span></template
       >
       <template #actions>
-        <span v-if="instrument.data.value?.last_price" class="kpi-val">{{
-          fmtMoney(Number(instrument.data.value.last_price.close), 2)
-        }}</span>
-        <span v-if="instrument.data.value?.last_price" class="xs mut"
-          >{{ t('company.asOf') }} {{ fmtDate(instrument.data.value.last_price.date) }}</span
-        >
+        <template v-if="quote?.price">
+          <span class="kpi-val">{{ fmtMoney(Number(quote.price), 2) }}</span>
+          <span
+            v-if="quote.change_pct != null"
+            class="trend"
+            :class="quote.change_pct >= 0 ? 'up' : 'down'"
+            >{{ fmtPercent(quote.change_pct, 2, true) }}</span
+          >
+          <span class="xs mut"
+            >{{ t('company.quoteAsOf') }} {{ quoteTime
+            }}<InfoTip :text="t('company.tips.quote')" align="right"
+          /></span>
+        </template>
+        <template v-else-if="instrument.data.value?.last_price">
+          <span class="kpi-val">{{
+            fmtMoney(Number(instrument.data.value.last_price.close), 2)
+          }}</span>
+          <span class="xs mut"
+            >{{ t('company.asOf') }} {{ fmtDate(instrument.data.value.last_price.date) }}</span
+          >
+        </template>
         <button type="button" class="btn btn-sm" @click="ui.openOperation({ kind: 'buy', ticker })">
           {{ t('common.buy') }}
         </button>
@@ -323,6 +359,77 @@ const q = (k: string) => latestDetail.value?.quant?.[k] as number | null | undef
             : t('company.notAnalysed')
         "
       />
+    </div>
+
+    <div class="grid g-2" style="margin-bottom: 16px">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">{{ t('company.performance') }}</div>
+          <span class="xs mut"
+            >{{ t('company.asOf') }}
+            {{ fmtDate(String(instrument.data.value?.performance?.as_of ?? '')) }} ·
+            {{ t('company.perfNote') }}</span
+          >
+        </div>
+        <div class="card-b perf-strip">
+          <div v-for="x in performance" :key="x.key" class="perf-cell">
+            <div class="xs mut">{{ t(`company.perf.${x.key}`) }}</div>
+            <b v-if="x.value != null" :class="x.value > 0 ? 'up' : x.value < 0 ? 'down' : ''">{{
+              fmtPercent(x.value, 1, true)
+            }}</b>
+            <span v-else class="mut">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-title">{{ t('company.sectorContext') }}</div>
+          <InfoTip :text="t('company.tips.sectorContext')" align="right" />
+        </div>
+        <div class="card-b">
+          <template v-if="sectorCtx && (sectorCtx.sector || sectorCtx.industry)">
+            <div class="row-sb sm">
+              <span class="mut">{{
+                t('company.sectorDay', { name: sectorCtx.sector?.name ?? '—' })
+              }}</span>
+              <b
+                v-if="sectorCtx.sector?.average_change != null"
+                :class="sectorCtx.sector.average_change >= 0 ? 'up' : 'down'"
+                >{{ fmtPercent(sectorCtx.sector.average_change, 2, true) }}</b
+              ><span v-else class="mut">{{ noData() }}</span>
+            </div>
+            <div class="row-sb sm mt8">
+              <span class="mut">{{
+                t('company.industryDay', { name: sectorCtx.industry?.name ?? '—' })
+              }}</span>
+              <b
+                v-if="sectorCtx.industry?.average_change != null"
+                :class="sectorCtx.industry.average_change >= 0 ? 'up' : 'down'"
+                >{{ fmtPercent(sectorCtx.industry.average_change, 2, true) }}</b
+              ><span v-else class="mut">{{ noData() }}</span>
+            </div>
+            <hr class="hr" />
+            <div class="row-sb sm">
+              <span class="mut">{{ t('company.sectorPe') }}</span>
+              <b>{{
+                sectorCtx.sector?.pe != null ? fmtNumber(sectorCtx.sector.pe, 1) + '×' : noData()
+              }}</b>
+            </div>
+            <div class="row-sb sm mt8">
+              <span class="mut">{{ t('company.industryPe') }}</span>
+              <b>{{
+                sectorCtx.industry?.pe != null
+                  ? fmtNumber(sectorCtx.industry.pe, 1) + '×'
+                  : noData()
+              }}</b>
+            </div>
+            <div class="xs mut mt8">
+              {{ t('company.sectorAsOf', { date: fmtDate(sectorCtx.date) }) }}
+            </div>
+          </template>
+          <div v-else class="empty">{{ noData() }}</div>
+        </div>
+      </div>
     </div>
 
     <SubNav v-model="tab" :tabs="TABS" />

@@ -3,7 +3,7 @@ import { api } from '@/api/client'
 export interface CalendarEvent {
   id: string
   ticker: string | null
-  kind: 'earnings' | 'dividend' | 'macro'
+  kind: 'earnings' | 'dividend' | 'split' | 'filing_8k' | 'macro'
   date: string
   title: string
   country: string

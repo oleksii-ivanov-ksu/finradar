@@ -92,11 +92,81 @@ export interface Instrument {
   last_price: { date: string; close: string } | null
   last_filing: { form: string; filing_date: string } | null
 }
+export interface InstrumentQuote {
+  price: string | null
+  change: string | null
+  change_pct: number | null
+  volume: number | null
+  day_low: string | null
+  day_high: string | null
+  year_low: string | null
+  year_high: string | null
+  price_avg_50: string | null
+  price_avg_200: string | null
+  open: string | null
+  previous_close: string | null
+  market_cap: number | null
+  quote_at: string | null
+  retrieved_at: string
+}
+export interface SectorSnapshot {
+  date: string
+  exchange: string
+  level: 'sector' | 'industry'
+  name: string
+  average_change: number | null
+  pe: number | null
+}
 export interface InstrumentDetail extends Instrument {
   cik: string
   currency: string
   profile: Record<string, unknown>
   profile_synced_at: string | null
+  quote: InstrumentQuote | null
+  performance: Record<string, number | string | null>
+  sector_context: {
+    date: string
+    sector: SectorSnapshot | null
+    industry: SectorSnapshot | null
+  } | null
+}
+export interface ExchangeSession {
+  exchange: string
+  name: string
+  timezone: string
+  is_open: boolean
+  opens_at: string | null
+  closes_at: string | null
+  early_close: boolean
+  holiday_name: string
+  fetched_at: string | null
+  next_holidays: { date: string; name: string; is_closed: boolean; adj_close_time: string }[]
+  session: { open: string; close: string; days: string }
+}
+export interface TreasuryRate {
+  date: string
+  month1: number | null
+  month3: number | null
+  month6: number | null
+  year1: number | null
+  year2: number | null
+  year5: number | null
+  year10: number | null
+  year20: number | null
+  year30: number | null
+}
+export interface TreasuryResponse {
+  risk_free: { tenor: string; rate_pct: number; date: string } | null
+  rows: TreasuryRate[]
+}
+export interface MacroResponse {
+  series: Record<string, { date: string; value: number }[]>
+  risk_premium: {
+    country: string
+    country_risk_premium: number | null
+    total_equity_risk_premium: number | null
+    retrieved_at: string
+  } | null
 }
 export interface PriceBar {
   date: string
@@ -328,6 +398,8 @@ export interface ProposalMetrics {
   volatility_target_pct?: number
   active_share_pct?: number
   cash_target_pct?: number
+  risk_free_rate_pct?: number | null
+  risk_free_date?: string | null
   invested_value?: number
   cash_value?: number
   turnover_pct?: number
