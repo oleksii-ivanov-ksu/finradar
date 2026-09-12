@@ -36,3 +36,6 @@ frontend/.vite/
 
 # Local deploy helper (server address inside)
 /deploy.sh
+
+# Production account credentials
+/users.txt
