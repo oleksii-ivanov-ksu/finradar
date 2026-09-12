@@ -158,6 +158,10 @@ function isChanged(r: ProposalReason): boolean {
 }
 /** Cash never takes part in the rebalance; only leftovers forced by caps are reported. */
 const unallocated = computed(() => current.value?.metrics.cash_target_pct ?? 0)
+const cashNow = computed(() => {
+  const m = current.value?.metrics
+  return m?.total_value ? ((m.cash_value ?? 0) / m.total_value) * 100 : 0
+})
 const trades = computed(() => {
   const rows = current.value?.reasons ?? []
   return {
@@ -456,7 +460,11 @@ const changes = computed(() => {
           }}
         </div>
       </div>
-      <WeightsDiffTable :rows="current?.reasons ?? []" :unallocated-pct="unallocated" />
+      <WeightsDiffTable
+        :rows="current?.reasons ?? []"
+        :unallocated-pct="unallocated"
+        :cash-now-pct="cashNow"
+      />
       <div v-if="ready && current && !current.is_active" class="card-f">
         <div class="sm">
           <b v-if="changes.count">{{

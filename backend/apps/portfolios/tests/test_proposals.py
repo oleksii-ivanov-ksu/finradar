@@ -318,3 +318,38 @@ def test_apply_plan_and_execution_double_confirmed(api_client, portfolio_with_vi
     # a second application is blocked
     blocked = ProposalApplyService().plan(proposal)
     assert blocked.blockers[0]["code"] == "already_applied"
+
+
+def test_recompute_after_applying_finds_nothing_to_trade(portfolio_with_views):
+    """Weights are shares of total value: applying a plan must not create a new plan that
+    sells the same positions again (the cap-induced cash is part of the target)."""
+    from apps.portfolios.services import ProposalApplyService
+
+    portfolio = portfolio_with_views
+    profile = ProfileService().create_version(
+        portfolio.owner,
+        {
+            **DEMO_ANSWERS,
+            "excluded_sectors": ["Tobacco"],
+            "max_position": "0.15",
+            "max_sector": "1",
+        },
+    )
+    portfolio.profile_version = profile
+    portfolio.save()
+    service = ProposalService()
+    first, _ = service.create(portfolio, portfolio.owner, tilt_strength=1.0, as_of=AS_OF)
+    assert service.compute(first)[0]
+    first.refresh_from_db()
+    # 5 usable positions × 15 % cap → 75 % invested, 25 % cash target
+    assert first.metrics["cash_target_pct"] == pytest.approx(25.0, abs=0.1)
+    applier = ProposalApplyService()
+    plan = applier.plan(first)
+    _, error, _ = applier.apply(first, portfolio.owner, plan.plan_hash)
+    assert error == ""
+
+    second, _ = service.create(portfolio, portfolio.owner, tilt_strength=1.0, as_of=AS_OF)
+    assert service.compute(second)[0]
+    second.refresh_from_db()
+    again = applier.plan(second)
+    assert again.operations == [], [(o.ticker, o.side, o.amount) for o in again.operations]

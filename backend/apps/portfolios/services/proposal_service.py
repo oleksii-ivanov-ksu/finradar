@@ -137,13 +137,16 @@ class ProposalService:
         as_of_dt = datetime.combine(as_of + timedelta(days=1), datetime.min.time(), tzinfo=UTC)
 
         valuation = ValuationService().valuate(portfolio, as_of)
-        # Rebalancing touches only the invested part: cash stays as it is, so all weights
-        # here are shares of the positions' market value, not of the whole portfolio.
+        # Weights are shares of the WHOLE portfolio (positions + cash) — the same basis the
+        # positions table uses. Caps are therefore caps of total value, the cash target is
+        # explicit (at least the profile's minimum), and applying a plan makes the next
+        # computation find nothing to trade instead of shrinking the invested part again.
         invested_value = float(valuation.market_value)
+        total_value = invested_value + float(valuation.cash)
+        investable = max(0.0, 1.0 - params.min_cash_weight)
         values = {p.ticker: float(p.value) for p in valuation.positions if p.value is not None}
         base = {
-            t: round(v / invested_value * 100, 4) if invested_value else 0.0
-            for t, v in values.items()
+            t: round(v / total_value * 100, 4) if total_value else 0.0 for t, v in values.items()
         }
         tickers = sorted(set(base) | set(proposal.params.get("extra_tickers", [])))
         instruments = {i.ticker: i for i in Instrument.objects.filter(ticker__in=tickers)}
@@ -169,6 +172,7 @@ class ProposalService:
             max_sector_weight=params.max_sector_weight,
             excluded_tickers=frozenset(set(profile.excluded_tickers) | excluded | dropped),
             excluded_sectors=frozenset(params.excluded_sectors),
+            min_cash=params.min_cash_weight,
             max_cash=1.0,
         )
         infeasible = check_feasibility(constraints, universe, sectors)
@@ -263,6 +267,8 @@ class ProposalService:
         equal = np.full(n, 1.0 / n)
         # Current invested shares over the same assets (renormalised so excluded or
         # unpriced positions do not distort the comparison).
+        # Current shares over the same assets, renormalised (metrics compare allocations
+        # of the invested part; excluded or unpriced positions do not distort it).
         current = np.array([base.get(t, 0.0) / 100 for t in usable])
         current = current / current.sum() if current.sum() > 0 else equal.copy()
         if method == "bl_zscore_tilt":  # research replica: z-score of the posterior level
@@ -301,7 +307,10 @@ class ProposalService:
             if target[i] < before_caps[i] - 1e-9 and ticker in reasons:
                 reasons[ticker]["sector_capped"] = True
 
-        target_raw = {t: float(w) for t, w in zip(usable, target, strict=True)}
+        # ``target`` is the allocation of the investable part (metrics compare allocations);
+        # the stored weights are shares of total value.
+        target_total = target * investable
+        target_raw = {t: float(w) for t, w in zip(usable, target_total, strict=True)}
         target_weights = {t: round(w * 100, 2) for t, w in target_raw.items()}
         for ticker in excluded:
             target_weights[ticker] = 0.0
@@ -322,7 +331,9 @@ class ProposalService:
         report = check_constraints(
             {t: target_raw.get(t, 0.0) for t in target_weights}, cash_raw, constraints, sectors
         )
-        equal_weights = {t: round(100.0 / n, 2) for t in usable}
+        # «Рівні частки» of the investable part, each capped like any other position.
+        equal_share = min(investable / n, params.max_position_weight) * 100
+        equal_weights = {t: round(equal_share, 2) for t in usable}
         reasons_list = [
             {
                 "ticker": t,
@@ -330,7 +341,7 @@ class ProposalService:
                 "equal": equal_weights.get(t, 0.0),
                 "target": target_weights.get(t, 0.0),
                 "delta_pp": round(target_weights.get(t, 0.0) - equal_weights.get(t, 0.0), 2),
-                **self._trade(base.get(t, 0.0), target_weights.get(t, 0.0), invested_value),
+                **self._trade(base.get(t, 0.0), target_weights.get(t, 0.0), total_value),
                 **reasons.get(t, {}),
             }
             for t in sorted(target_weights, key=lambda x: -target_weights[x])
@@ -353,8 +364,10 @@ class ProposalService:
             ),
             "risk_free_rate_pct": rf[0] if rf else None,
             "risk_free_date": rf[1].isoformat() if rf else None,
-            "cash_target_pct": cash_pct,  # left unallocated inside the invested part (caps)
+            "cash_target_pct": cash_pct,  # share of total value kept in cash (min cash + caps)
             "invested_value": round(invested_value, 2),
+            "total_value": round(total_value, 2),
+            "min_cash_pct": round(params.min_cash_weight * 100, 2),
             "cash_value": round(float(portfolio.cash), 2),
             "turnover_pct": round(0.5 * sum(abs(r["target"] - r["base"]) for r in reasons_list), 2),
             "buy_total": round(buys, 2),

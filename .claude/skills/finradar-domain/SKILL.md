@@ -70,6 +70,11 @@ Show three verification states separately: «цитату знайдено», «
      the equilibrium returns dominate the z-scores, so it is kept for reproduction only.
    Only confident (medium/high) positive views enter BL in both methods; the research
    backtest used medium only (cross-validated) — say so when quoting its numbers.
+   **Basis of every weight = the whole portfolio (positions + cash)**, the same as the
+   positions table. The optimiser allocates the investable part (`1 − min_cash`) and the
+   stored target weights are scaled to shares of total; the cash target = profile minimum +
+   whatever the caps leave. Never go back to «shares of the invested part»: with binding
+   caps it makes each applied plan shrink the invested part again (sell → recompute → sell).
 5. **Final-constraint check after rounding**: per-asset cap, sector cap, excluded
    tickers/sectors = 0, long-only, cash, `sum + cash = 1 ± 1e-6`. Infeasible → explain,
    never silently relax.

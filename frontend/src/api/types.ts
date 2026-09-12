@@ -511,6 +511,8 @@ export interface ProposalReason {
   sigma?: number
 }
 export interface ProposalMetrics {
+  total_value?: number
+  min_cash_pct?: number
   tilt_strength?: number
   tilt_label?: string
   views_used?: number

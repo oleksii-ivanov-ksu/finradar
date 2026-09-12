@@ -1,7 +1,7 @@
 """Turn an accepted proposal into a batch of demo-ledger operations — after a double confirmation.
 
 ``plan()`` prices the move from today's holdings to the proposal's target weights (shares of
-the invested part; portfolio cash is left alone) at the last available closes and returns
+the whole portfolio, cash included) at the last available closes and returns
 an ordered batch: sells first, then buys. ``apply()`` re-builds the plan, refuses if it
 differs from what the person confirmed (``plan_hash``), records every row through
 ``TransactionService`` inside one transaction, marks the proposal applied and makes it the
@@ -12,7 +12,7 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from typing import Any
 
 from django.db import transaction
@@ -105,7 +105,10 @@ class ProposalApplyService:
 
         valuation = ValuationService().valuate(portfolio)
         held = {p.ticker: p for p in valuation.positions}
-        invested = Decimal(str(valuation.market_value)) if valuation.market_value else Decimal("0")
+        # Target weights are shares of the whole portfolio (positions + cash).
+        invested = (
+            Decimal(str(valuation.market_value)) if valuation.market_value else Decimal("0")
+        ) + Decimal(str(valuation.cash))
         targets = {t: Decimal(str(w)) for t, w in (proposal.target_weights or {}).items()}
         tickers = sorted(set(held) | {t for t, w in targets.items() if w > 0})
         instruments = {i.ticker: i for i in Instrument.objects.filter(ticker__in=tickers)}
@@ -227,13 +230,22 @@ class ProposalApplyService:
             for i in Instrument.objects.filter(ticker__in=[o.ticker for o in plan.operations])
         }
         for op in plan.operations:
+            quantity, price = Decimal(op.quantity), Decimal(op.price)
+            if op.side == "buy":
+                # The plan rounds amounts to cents; trim the last cents of a buy so exact
+                # ledger costs never overdraw the cash left after the sells.
+                portfolio.refresh_from_db()
+                if quantity * price > portfolio.cash:
+                    quantity = (portfolio.cash / price).quantize(SHARE_PLACES, rounding=ROUND_DOWN)
+                    if quantity <= 0:
+                        continue
             row, error = ledger.record(
                 portfolio,
                 kind=Transaction.Kind.BUY if op.side == "buy" else Transaction.Kind.SELL,
                 executed_at=now,
                 instrument=instruments[op.ticker],
-                quantity=Decimal(op.quantity),
-                price=Decimal(op.price),
+                quantity=quantity,
+                price=price,
                 note=_("Rebalance plan %(id)s") % {"id": str(proposal.id)[:8]},
                 import_id=import_id,
             )

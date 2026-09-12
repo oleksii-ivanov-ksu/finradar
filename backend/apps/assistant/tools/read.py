@@ -174,9 +174,8 @@ def get_portfolio_overview(ctx: ToolContext, _: OverviewArgs) -> ToolResult:
         "as_of": valuation.as_of.isoformat(),
         "mode": ctx.mode,
         "currency": "USD",
-        "weights_basis": "share of total value including cash; a proposal's base/target "
-        "weights are shares of invested value only — compare a target with the proposal's "
-        "own base, not with these weights",
+        "weights_basis": "share of total value including cash — the same basis as a proposal's "
+        "base/target weights (a target minus today's weight is the remaining deviation)",
         **aggregate,
         "pnl_pct": pct(valuation.pnl_pct),
         "complete": valuation.complete,
@@ -265,8 +264,8 @@ def _proposal_for_model(proposal: ProposalVersion, portfolio) -> dict[str, Any]:
     )
     latest = ProposalService.for_portfolio(portfolio).first()
     return {
-        "weights_basis": "base and target are shares of invested value (cash excluded), as of "
-        "the proposal's snapshot; they differ from today's overview weights",
+        "weights_basis": "base and target are shares of total portfolio value (cash included), as "
+        "of the proposal's snapshot; today's weights may have drifted since",
         "proposal_id": str(proposal.id),
         "status": "stale" if ProposalService.is_stale(proposal) else proposal.status,
         "is_active": portfolio.active_proposal_id == proposal.id,

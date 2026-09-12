@@ -18,6 +18,7 @@ const props = withDefaults(
   defineProps<{
     rows: ProposalReason[]
     unallocatedPct?: number
+    cashNowPct?: number
     expandable?: boolean
     /** Chat mode: only the rows that change, sorted by |Δ|, with a "show all" toggle. */
     compact?: boolean
@@ -25,7 +26,14 @@ const props = withDefaults(
     place?: string
     emptyText?: string
   }>(),
-  { unallocatedPct: 0, expandable: true, compact: false, compactLimit: 6, place: 'optimize' },
+  {
+    unallocatedPct: 0,
+    cashNowPct: 0,
+    expandable: true,
+    compact: false,
+    compactLimit: 6,
+    place: 'optimize',
+  },
 )
 const { t } = useI18n()
 const expanded = ref<string | null>(null)
@@ -155,7 +163,12 @@ async function toggle(r: ProposalReason) {
             </td>
           </tr>
         </template>
-        <tr v-if="rows.length && unallocatedPct >= 0.1 && (!compact || showAll)" class="cash-row">
+        <tr
+          v-if="
+            rows.length && (unallocatedPct >= 0.1 || cashNowPct >= 0.1) && (!compact || showAll)
+          "
+          class="cash-row"
+        >
           <td>
             <span class="tick"
               >{{ t('optimize.unallocated')
@@ -163,12 +176,22 @@ async function toggle(r: ProposalReason) {
             >
           </td>
           <td><span class="mut sm">—</span></td>
-          <td class="num">{{ fmtPercent(0, 1) }}</td>
+          <td class="num">{{ fmtPercent(cashNowPct, 1) }}</td>
           <td class="num">
             <b>{{ fmtPercent(unallocatedPct, 1) }}</b>
           </td>
           <td class="num">
-            <span class="trend up">{{ fmtPp(unallocatedPct) }}</span>
+            <span
+              class="trend"
+              :class="
+                unallocatedPct - cashNowPct > 0.05
+                  ? 'up'
+                  : unallocatedPct - cashNowPct < -0.05
+                    ? 'down'
+                    : 'flat'
+              "
+              >{{ fmtPp(unallocatedPct - cashNowPct) }}</span
+            >
           </td>
           <td>
             <span class="pill hold">{{ t('optimize.staysCash') }}</span>
