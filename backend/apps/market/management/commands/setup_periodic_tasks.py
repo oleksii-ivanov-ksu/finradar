@@ -18,6 +18,13 @@ SCHEDULE = [
         '{"kind": "weekly"}',
         ("0", "3", "sun"),
     ),
+    ("market: exchange status", "market.sync_market_hours", "{}", ("*/5", "*", "*")),
+    ("market: exchange holidays", "market.sync_exchange_holidays", "{}", ("15", "4", "mon")),
+    ("market: quotes", "market.sync_quotes", "{}", ("*/15", "13-21", "mon-fri")),
+    ("market: rates + sectors", "market.sync_macro", "{}", ("15", "22", "mon-fri")),
+    ("market: macro full refresh", "market.sync_macro", '{"full": true}', ("45", "3", "sun")),
+    ("market: calendar feeds", "market.sync_calendar_feeds", "{}", ("0", "5", "*")),
+    ("market: universe hygiene", "market.universe_hygiene", "{}", ("30", "4", "mon")),
 ]
 
 

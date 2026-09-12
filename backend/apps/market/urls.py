@@ -35,5 +35,9 @@ urlpatterns = [
         name="instrument-consensus",
     ),
     path("sectors/", views.SectorListView.as_view(), name="sector-list"),
+    path("exchanges/status/", views.ExchangeStatusView.as_view(), name="exchange-status"),
+    path("rates/treasury/", views.TreasuryRatesView.as_view(), name="treasury-rates"),
+    path("sectors/snapshot/", views.SectorSnapshotView.as_view(), name="sector-snapshot"),
+    path("macro/indicators/", views.EconomicIndicatorView.as_view(), name="macro-indicators"),
     path("events/", views.EventListView.as_view(), name="event-list"),
 ]

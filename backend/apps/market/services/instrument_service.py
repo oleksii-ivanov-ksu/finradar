@@ -34,6 +34,18 @@ PROFILE_FIELDS = (
 )
 
 
+# The universe file carries GICS sector names; FMP (profiles, sector snapshots, screener)
+# uses its own taxonomy. Everything user-facing is normalised to the FMP names.
+GICS_TO_FMP = {
+    "Information Technology": "Technology",
+    "Consumer Discretionary": "Consumer Cyclical",
+    "Consumer Staples": "Consumer Defensive",
+    "Health Care": "Healthcare",
+    "Materials": "Basic Materials",
+    "Financials": "Financial Services",
+}
+
+
 class InstrumentService:
     @staticmethod
     def get_by_ticker(ticker: str) -> Instrument | None:
@@ -95,7 +107,7 @@ class InstrumentService:
                 defaults={
                     "name": row.get("name") or row["ticker"],
                     "cik": row.get("cik", ""),
-                    "sector": row.get("sector", ""),
+                    "sector": GICS_TO_FMP.get(row.get("sector", ""), row.get("sector", "")),
                     "sub_industry": row.get("sub_industry", ""),
                     "tags": row.get("tags", []),
                     "is_tracked": True,

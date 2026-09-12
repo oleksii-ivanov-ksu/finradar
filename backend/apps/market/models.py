@@ -239,6 +239,8 @@ class CorporateEvent(BaseModel):
     class Kind(models.TextChoices):
         EARNINGS = "earnings", _("Earnings report")
         DIVIDEND = "dividend", _("Dividend")
+        SPLIT = "split", _("Stock split")
+        FILING_8K = "filing_8k", _("Material event (8-K)")
         MACRO = "macro", _("Macro event")
 
     instrument = models.ForeignKey(
@@ -256,3 +258,162 @@ class CorporateEvent(BaseModel):
     class Meta:
         unique_together = [("instrument", "kind", "date", "title")]
         ordering = ["date"]
+
+
+# --- market context (phase A): exchanges, quotes, rates, sectors -------------------------
+
+
+class ExchangeStatus(BaseModel):
+    """Latest state of an exchange from FMP ``/all-exchange-market-hours``.
+
+    ``opening_hour``/``closing_hour`` keep the provider strings (``"09:30 AM -04:00"`` or the
+    literal ``"CLOSED"``); the schedule itself comes from ``MarketHoursService`` which knows the
+    regular session and uses ``ExchangeHoliday`` for closures and half days.
+    """
+
+    exchange = models.CharField(max_length=16, unique=True)
+    name = models.CharField(max_length=120, blank=True)
+    timezone = models.CharField(max_length=48, default="America/New_York")
+    is_open = models.BooleanField(default=False)
+    opening_hour = models.CharField(max_length=32, blank=True)
+    closing_hour = models.CharField(max_length=32, blank=True)
+    fetched_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["exchange"]
+
+
+class ExchangeHoliday(BaseModel):
+    exchange = models.CharField(max_length=16, db_index=True)
+    date = models.DateField(db_index=True)
+    name = models.CharField(max_length=120, blank=True)
+    is_closed = models.BooleanField(default=True)  # False = half day
+    adj_open_time = models.CharField(max_length=8, blank=True)
+    adj_close_time = models.CharField(max_length=8, blank=True)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [("exchange", "date")]
+        ordering = ["exchange", "date"]
+
+
+class InstrumentQuote(BaseModel):
+    """Delayed provider quote (``/batch-quote``); ``quote_at`` is the provider timestamp and is
+    the only time the UI may show next to the price — never "real-time"."""
+
+    instrument = models.OneToOneField(Instrument, on_delete=models.CASCADE, related_name="quote")
+    price = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    change = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    change_pct = models.FloatField(null=True, blank=True)
+    volume = models.BigIntegerField(null=True, blank=True)
+    day_low = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    day_high = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    year_low = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    year_high = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    price_avg_50 = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    price_avg_200 = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    open = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    previous_close = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
+    market_cap = models.BigIntegerField(null=True, blank=True)
+    quote_at = models.DateTimeField(null=True, blank=True)
+    retrieved_at = models.DateTimeField()
+
+
+class TreasuryRate(BaseModel):
+    """US treasury curve for a day (percent). ``month3`` is the risk-free rate used by the
+    return-per-risk metric; a proposal stores the rate it used (point-in-time)."""
+
+    date = models.DateField(unique=True)
+    month1 = models.FloatField(null=True, blank=True)
+    month2 = models.FloatField(null=True, blank=True)
+    month3 = models.FloatField(null=True, blank=True)
+    month6 = models.FloatField(null=True, blank=True)
+    year1 = models.FloatField(null=True, blank=True)
+    year2 = models.FloatField(null=True, blank=True)
+    year3 = models.FloatField(null=True, blank=True)
+    year5 = models.FloatField(null=True, blank=True)
+    year7 = models.FloatField(null=True, blank=True)
+    year10 = models.FloatField(null=True, blank=True)
+    year20 = models.FloatField(null=True, blank=True)
+    year30 = models.FloatField(null=True, blank=True)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-date"]
+
+
+class EconomicIndicator(BaseModel):
+    """Macro series from ``/economic-indicators`` (CPI, inflationRate, unemploymentRate,
+    federalFunds, …): one row per (name, date)."""
+
+    name = models.CharField(max_length=48, db_index=True)
+    date = models.DateField()
+    value = models.FloatField()
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [("name", "date")]
+        ordering = ["name", "-date"]
+
+
+class SectorSnapshot(BaseModel):
+    """Daily sector/industry averages from FMP (``exchange`` scoped): price change of the day
+    and aggregate P/E. ``level`` tells whether ``name`` is a sector or an industry."""
+
+    class Level(models.TextChoices):
+        SECTOR = "sector", "Sector"
+        INDUSTRY = "industry", "Industry"
+
+    date = models.DateField(db_index=True)
+    exchange = models.CharField(max_length=16, default="NASDAQ")
+    level = models.CharField(max_length=8, choices=Level.choices, default=Level.SECTOR)
+    name = models.CharField(max_length=120)
+    average_change = models.FloatField(null=True, blank=True)
+    pe = models.FloatField(null=True, blank=True)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [("date", "exchange", "level", "name")]
+        ordering = ["-date", "name"]
+
+
+class MarketRiskPremium(BaseModel):
+    country = models.CharField(max_length=64, unique=True)
+    continent = models.CharField(max_length=32, blank=True)
+    country_risk_premium = models.FloatField(null=True, blank=True)
+    total_equity_risk_premium = models.FloatField(null=True, blank=True)
+    retrieved_at = models.DateTimeField()
+
+
+class IndexMembershipChange(BaseModel):
+    """S&P 500 constituent changes (``/historical-sp500-constituent``) — the survivorship
+    control for the 2006–2025 corpus: which of our 100 were added/removed and when."""
+
+    index = models.CharField(max_length=16, default="SP500", db_index=True)
+    date = models.DateField(db_index=True)
+    symbol = models.CharField(max_length=12, blank=True)
+    added_security = models.CharField(max_length=200, blank=True)
+    removed_ticker = models.CharField(max_length=12, blank=True)
+    removed_security = models.CharField(max_length=200, blank=True)
+    reason = models.TextField(blank=True)
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [("index", "date", "symbol", "removed_ticker")]
+        ordering = ["-date"]
+
+
+class BenchmarkSectorWeight(BaseModel):
+    """Sector mix of a benchmark ETF (``/etf/sector-weightings``) for the 'active sector
+    bets' comparison."""
+
+    instrument = models.ForeignKey(
+        Instrument, on_delete=models.CASCADE, related_name="benchmark_sector_weights"
+    )
+    sector = models.CharField(max_length=64)
+    weight_pct = models.FloatField()
+    retrieved_at = models.DateTimeField()
+
+    class Meta:
+        unique_together = [("instrument", "sector")]
+        ordering = ["instrument", "-weight_pct"]

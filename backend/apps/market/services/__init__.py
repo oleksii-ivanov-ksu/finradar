@@ -4,10 +4,18 @@ from apps.market.services.estimate_service import EstimateService
 from apps.market.services.filing_service import FilingService
 from apps.market.services.fmp_adapter import get_fmp_client
 from apps.market.services.fundamental_service import FundamentalService
+from apps.market.services.hygiene_service import UniverseHygieneService
 from apps.market.services.instrument_service import InstrumentService
+from apps.market.services.macro_service import MacroService
+from apps.market.services.market_hours_service import MarketHoursService
 from apps.market.services.price_service import PriceService
+from apps.market.services.quote_service import QuoteService
 
 __all__ = [
+    "UniverseHygieneService",
+    "QuoteService",
+    "MarketHoursService",
+    "MacroService",
     "AnalystConsensusService",
     "CalendarService",
     "EstimateService",

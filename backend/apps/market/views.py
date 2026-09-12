@@ -9,7 +9,13 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.market.models import Instrument
+from apps.market.models import (
+    EconomicIndicator,
+    Instrument,
+    MarketRiskPremium,
+    SectorSnapshot,
+    TreasuryRate,
+)
 from apps.market.serializers import (
     AnalystConsensusSerializer,
     AnalystEstimateSerializer,
@@ -19,6 +25,8 @@ from apps.market.serializers import (
     InstrumentDetailSerializer,
     InstrumentListSerializer,
     PriceBarSerializer,
+    SectorSnapshotSerializer,
+    TreasuryRateSerializer,
 )
 from apps.market.services import (
     AnalystConsensusService,
@@ -26,6 +34,8 @@ from apps.market.services import (
     FilingService,
     FundamentalService,
     InstrumentService,
+    MacroService,
+    MarketHoursService,
     PriceService,
 )
 from core.cache import cached, versioned_key
@@ -177,4 +187,102 @@ class EventListView(generics.ListAPIView):
         instruments = list(Instrument.objects.filter(ticker__in=tickers)) if tickers else None
         return CalendarService.events(
             start, end, instruments, include_macro=params.get("macro", "1") != "0"
+        )
+
+
+class ExchangeStatusView(APIView):
+    """Exchange sessions for the topbar chip: open/closed, next open/close (UTC), holidays."""
+
+    def get(self, request: Request) -> Response:
+        payload = cached(
+            versioned_key("market", "exchanges"),
+            60,
+            lambda: [
+                {
+                    "exchange": st.exchange,
+                    "name": st.name,
+                    "timezone": st.timezone,
+                    "is_open": st.is_open,
+                    "opens_at": st.opens_at.isoformat() if st.opens_at else None,
+                    "closes_at": st.closes_at.isoformat() if st.closes_at else None,
+                    "early_close": st.early_close,
+                    "holiday_name": st.holiday_name,
+                    "fetched_at": st.fetched_at.isoformat() if st.fetched_at else None,
+                    "next_holidays": st.next_holidays,
+                    "session": {"open": "09:30", "close": "16:00", "days": "Mon–Fri"},
+                }
+                for st in MarketHoursService().states()
+            ],
+        )
+        return Response(payload)
+
+
+class TreasuryRatesView(APIView):
+    """``?days=365`` — treasury curve history (latest first) plus the risk-free rate in use."""
+
+    def get(self, request: Request) -> Response:
+        days = min(int(request.query_params.get("days", 365)), 3660)
+        since = date.today() - timedelta(days=days)
+        rows = TreasuryRate.objects.filter(date__gte=since).order_by("-date")
+        rf = MacroService.risk_free_rate()
+        return Response(
+            {
+                "risk_free": {"tenor": "month3", "rate_pct": rf[0], "date": rf[1].isoformat()}
+                if rf
+                else None,
+                "rows": TreasuryRateSerializer(rows, many=True).data,
+            }
+        )
+
+
+class SectorSnapshotView(APIView):
+    """``?level=sector|industry&days=1`` — latest snapshot (default) or a history window."""
+
+    def get(self, request: Request) -> Response:
+        level = request.query_params.get("level", "sector")
+        days = int(request.query_params.get("days", 1))
+        latest = SectorSnapshot.objects.filter(level=level).order_by("-date").first()
+        if latest is None:
+            return Response({"date": None, "rows": []})
+        queryset = SectorSnapshot.objects.filter(level=level)
+        if days <= 1:
+            queryset = queryset.filter(date=latest.date)
+        else:
+            queryset = queryset.filter(date__gte=latest.date - timedelta(days=days))
+        return Response(
+            {
+                "date": latest.date.isoformat(),
+                "rows": SectorSnapshotSerializer(queryset.order_by("date", "name"), many=True).data,
+            }
+        )
+
+
+class EconomicIndicatorView(APIView):
+    """``?names=CPI,inflationRate&days=3650`` — macro series, oldest first."""
+
+    def get(self, request: Request) -> Response:
+        names = [n for n in request.query_params.get("names", "").split(",") if n]
+        days = min(int(request.query_params.get("days", 3650)), 36500)
+        since = date.today() - timedelta(days=days)
+        queryset = EconomicIndicator.objects.filter(date__gte=since)
+        if names:
+            queryset = queryset.filter(name__in=names)
+        series: dict[str, list] = {}
+        for row in queryset.order_by("name", "date"):
+            series.setdefault(row.name, []).append(
+                {"date": row.date.isoformat(), "value": row.value}
+            )
+        premium = MarketRiskPremium.objects.filter(country__in=("United States", "US")).first()
+        return Response(
+            {
+                "series": series,
+                "risk_premium": {
+                    "country": premium.country,
+                    "country_risk_premium": premium.country_risk_premium,
+                    "total_equity_risk_premium": premium.total_equity_risk_premium,
+                    "retrieved_at": premium.retrieved_at.isoformat(),
+                }
+                if premium
+                else None,
+            }
         )

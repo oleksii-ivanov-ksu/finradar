@@ -12,7 +12,7 @@ from finradar_core.data import FMPClient, FMPEmptyResponseError, FMPForbiddenErr
 logger = logging.getLogger(__name__)
 
 MACRO_COUNTRIES = ("US",)
-MACRO_IMPACTS = ("High",)
+MACRO_IMPACTS = ("High", "Medium")
 
 
 def _day(value: str) -> date:
@@ -132,4 +132,129 @@ class CalendarService:
             and e.get("impact") in MACRO_IMPACTS
             and e.get("event")
         ]
+        return self.upsert(rows)
+
+    # --- market-wide feeds (one call each instead of one per company) ---------------------
+
+    def sync_market_wide(
+        self,
+        client: FMPClient,
+        instruments: list[Instrument],
+        days_back: int = 30,
+        days_ahead: int = 90,
+    ) -> int:
+        """Earnings, dividends and splits calendars for the whole universe in three calls."""
+        by_ticker = {i.ticker: i for i in instruments}
+        start = (date.today() - timedelta(days=days_back)).isoformat()
+        end = (date.today() + timedelta(days=days_ahead)).isoformat()
+        rows: list[dict[str, Any]] = []
+        try:
+            for e in client.earnings_calendar(start, end):
+                instrument = by_ticker.get((e.get("symbol") or "").upper())
+                if instrument is None or not e.get("date"):
+                    continue
+                rows.append(
+                    {
+                        "instrument": instrument,
+                        "kind": CorporateEvent.Kind.EARNINGS,
+                        "date": _day(e["date"]),
+                        "title": f"Earnings report {instrument.ticker}",
+                        "payload": {
+                            k: e.get(k)
+                            for k in (
+                                "epsEstimated",
+                                "epsActual",
+                                "revenueEstimated",
+                                "revenueActual",
+                                "lastUpdated",
+                            )
+                        },
+                    }
+                )
+        except (FMPForbiddenError, FMPEmptyResponseError):
+            pass
+        try:
+            for d in client.dividends_calendar(start, end):
+                instrument = by_ticker.get((d.get("symbol") or "").upper())
+                if instrument is None or not d.get("date"):
+                    continue
+                rows.append(
+                    {
+                        "instrument": instrument,
+                        "kind": CorporateEvent.Kind.DIVIDEND,
+                        "date": _day(d["date"]),
+                        "title": f"Ex-dividend date {instrument.ticker}",
+                        "payload": {
+                            k: d.get(k)
+                            for k in (
+                                "dividend",
+                                "adjDividend",
+                                "paymentDate",
+                                "recordDate",
+                                "declarationDate",
+                                "frequency",
+                                "yield",
+                            )
+                        },
+                    }
+                )
+        except (FMPForbiddenError, FMPEmptyResponseError):
+            pass
+        try:
+            for sp in client.splits_calendar(start, end):
+                instrument = by_ticker.get((sp.get("symbol") or "").upper())
+                if instrument is None or not sp.get("date"):
+                    continue
+                rows.append(
+                    {
+                        "instrument": instrument,
+                        "kind": CorporateEvent.Kind.SPLIT,
+                        "date": _day(sp["date"]),
+                        "title": f"Stock split {instrument.ticker}",
+                        "payload": {
+                            k: sp.get(k) for k in ("numerator", "denominator", "splitType")
+                        },
+                    }
+                )
+        except (FMPForbiddenError, FMPEmptyResponseError):
+            pass
+        return self.upsert(rows)
+
+    def sync_8k(
+        self, client: FMPClient, instruments: list[Instrument], days_back: int = 120
+    ) -> int:
+        """Material events (8-K) filed by universe companies — a filing with an EDGAR link."""
+        by_cik = {i.cik.lstrip("0"): i for i in instruments if i.cik}
+        start = (date.today() - timedelta(days=days_back)).isoformat()
+        end = date.today().isoformat()
+        rows: list[dict[str, Any]] = []
+        page = 0
+        while page < 20:
+            try:
+                batch = client.sec_filings_8k(start, end, page=page, limit=1000)
+            except (FMPForbiddenError, FMPEmptyResponseError):
+                break
+            for f in batch:
+                # ``symbol`` can be the string "None" — match on CIK instead
+                instrument = by_cik.get(str(f.get("cik") or "").lstrip("0"))
+                if instrument is None or not f.get("filingDate"):
+                    continue
+                rows.append(
+                    {
+                        "instrument": instrument,
+                        "kind": CorporateEvent.Kind.FILING_8K,
+                        "date": _day(f["filingDate"]),
+                        "title": f"8-K {instrument.ticker}",
+                        "payload": {
+                            "form": f.get("formType"),
+                            "accepted": f.get("acceptedDate"),
+                            "has_financials": f.get("hasFinancials"),
+                            "link": f.get("link"),
+                            "final_link": f.get("finalLink"),
+                        },
+                    }
+                )
+            if len(batch) < 1000:
+                break
+            page += 1
         return self.upsert(rows)

@@ -22,7 +22,7 @@ from django.utils.translation import gettext as _
 
 from apps.analysis.services import ViewService
 from apps.market.models import Instrument
-from apps.market.services import PriceService
+from apps.market.services import MacroService, PriceService
 from apps.portfolios.models import Decision, Portfolio, ProposalVersion
 from apps.portfolios.services.valuation_service import ValuationService
 from apps.users.services import ProfileService
@@ -328,8 +328,13 @@ class ProposalService:
             "feasible": report.feasible,
             "violations": [asdict(v) for v in report.violations],
         }
+        rf = MacroService.risk_free_rate(as_of)
         proposal.metrics = {
-            **self._metrics(equal, target, posterior, cov, tilt, len(view_inputs), current),
+            **self._metrics(
+                equal, target, posterior, cov, tilt, len(view_inputs), current, rf[0] if rf else 0.0
+            ),
+            "risk_free_rate_pct": rf[0] if rf else None,
+            "risk_free_date": rf[1].isoformat() if rf else None,
             "cash_target_pct": cash_pct,  # left unallocated inside the invested part (caps)
             "invested_value": round(invested_value, 2),
             "cash_value": round(float(portfolio.cash), 2),
@@ -360,10 +365,14 @@ class ProposalService:
         tilt: float,
         views_used: int,
         current: np.ndarray | None = None,
+        risk_free_pct: float = 0.0,
     ) -> dict:
+        rf = risk_free_pct / 100.0
+
         def ratio(w: np.ndarray) -> float | None:
+            """Return per unit of risk = (expected return − risk-free) / volatility."""
             risk = float(np.sqrt(w @ cov @ w))
-            return round(float(w @ mu) / risk, 3) if risk > 0 else None
+            return round((float(w @ mu) - rf) / risk, 3) if risk > 0 else None
 
         def vol(w: np.ndarray) -> float:
             return round(float(np.sqrt(w @ cov @ w)) * 100, 2)

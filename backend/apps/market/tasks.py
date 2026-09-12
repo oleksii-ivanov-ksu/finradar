@@ -14,7 +14,11 @@ from apps.market.services import (
     FilingService,
     FundamentalService,
     InstrumentService,
+    MacroService,
+    MarketHoursService,
     PriceService,
+    QuoteService,
+    UniverseHygieneService,
     get_fmp_client,
 )
 from core.cache import bump
@@ -170,3 +174,73 @@ def sync_universe(kind: str = "daily") -> int:
             sync_fundamentals.delay(str(instrument.id))
         count += 1
     return count
+
+
+# --- market context (phase A) ---------------------------------------------------------
+
+
+@shared_task(name="market.sync_market_hours", bind=True, max_retries=1, autoretry_for=RETRYABLE)
+def sync_market_hours(self) -> int:
+    """Every few minutes: exchange open/closed state (default queue: it drives the topbar)."""
+    count = MarketHoursService().sync_status(get_fmp_client())
+    bump("market")
+    return count
+
+
+@shared_task(name="market.sync_exchange_holidays")
+def sync_exchange_holidays() -> int:
+    return MarketHoursService().sync_holidays(get_fmp_client())
+
+
+@shared_task(name="market.sync_quotes", bind=True, max_retries=2, autoretry_for=RETRYABLE)
+def sync_quotes(self) -> int:
+    """Delayed quotes for the universe (one call per 100 tickers)."""
+    instruments = list(_tracked_instruments())
+    count = QuoteService().sync_batch(instruments, get_fmp_client())
+    bump("market")
+    return count
+
+
+@shared_task(name="market.sync_macro", bind=True, max_retries=2, autoretry_for=RETRYABLE)
+def sync_macro(self, full: bool = False) -> dict[str, int]:
+    client = get_fmp_client()
+    service = MacroService()
+    result = {
+        "treasury": service.sync_treasury(client, days=3650 if full else 60),
+        "sectors": service.sync_sector_snapshots(client),
+    }
+    if full:
+        result["indicators"] = service.sync_indicators(client)
+        result["risk_premium"] = service.sync_risk_premium(client)
+        result["index_membership"] = service.sync_index_membership(client)
+        result["benchmark_weights"] = service.sync_benchmark_weights(client)
+        sectors = sorted(
+            {
+                s
+                for s in Instrument.objects.filter(is_tracked=True).values_list("sector", flat=True)
+                if s
+            }
+        )
+        result["sector_history"] = service.sync_sector_history(client, sectors)
+    bump("market")
+    return result
+
+
+@shared_task(name="market.sync_calendar_feeds", bind=True, max_retries=2, autoretry_for=RETRYABLE)
+def sync_calendar_feeds(self) -> dict[str, int]:
+    """Market-wide earnings/dividends/splits calendars + 8-K filings + macro, filtered to the universe."""
+    client = get_fmp_client()
+    instruments = list(_tracked_instruments().filter(is_etf=False))
+    service = CalendarService()
+    result = {
+        "corporate": service.sync_market_wide(client, instruments),
+        "filings_8k": service.sync_8k(client, instruments),
+        "macro": service.sync_macro(client),
+    }
+    bump("market")
+    return result
+
+
+@shared_task(name="market.universe_hygiene")
+def universe_hygiene() -> dict[str, list[str]]:
+    return UniverseHygieneService().run(get_fmp_client())

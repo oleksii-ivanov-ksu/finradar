@@ -4,10 +4,14 @@ from apps.market.models import (
     AnalystConsensus,
     AnalystEstimate,
     CorporateEvent,
+    EconomicIndicator,
     Filing,
     FundamentalRecord,
     Instrument,
+    InstrumentQuote,
     PriceBar,
+    SectorSnapshot,
+    TreasuryRate,
 )
 
 
@@ -47,6 +51,69 @@ class InstrumentListSerializer(serializers.ModelSerializer):
 
 
 class InstrumentDetailSerializer(InstrumentListSerializer):
+    quote = serializers.SerializerMethodField()
+    performance = serializers.SerializerMethodField()
+    sector_context = serializers.SerializerMethodField()
+
+    @staticmethod
+    def get_quote(instrument: Instrument) -> dict | None:
+        quote = getattr(instrument, "quote", None)
+        return InstrumentQuoteSerializer(quote).data if quote else None
+
+    @staticmethod
+    def get_performance(instrument: Instrument) -> dict:
+        """Price change over standard horizons from our own EOD bars (percent)."""
+        from datetime import timedelta
+
+        bars = list(instrument.prices.order_by("-date").values_list("date", "close")[:1300])
+        if not bars:
+            return {}
+        last_date, last_close = bars[0]
+        by_date = dict(bars)
+
+        def change(days: int | None, ytd: bool = False) -> float | None:
+            if ytd:
+                target = last_date.replace(month=1, day=1) - timedelta(days=1)
+            else:
+                target = last_date - timedelta(days=days)
+            # walk back to the last bar on/before the target date
+            candidates = [d for d in by_date if d <= target]
+            if not candidates:
+                return None
+            base = by_date[max(candidates)]
+            return round((float(last_close) / float(base) - 1) * 100, 2) if base else None
+
+        return {
+            "as_of": last_date.isoformat(),
+            "1D": change(1),
+            "5D": change(7),
+            "1M": change(30),
+            "3M": change(91),
+            "6M": change(182),
+            "YTD": change(None, ytd=True),
+            "1Y": change(365),
+            "3Y": change(365 * 3),
+            "5Y": change(365 * 5),
+        }
+
+    @staticmethod
+    def get_sector_context(instrument: Instrument) -> dict | None:
+        """Latest sector / industry averages (day change, P/E) for the company's classification."""
+        latest = SectorSnapshot.objects.filter(level="sector").order_by("-date").first()
+        if latest is None:
+            return None
+        sector = SectorSnapshot.objects.filter(
+            date=latest.date, level="sector", name=instrument.sector
+        ).first()
+        industry = SectorSnapshot.objects.filter(
+            date=latest.date, level="industry", name=instrument.industry
+        ).first()
+        return {
+            "date": latest.date.isoformat(),
+            "sector": SectorSnapshotSerializer(sector).data if sector else None,
+            "industry": SectorSnapshotSerializer(industry).data if industry else None,
+        }
+
     class Meta(InstrumentListSerializer.Meta):
         fields = [
             *InstrumentListSerializer.Meta.fields,
@@ -54,6 +121,9 @@ class InstrumentDetailSerializer(InstrumentListSerializer):
             "currency",
             "profile",
             "profile_synced_at",
+            "quote",
+            "performance",
+            "sector_context",
         ]
         read_only_fields = fields
 
@@ -173,4 +243,59 @@ class AnalystConsensusSerializer(serializers.ModelSerializer):
             "source",
             "retrieved_at",
         ]
+        read_only_fields = fields
+
+
+class InstrumentQuoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InstrumentQuote
+        fields = [
+            "price",
+            "change",
+            "change_pct",
+            "volume",
+            "day_low",
+            "day_high",
+            "year_low",
+            "year_high",
+            "price_avg_50",
+            "price_avg_200",
+            "open",
+            "previous_close",
+            "market_cap",
+            "quote_at",
+            "retrieved_at",
+        ]
+        read_only_fields = fields
+
+
+class TreasuryRateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TreasuryRate
+        fields = [
+            "date",
+            "month1",
+            "month3",
+            "month6",
+            "year1",
+            "year2",
+            "year5",
+            "year10",
+            "year20",
+            "year30",
+        ]
+        read_only_fields = fields
+
+
+class SectorSnapshotSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SectorSnapshot
+        fields = ["date", "exchange", "level", "name", "average_change", "pe"]
+        read_only_fields = fields
+
+
+class EconomicIndicatorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EconomicIndicator
+        fields = ["name", "date", "value"]
         read_only_fields = fields

@@ -304,6 +304,201 @@ class FMPClient:
     def splits(self, symbol: str) -> list[dict[str, Any]]:
         return list(self.get("/splits", {"symbol": symbol}))
 
+    # --- market hours ------------------------------------------------------------------
+
+    def all_exchange_market_hours(self) -> list[dict[str, Any]]:
+        """One row per exchange: ``exchange, name, openingHour, closingHour, timezone,
+        isMarketOpen``. ``openingHour``/``closingHour`` are the literal string ``CLOSED``
+        while the market is shut, so they are not a schedule."""
+        return list(self.get("/all-exchange-market-hours"))
+
+    def holidays_by_exchange(self, exchange: str, start: str, to: str) -> list[dict[str, Any]]:
+        return list(
+            self.get("/holidays-by-exchange", {"exchange": exchange, "from": start, "to": to})
+        )
+
+    # --- quotes ------------------------------------------------------------------------
+
+    def quote(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/quote", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def batch_quote(self, symbols: list[str]) -> list[dict[str, Any]]:
+        """Full quotes for up to ~100 symbols in one call (``timestamp`` = snapshot time)."""
+        return list(self.get("/batch-quote", {"symbols": ",".join(symbols)}))
+
+    def batch_quote_short(self, symbols: list[str]) -> list[dict[str, Any]]:
+        return list(self.get("/batch-quote-short", {"symbols": ",".join(symbols)}))
+
+    def stock_price_change(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/stock-price-change", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def price_history_light(self, symbol: str, start: str, end: str) -> list[dict[str, Any]]:
+        return list(
+            self.get("/historical-price-eod/light", {"symbol": symbol, "from": start, "to": end})
+        )
+
+    # --- rates & macro ---------------------------------------------------------------
+
+    def treasury_rates(self, start: str, end: str) -> list[dict[str, Any]]:
+        """Daily US treasury curve: ``date, month1 … year30`` (percent)."""
+        return list(self.get("/treasury-rates", {"from": start, "to": end}))
+
+    def economic_indicator(self, name: str, start: str, end: str) -> list[dict[str, Any]]:
+        """``name`` ∈ CPI, inflationRate, unemploymentRate, federalFunds, … → ``date, value``."""
+        return list(self.get("/economic-indicators", {"name": name, "from": start, "to": end}))
+
+    def market_risk_premium(self) -> list[dict[str, Any]]:
+        return list(self.get("/market-risk-premium"))
+
+    # --- sectors & industries --------------------------------------------------------
+
+    def sector_performance_snapshot(self, day: str, exchange: str = "NASDAQ") -> list[dict]:
+        return list(self.get("/sector-performance-snapshot", {"date": day, "exchange": exchange}))
+
+    def industry_performance_snapshot(self, day: str, exchange: str = "NASDAQ") -> list[dict]:
+        return list(self.get("/industry-performance-snapshot", {"date": day, "exchange": exchange}))
+
+    def sector_pe_snapshot(self, day: str, exchange: str = "NASDAQ") -> list[dict[str, Any]]:
+        return list(self.get("/sector-pe-snapshot", {"date": day, "exchange": exchange}))
+
+    def industry_pe_snapshot(self, day: str, exchange: str = "NASDAQ") -> list[dict[str, Any]]:
+        return list(self.get("/industry-pe-snapshot", {"date": day, "exchange": exchange}))
+
+    def historical_sector_performance(
+        self, sector: str, start: str, end: str, exchange: str = "NASDAQ"
+    ) -> list[dict[str, Any]]:
+        return list(
+            self.get(
+                "/historical-sector-performance",
+                {"sector": sector, "from": start, "to": end, "exchange": exchange},
+            )
+        )
+
+    def historical_sector_pe(
+        self, sector: str, start: str, end: str, exchange: str = "NASDAQ"
+    ) -> list[dict[str, Any]]:
+        return list(
+            self.get(
+                "/historical-sector-pe",
+                {"sector": sector, "from": start, "to": end, "exchange": exchange},
+            )
+        )
+
+    # --- universe hygiene ------------------------------------------------------------
+
+    def symbol_changes(self, limit: int = 200) -> list[dict[str, Any]]:
+        return list(self.get("/symbol-change", {"limit": limit}))
+
+    def delisted_companies(self, limit: int = 500) -> list[dict[str, Any]]:
+        return list(self.get("/delisted-companies", {"limit": limit}))
+
+    def sp500_constituents(self) -> list[dict[str, Any]]:
+        return list(self.get("/sp500-constituent"))
+
+    def historical_sp500_constituents(self) -> list[dict[str, Any]]:
+        return list(self.get("/historical-sp500-constituent"))
+
+    def etf_sector_weightings(self, symbol: str) -> list[dict[str, Any]]:
+        return list(self.get("/etf/sector-weightings", {"symbol": symbol}))
+
+    # --- market-wide calendars -------------------------------------------------------
+
+    def earnings_calendar(self, start: str, end: str) -> list[dict[str, Any]]:
+        return list(self.get("/earnings-calendar", {"from": start, "to": end}))
+
+    def dividends_calendar(self, start: str, end: str) -> list[dict[str, Any]]:
+        return list(self.get("/dividends-calendar", {"from": start, "to": end}))
+
+    def splits_calendar(self, start: str, end: str) -> list[dict[str, Any]]:
+        return list(self.get("/splits-calendar", {"from": start, "to": end}))
+
+    def sec_filings_8k(self, start: str, end: str, page: int = 0, limit: int = 1000) -> list:
+        return list(
+            self.get("/sec-filings-8k", {"from": start, "to": end, "page": page, "limit": limit})
+        )
+
+    def sec_filings_financials(
+        self, start: str, end: str, page: int = 0, limit: int = 1000
+    ) -> list[dict[str, Any]]:
+        return list(
+            self.get(
+                "/sec-filings-financials",
+                {"from": start, "to": end, "page": page, "limit": limit},
+            )
+        )
+
+    # --- company metrics (phase B) ---------------------------------------------------
+
+    def key_metrics_ttm(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/key-metrics-ttm", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def ratios_ttm(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/ratios-ttm", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def key_metrics(self, symbol: str, period: str = "quarter", limit: int = 40) -> list[dict]:
+        return list(self.get("/key-metrics", {"symbol": symbol, "period": period, "limit": limit}))
+
+    def ratios(self, symbol: str, period: str = "quarter", limit: int = 40) -> list[dict]:
+        return list(self.get("/ratios", {"symbol": symbol, "period": period, "limit": limit}))
+
+    def financial_scores(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/financial-scores", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def financial_growth(self, symbol: str, period: str = "quarter", limit: int = 40) -> list:
+        return list(
+            self.get("/financial-growth", {"symbol": symbol, "period": period, "limit": limit})
+        )
+
+    def revenue_product_segmentation(self, symbol: str) -> list[dict[str, Any]]:
+        return list(self.get("/revenue-product-segmentation", {"symbol": symbol}))
+
+    def revenue_geographic_segmentation(self, symbol: str) -> list[dict[str, Any]]:
+        return list(self.get("/revenue-geographic-segmentation", {"symbol": symbol}))
+
+    def insider_trades(self, symbol: str, page: int = 0, limit: int = 100) -> list[dict]:
+        return list(
+            self.get("/insider-trading/search", {"symbol": symbol, "page": page, "limit": limit})
+        )
+
+    def insider_statistics(self, symbol: str) -> list[dict[str, Any]]:
+        return list(self.get("/insider-trading/statistics", {"symbol": symbol}))
+
+    def stock_news(self, symbol: str, limit: int = 30) -> list[dict[str, Any]]:
+        return list(self.get("/news/stock", {"symbols": symbol, "limit": limit}))
+
+    def press_releases(self, symbol: str, limit: int = 30) -> list[dict[str, Any]]:
+        return list(self.get("/news/press-releases", {"symbols": symbol, "limit": limit}))
+
+    def stock_peers(self, symbol: str) -> list[dict[str, Any]]:
+        return list(self.get("/stock-peers", {"symbol": symbol}))
+
+    def discounted_cash_flow(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/discounted-cash-flow", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def ratings_snapshot(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/ratings-snapshot", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def shares_float(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/shares-float", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def employee_count(self, symbol: str) -> list[dict[str, Any]]:
+        return list(self.get("/employee-count", {"symbol": symbol}))
+
+    def sec_profile(self, symbol: str) -> dict[str, Any]:
+        rows = list(self.get("/sec-profile", {"symbol": symbol}))
+        return rows[0] if rows else {}
+
+    def acquisition_of_beneficial_ownership(self, symbol: str) -> list[dict[str, Any]]:
+        return list(self.get("/acquisition-of-beneficial-ownership", {"symbol": symbol}))
+
     def fetch_filing_html(self, url: str) -> str:
         """Download a filing document from SEC EDGAR (not FMP). SEC requires a UA header."""
         headers = {"User-Agent": "FinRadar research prototype (contact: admin@finradar.local)"}

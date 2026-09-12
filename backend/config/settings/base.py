@@ -167,6 +167,12 @@ CELERY_TASK_ROUTES = {
     "market.discover_filings": {"queue": "ingest"},
     "market.sync_calendar": {"queue": "ingest"},
     "market.download_filing": {"queue": "ingest"},
+    "market.sync_market_hours": {"queue": "default"},
+    "market.sync_exchange_holidays": {"queue": "ingest"},
+    "market.sync_quotes": {"queue": "ingest"},
+    "market.sync_macro": {"queue": "ingest"},
+    "market.sync_calendar_feeds": {"queue": "ingest"},
+    "market.universe_hygiene": {"queue": "ingest"},
     "analysis.generate_view_for_filing": {"queue": "ingest"},
     "analysis.backfill_views": {"queue": "ingest"},
 }
