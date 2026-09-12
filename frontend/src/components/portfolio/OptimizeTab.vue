@@ -130,6 +130,11 @@ async function onApplied(proposal: Proposal, plan: ApplyPlan) {
   await store.load(true)
   ui.operationSaved()
   ui.toast(t('optimize.toastTraded', { n: plan.operations.length }))
+  // The ledger moved: the sold positions are gone and the added ones are held, so the
+  // one-off choices are cleared and a fresh proposal is computed on the new portfolio.
+  dropTickers.value = []
+  ui.clearSelection()
+  await compute()
 }
 async function reject() {
   if (!current.value) return
