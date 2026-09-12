@@ -53,6 +53,7 @@ export const portfoliosApi = {
     api
       .get<{
         deposited: string
+        withdrawn: string
         dividends: string
         fees: string
         count_this_year: number

@@ -112,7 +112,9 @@
       "marketSensitivity": "market sensitivity",
       "realised": "realised",
       "expectedPreview": "Per the latest computed proposal (not accepted yet)",
-      "expectedRealised": "Annualised return of the portfolio over the last year"
+      "expectedRealised": "Annualised return of the portfolio over the last year",
+      "inPositions": "in positions",
+      "cash": "cash"
     },
     "chart": {
       "title": "Portfolio vs benchmark",
@@ -503,7 +505,12 @@
     "withdraw": "Withdraw cash",
     "depositHint": "Adds cash to the portfolio; positions do not change. The next proposal can deploy it.",
     "withdrawalHint": "Takes cash out of the portfolio; you cannot withdraw more than the cash available.",
-    "cashNow": "Cash now → after"
+    "cashNow": "Cash now → after",
+    "cashNowKpi": "Cash",
+    "investedKpi": "In positions",
+    "ofPortfolio": "{share} of the portfolio",
+    "withdrawnNote": "withdrawn {v}",
+    "feesNote": "fees {fees} · {n} operations this year"
   },
   "calendar": {
     "pretitle": "provider calendar data",

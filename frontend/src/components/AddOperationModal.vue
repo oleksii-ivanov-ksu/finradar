@@ -17,6 +17,12 @@ const { t } = useI18n()
 const error = ref<string | null>(null)
 const kinds: TransactionKind[] = ['buy', 'sell', 'dividend', 'deposit', 'withdrawal', 'fee']
 
+/** ``datetime-local`` wants local wall-clock digits; ISO gives UTC ones (off by the zone). */
+function localNow() {
+  const d = new Date()
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+  return d.toISOString().slice(0, 16)
+}
 function blank() {
   return {
     kind: 'buy' as TransactionKind,
@@ -25,7 +31,7 @@ function blank() {
     price: '',
     amount: '',
     fee: '0',
-    executed_at: new Date().toISOString().slice(0, 16),
+    executed_at: localNow(),
     note: '',
   }
 }

@@ -142,11 +142,13 @@ class TransactionSummaryView(APIView):
         year = timezone.now().year
         deposited = rows.filter(kind="deposit").aggregate(s=Sum("amount"))["s"] or Decimal("0")
         dividends = rows.filter(kind="dividend").aggregate(s=Sum("amount"))["s"] or Decimal("0")
+        withdrawn = rows.filter(kind="withdrawal").aggregate(s=Sum("amount"))["s"] or Decimal("0")
         fees = rows.aggregate(s=Sum("fee"))["s"] or Decimal("0")
         fee_rows = rows.filter(kind="fee").aggregate(s=Sum("amount"))["s"] or Decimal("0")
         return Response(
             {
                 "deposited": str(deposited),
+                "withdrawn": str(-withdrawn),
                 "dividends": str(dividends),
                 "fees": str(fees - fee_rows),
                 "count_this_year": rows.filter(executed_at__year=year).count(),

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconCashBanknote, IconCashBanknoteOff, IconPlus } from '@tabler/icons-vue'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
@@ -13,7 +13,7 @@ import StateBlock from '@/components/StateBlock.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { usePortfolioStore } from '@/stores/portfolio'
 import { useUiStore } from '@/stores/ui'
-import { fmtDate, fmtMoney, fmtNumber } from '@/utils/format'
+import { fmtDate, fmtMoney, fmtNumber, fmtPercent } from '@/utils/format'
 
 const store = usePortfolioStore()
 const ui = useUiStore()
@@ -28,15 +28,20 @@ const list = usePagedList<Transaction>(
   (offset, limit) => portfoliosApi.transactions(store.selected!.id, limit, offset),
   50,
 )
-const summary = ref<{ deposited: number; dividends: number; fees: number; count: number } | null>(
-  null,
-)
+const summary = ref<{
+  deposited: number
+  withdrawn: number
+  dividends: number
+  fees: number
+  count: number
+} | null>(null)
 async function loadSummary() {
   if (!store.selected) return
   try {
     const s = await portfoliosApi.transactionSummary(store.selected.id)
     summary.value = {
       deposited: Number(s.deposited),
+      withdrawn: Number(s.withdrawn ?? 0),
       dividends: Number(s.dividends),
       fees: Number(s.fees),
       count: s.count_this_year,
@@ -47,7 +52,7 @@ async function loadSummary() {
 }
 async function reload() {
   if (!store.selected) return
-  await Promise.all([list.reset(), loadSummary()])
+  await Promise.all([list.reset(), loadSummary(), store.loadValuation(true)])
 }
 onMounted(async () => {
   await store.load()
@@ -55,6 +60,10 @@ onMounted(async () => {
   if (route.query.buy) ui.openOperation({ kind: 'buy', ticker: String(route.query.buy) })
 })
 watch(() => [store.selected?.id, ui.operationsVersion], reload)
+const total = computed(() => Number(store.valuation?.total_value ?? 0))
+const cash = computed(() => Number(store.valuation?.cash ?? store.selected?.cash ?? 0))
+const invested = computed(() => Number(store.valuation?.market_value ?? 0))
+const share = (x: number) => (total.value > 0 ? fmtPercent((x / total.value) * 100, 1) : '—')
 const kindCls: Record<TransactionKind, string> = {
   buy: 'b-azure',
   sell: 'b-orange',
@@ -97,17 +106,36 @@ const kindCls: Record<TransactionKind, string> = {
       </button>
     </template>
   </PageHeader>
-  <div class="grid g-4" style="margin-bottom: 16px">
-    <KpiCard :label="t('operations.deposited')" :value="fmtMoney(summary?.deposited)" />
+  <div class="grid g-4" style="margin-bottom: 12px">
+    <KpiCard
+      :label="t('operations.cashNowKpi')"
+      :value="fmtMoney(store.valuation ? cash : null)"
+      :note="t('operations.ofPortfolio', { share: share(cash) })"
+    />
+    <KpiCard
+      :label="t('operations.investedKpi')"
+      :value="fmtMoney(store.valuation ? invested : null)"
+      :note="t('operations.ofPortfolio', { share: share(invested) })"
+    />
+    <KpiCard
+      :label="t('operations.deposited')"
+      :value="fmtMoney(summary?.deposited)"
+      :note="
+        summary?.withdrawn
+          ? t('operations.withdrawnNote', { v: fmtMoney(summary.withdrawn) })
+          : undefined
+      "
+    />
     <KpiCard
       :label="t('operations.dividends')"
       :value="fmtMoney(summary?.dividends)"
       value-class="up"
-    />
-    <KpiCard :label="t('operations.fees')" :value="fmtMoney(summary?.fees)" />
-    <KpiCard
-      :label="t('operations.perYear')"
-      :value="summary ? String(summary.count) : fmtNumber(null)"
+      :note="
+        t('operations.feesNote', {
+          fees: fmtMoney(summary?.fees),
+          n: summary ? String(summary.count) : fmtNumber(null),
+        })
+      "
     />
   </div>
   <div class="card">

@@ -244,10 +244,32 @@ const sectorBarOptions = computed(() => ({
   tooltip: { y: { formatter: (v: number) => fmtPercent(v, 2, true) } },
   grid: { borderColor: '#eef1f5' },
 }))
-const donutSeries = computed(() => sectors.value.map(([, w]) => Math.round(w * 10) / 10))
+/** Structure of the whole portfolio: sectors plus the cash slice. */
+const cashShare = computed(() =>
+  v.value && Number(v.value.total_value)
+    ? (Number(v.value.cash) / Number(v.value.total_value)) * 100
+    : 0,
+)
+const donutSeries = computed(() => [
+  ...sectors.value.map(([, w]) => Math.round(w * 10) / 10),
+  ...(cashShare.value >= 0.05 ? [Math.round(cashShare.value * 10) / 10] : []),
+])
 const donutOptions = computed(() => ({
-  labels: sectors.value.map(([s]) => s),
-  colors: ['#206bc4', '#4299e1', '#0ca678', '#f59f00', '#ae3ec9', '#667382', '#f76707', '#2fb344'],
+  labels: [
+    ...sectors.value.map(([s]) => s),
+    ...(cashShare.value >= 0.05 ? [t('portfolio.kpi.cash')] : []),
+  ],
+  colors: [
+    '#206bc4',
+    '#4299e1',
+    '#0ca678',
+    '#f59f00',
+    '#ae3ec9',
+    '#667382',
+    '#f76707',
+    '#2fb344',
+    '#b0b8c4',
+  ],
   legend: { position: 'bottom', fontSize: '12px' },
   plotOptions: { pie: { donut: { size: '72%' } } },
   stroke: { width: 2, colors: ['#fff'] },
@@ -269,8 +291,13 @@ const donutOptions = computed(() => ({
     >
       <template #note
         ><span v-if="v"
-          >{{ t('portfolio.kpi.invested') }} {{ fmtMoney(Number(v.invested)) }} ·
-          {{ t('portfolio.kpi.pnl') }}
+          >{{ t('portfolio.kpi.inPositions') }} {{ fmtMoney(Number(v.market_value)) }} ·
+          {{ t('portfolio.kpi.cash') }} {{ fmtMoney(Number(v.cash)) }} ({{
+            fmtPercent(
+              Number(v.total_value) ? (Number(v.cash) / Number(v.total_value)) * 100 : null,
+              1,
+            )
+          }}) · {{ t('portfolio.kpi.pnl') }}
           <b :class="cls(Number(v.pnl))"
             >{{ Number(v.pnl) >= 0 ? '+' : '' }}{{ fmtMoney(Number(v.pnl)) }} ({{
               fmtPercent(v.pnl_pct, 1, true)
@@ -525,7 +552,7 @@ const donutOptions = computed(() => ({
       <div class="card-b">
         <div class="chart-box">
           <ApexChart
-            v-if="sectors.length"
+            v-if="donutSeries.length"
             type="donut"
             :series="donutSeries"
             :options="donutOptions"
