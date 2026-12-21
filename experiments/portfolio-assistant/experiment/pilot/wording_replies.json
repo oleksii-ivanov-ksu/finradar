@@ -1,0 +1,42 @@
+{
+  "mysubs/claudecode/claude-sonnet-5-5": {
+    "M005": "If the required cash reserve dropped from 5% to 2% of the whole portfolio, what percentage of the portfolio would EOG Resources and cash each end up at?",
+    "M007": "Say I set the trust level for what DTE Energy's report says to 'low' (instead of medium or high). What share of the whole portfolio would DTE Energy and EOG Resources each be then?",
+    "M015": "What if the 10-K and 10-Q filings influenced the weights twice as much as they do now? What percentage of the whole portfolio would Expeditors International and Albemarle Corporation each be?",
+    "M023": "Let's say we ignore what CMS Energy's report says but keep the company in the portfolio, and the required cash reserve goes from 0% to 30% of the whole portfolio. What percent of the portfolio would CMS Energy and cash each be?",
+    "M025": "If the limit for a single industry sector went from 50% down to 15% of the whole portfolio, what percentage would CoStar Group and cash each make up?",
+    "M032": "Suppose we ignore whatever Allstate's report says but still hold the company. What percentage of the whole portfolio would Allstate and Devon Energy each be?",
+    "M039": "What if Caterpillar Inc.'s report were ignored (company stays in the portfolio) and the required cash reserve rose from 20% to 40% of the whole portfolio? What percentage of the portfolio would Caterpillar Inc. and cash each be?",
+    "M041": "If I lower the single-sector limit from 30% to 20% of the whole portfolio, what percentage of the portfolio would American Express and cash each end up being?",
+    "M048": "If the trust in what Sherwin-Williams's report says were set to exactly 'low', what percent of the whole portfolio would Sherwin-Williams and American International Group each be?",
+    "M056": "Say Brown & Brown's report gets ignored but we keep the company in the portfolio. What percentage of the whole portfolio would Brown & Brown and Netflix each be?",
+    "M058": "What happens if the single-sector limit goes up from 40% to 60% of the whole portfolio? I'd like to know what percentage of the portfolio Netflix and cash would each be.",
+    "M066": "If the 10-K and 10-Q filings only had half as much influence on the weights as they do now, what percentage of the whole portfolio would A. O. Smith and LKQ Corporation each be?",
+    "M073": "If I raised the required cash reserve from 5% to 10% of the whole portfolio, what percentage would Edwards Lifesciences and cash each be?",
+    "M075": "Let's say I set the trust in what Dover Corporation's report says to exactly 'high'. What percent of the whole portfolio would Dover Corporation and Edwards Lifesciences each be?",
+    "M082": "What if the companies' 10-K and 10-Q filings had no influence at all on the weights? What percentage of the whole portfolio would Align Technology and Monolithic Power Systems each be?",
+    "M089": "Suppose we ignore what 3M's report says but keep the company in the portfolio, and the single-company limit goes from 20% to 30% of the whole portfolio. What percentage of the portfolio would 3M and GE Aerospace each be?",
+    "M091": "If the limit for a single industry sector moved from 50% to 45% of the whole portfolio, what percentage would GE Aerospace and cash each make up?",
+    "M098": "If we ignore what Bristol Myers Squibb's report says but keep the company in the portfolio, what percentage of the whole portfolio would Bristol Myers Squibb and Amazon each be?"
+  },
+  "mysubs/codex/gpt-6.1-terra": {
+    "M006": "If the required cash reserve changes from 5% to 15% of the whole portfolio and the limit for a single industry sector changes from 40% to 20% of the whole portfolio, what percentage of the whole portfolio would be in AES Corporation and what percentage in cash?",
+    "M014": "If we ignore what Erie Indemnity's report says but keep the company in the portfolio, what percentage of the whole portfolio would be in Erie Indemnity and what percentage in Albemarle Corporation?",
+    "M016": "What percentage of the whole portfolio would be in Albemarle Corporation and what percentage in Domino's if the limit for a single company changes from 15% to 12% of the whole portfolio?",
+    "M024": "Say trust in what Dominion Energy's report says is set to exactly high, on the low, medium, high scale. What percentage of the whole portfolio would be in Dominion Energy and what percentage in cash?",
+    "M031": "If the required cash reserve changes from 10% to 8% of the whole portfolio, what percentage of the whole portfolio would be in Ameriprise Financial and what percentage in cash?",
+    "M033": "How much of the whole portfolio, in percentage terms, would be in Booking Holdings and in Ameriprise Financial if the limit for a single company changes from 10% to 18% of the whole portfolio?",
+    "M040": "If the companies' 10-K and 10-Q reports have no influence at all on the weights, what percentage of the whole portfolio would be in Aflac and what percentage in cash?",
+    "M047": "Suppose the required cash reserve changes from 5% to 25% of the whole portfolio. What percentage of the whole portfolio would be in American International Group and what percentage in cash?",
+    "M049": "If the limit for a single company changes from 20% to 10% of the whole portfolio, what percentage of the whole portfolio would be in American International Group and what percentage in cash?",
+    "M057": "What percentage of the whole portfolio would be in Netflix and what percentage in Crown Castle if the companies' 10-K and 10-Q reports influence the weights only half as much as they do now?",
+    "M065": "If we ignore what Boston Scientific's report says but keep the company in the portfolio, what percentage of the whole portfolio would be in Boston Scientific and what percentage in Amphenol?",
+    "M067": "What would Abbott Laboratories and Boston Scientific each be as a percentage of the whole portfolio if the limit for a single industry sector changes from 35% to 15% of the whole portfolio?",
+    "M074": "If we ignore what Tyler Technologies' report says but keep the company in the portfolio, and the limit for a single company changes from 25% to 20% of the whole portfolio, what percentage of the whole portfolio would be in Tyler Technologies and what percentage in CBRE Group?",
+    "M081": "Say we ignore what Stryker Corporation's report says but keep the company in the portfolio. What percentage of the whole portfolio would be in Stryker Corporation and what percentage in Capital One?",
+    "M083": "If the limit for a single company changes from 15% to 6% of the whole portfolio, what percentage of the whole portfolio would be in Monolithic Power Systems and what percentage in cash?",
+    "M090": "If trust in what 3M's report says is set to exactly low on the low, medium, high scale, what percentage of the whole portfolio would be in 3M and what percentage in Marriott International?",
+    "M097": "What percentage of the whole portfolio would be in Amazon and what percentage in cash if the required cash reserve changes from 20% to 30% of the whole portfolio?",
+    "M099": "If the limit for a single company changes from 25% to 12% of the whole portfolio, what percentage of the whole portfolio would be in Amazon and what percentage in Bristol Myers Squibb?"
+  }
+}

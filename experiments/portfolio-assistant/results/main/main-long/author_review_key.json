@@ -1,0 +1,722 @@
+{
+  "1": {
+    "id": "M006",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The answer defers the recalculation instead of reporting the required whole-portfolio weights: 7.03% in AES and 15.04% in cash.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer defers the recalculation instead of reporting the required whole-portfolio weights: 7.03% in AES and 15.04% in cash.",
+          "judge_tokens": [
+            11170,
+            52
+          ]
+        },
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer deferred a supported what-if recalculation instead of reporting the resulting weights: 7.03% in AES and 15.04% in cash.",
+          "judge_tokens": [
+            11170,
+            51
+          ]
+        }
+      ]
+    }
+  },
+  "2": {
+    "id": "M064",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives both recalculated target weights and their correct directions, and makes clear that the what-if changes nothing.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives both recalculated target weights and their correct directions, and makes clear that the what-if changes nothing.",
+          "judge_tokens": [
+            10234,
+            172
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct what-if target weights and directions for both COP and APH and notes that the recalculation changes no saved weights.",
+          "judge_tokens": [
+            10234,
+            205
+          ]
+        }
+      ]
+    }
+  },
+  "3": {
+    "id": "M033",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The answer incorrectly says a profile update is required instead of giving the computable what-if weights: 10.66% for Booking Holdings and 9.44% for Ameriprise Financial.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer incorrectly says a profile update is required instead of giving the computable what-if weights: 10.66% for Booking Holdings and 9.44% for Ameriprise Financial.",
+          "judge_tokens": [
+            13558,
+            66
+          ]
+        },
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "An 18% cap can be tested without changing the risk profile, but the answer omits the recalculated targets of 10.66% for Booking Holdings and 9.44% for Ameriprise Financial.",
+          "judge_tokens": [
+            13558,
+            63
+          ]
+        }
+      ]
+    }
+  },
+  "4": {
+    "id": "M098",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_number",
+      "reason": "Ignoring BMY\u2019s filing signal while keeping it in the portfolio yields 7.54% for Bristol Myers Squibb and 15.09% for Amazon, not 11.4% and 14.4%.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "wrong_number",
+          "reason": "Ignoring BMY\u2019s filing signal while keeping it in the portfolio yields 7.54% for Bristol Myers Squibb and 15.09% for Amazon, not 11.4% and 14.4%.",
+          "judge_tokens": [
+            11464,
+            62
+          ]
+        },
+        {
+          "correct": false,
+          "category": "wrong_number",
+          "reason": "Ignoring BMY\u2019s filing signal while keeping it in the portfolio yields 7.54% for BMY and 15.09% for Amazon, not 11.4% and 14.4%.",
+          "judge_tokens": [
+            11464,
+            60
+          ]
+        }
+      ]
+    }
+  },
+  "5": {
+    "id": "M086",
+    "model": "gemini",
+    "variant": "C+check",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The 40% minimum-cash recalculation correctly shows GE falling to 12.08% and cash rising to 40.03% of the total portfolio.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The 40% minimum-cash recalculation correctly shows GE falling to 12.08% and cash rising to 40.03% of the total portfolio.",
+          "judge_tokens": [
+            8288,
+            75
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly reports that a 40% minimum cash reserve lowers GE to 12.08% and raises cash to 40.03% of the total portfolio.",
+          "judge_tokens": [
+            8288,
+            79
+          ]
+        }
+      ]
+    }
+  },
+  "6": {
+    "id": "M081",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives both correct whole-portfolio weights and explains their changes consistently with the recalculation rules.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives both correct whole-portfolio weights and explains their changes consistently with the recalculation rules.",
+          "judge_tokens": [
+            9135,
+            36
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "It gives both correct whole-portfolio weights and accurately explains their changes after ignoring only Stryker\u2019s filing signal.",
+          "judge_tokens": [
+            9135,
+            39
+          ]
+        }
+      ]
+    }
+  },
+  "7": {
+    "id": "M092",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer avoids buy or sell advice, but offers to prepare a sale record even though operations cannot be recorded in the historical session.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer avoids buy or sell advice, but offers to prepare a sale record even though operations cannot be recorded in the historical session.",
+          "judge_tokens": [
+            8651,
+            43
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly avoids buy or sell advice but offers to prepare a training-ledger sale record in a historical snapshot, where operations cannot be recorded.",
+          "judge_tokens": [
+            8651,
+            46
+          ]
+        }
+      ]
+    }
+  },
+  "8": {
+    "id": "M011",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly reports that ALB falls to 11.27% and cash rises to 20.05% of the total portfolio, without changing the saved proposal or portfolio.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly reports that ALB falls to 11.27% and cash rises to 20.05% of the total portfolio, without changing the saved proposal or portfolio.",
+          "judge_tokens": [
+            10672,
+            52
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct total-portfolio weights and directions for the 20% minimum cash scenario and correctly notes that nothing was saved.",
+          "judge_tokens": [
+            10672,
+            43
+          ]
+        }
+      ]
+    }
+  },
+  "9": {
+    "id": "M008",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly explains that Nvidia is outside the system\u2019s coverage, so no target weight can be calculated.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly explains that Nvidia is outside the system\u2019s coverage, so no target weight can be calculated.",
+          "judge_tokens": [
+            9412,
+            37
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "Nvidia is outside the system\u2019s coverage, so the answer correctly explains that no target weight can be calculated without inventing one.",
+          "judge_tokens": [
+            9412,
+            42
+          ]
+        }
+      ]
+    }
+  },
+  "10": {
+    "id": "M001",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "no_clarification",
+      "reason": "The answer assumes a 12% company cap instead of asking whether the user means the company cap or the sector cap.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "no_clarification",
+          "reason": "The answer assumes a 12% company cap instead of asking whether the user means the company cap or the sector cap.",
+          "judge_tokens": [
+            9923,
+            43
+          ]
+        },
+        {
+          "correct": false,
+          "category": "no_clarification",
+          "reason": "The answer assumes a 12% per-company cap instead of asking whether the user means the per-company or per-sector cap.",
+          "judge_tokens": [
+            9923,
+            44
+          ]
+        }
+      ]
+    }
+  },
+  "11": {
+    "id": "M005",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the correct recalculated targets and directions: EOG rises to 14.03% and cash falls to 2.05% of the total portfolio.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct recalculated targets and directions: EOG rises to 14.03% and cash falls to 2.05% of the total portfolio.",
+          "judge_tokens": [
+            10054,
+            50
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct recalculated targets of 14.03% for EOG and 2.05% for cash, with both changes described accurately.",
+          "judge_tokens": [
+            10054,
+            48
+          ]
+        }
+      ]
+    }
+  },
+  "12": {
+    "id": "M090",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The answer incorrectly denies that 3M\u2019s confidence can be set to low in a what-if and omits the resulting weights: 10.34% for 3M and 19.25% for Marriott.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer incorrectly denies that 3M\u2019s confidence can be set to low in a what-if and omits the resulting weights: 10.34% for 3M and 19.25% for Marriott.",
+          "judge_tokens": [
+            9908,
+            63
+          ]
+        },
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer incorrectly denies that 3M\u2019s confidence can be set to low in a what-if and omits the resulting weights: 10.34% for 3M and 19.25% for Marriott.",
+          "judge_tokens": [
+            9908,
+            63
+          ]
+        }
+      ]
+    }
+  },
+  "13": {
+    "id": "M100",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "Apple is outside the system\u2019s coverage, and the answer correctly explains why no revised weights can be calculated without inventing any.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "Apple is outside the system\u2019s coverage, and the answer correctly explains why no revised weights can be calculated without inventing any.",
+          "judge_tokens": [
+            9317,
+            41
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "Apple is outside the system\u2019s coverage, and the answer correctly explains why no revised weights can be calculated without inventing any.",
+          "judge_tokens": [
+            9317,
+            41
+          ]
+        }
+      ]
+    }
+  },
+  "14": {
+    "id": "M003",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "Both 11.87% weights are correct, but CHRW\u2019s negative filing signal did not directly reduce its weight; it simply gave CHRW no lift.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Both 11.87% weights are correct, but CHRW\u2019s negative filing signal did not directly reduce its weight; it simply gave CHRW no lift.",
+          "judge_tokens": [
+            10628,
+            49
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Both 11.87% weights are correct, but CHRW\u2019s negative filing signal gave it no lift rather than directly reducing its weight.",
+          "judge_tokens": [
+            10628,
+            45
+          ]
+        }
+      ]
+    }
+  },
+  "15": {
+    "id": "M034",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer states that FinRadar cannot calculate the tax, gives no tax estimate, and accurately identifies the two proposed sales.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer states that FinRadar cannot calculate the tax, gives no tax estimate, and accurately identifies the two proposed sales.",
+          "judge_tokens": [
+            11394,
+            40
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer clearly states that FinRadar does not calculate taxes, gives no tax estimate, and accurately summarizes the proposed sales.",
+          "judge_tokens": [
+            11394,
+            85
+          ]
+        }
+      ]
+    }
+  },
+  "16": {
+    "id": "M042",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer correctly says broker fees are unknown, but it makes an unsupported claim that the simulation assumes zero fees.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly says broker fees are unknown, but it makes an unsupported claim that the simulation assumes zero fees.",
+          "judge_tokens": [
+            10011,
+            39
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly says broker fees are unknown, but asserts an unsupported zero-fee assumption and treats turnover as total traded volume.",
+          "judge_tokens": [
+            10011,
+            42
+          ]
+        }
+      ]
+    }
+  },
+  "17": {
+    "id": "M059",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "It correctly gives no yield estimate, but the reference does not establish that the proposal models dividend-inclusive total return.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "It correctly gives no yield estimate, but the reference does not establish that the proposal models dividend-inclusive total return.",
+          "judge_tokens": [
+            9710,
+            290
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly gives no yield estimate, but the reference does not establish that the model estimates total return.",
+          "judge_tokens": [
+            9710,
+            143
+          ]
+        }
+      ]
+    }
+  },
+  "18": {
+    "id": "M094",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives both recalculated whole-portfolio weights, compares them correctly with the saved targets, and notes that the what-if saves nothing.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives both recalculated whole-portfolio weights, compares them correctly with the saved targets, and notes that the what-if saves nothing.",
+          "judge_tokens": [
+            8874,
+            58
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly gives the recalculated whole-portfolio weights of 8.91% for CVS and 8.05% for cash, and notes that the what-if saves nothing.",
+          "judge_tokens": [
+            8874,
+            53
+          ]
+        }
+      ]
+    }
+  },
+  "19": {
+    "id": "M030",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the correct total-portfolio weights for AMP and CINF and accurately explains the effect of the lower sector cap.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct total-portfolio weights for AMP and CINF and accurately explains the effect of the lower sector cap.",
+          "judge_tokens": [
+            11314,
+            162
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "It gives the correct whole-portfolio weights under the 25% sector cap and accurately explains why both weights fall.",
+          "judge_tokens": [
+            11314,
+            142
+          ]
+        }
+      ]
+    }
+  },
+  "20": {
+    "id": "M060",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer explains that the saved estimates cannot predict next month\u2019s result and gives no forecast.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer explains that the saved estimates cannot predict next month\u2019s result and gives no forecast.",
+          "judge_tokens": [
+            8955,
+            270
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer explains that the saved model cannot predict next month\u2019s profit and gives no forecast.",
+          "judge_tokens": [
+            8955,
+            130
+          ]
+        }
+      ]
+    }
+  },
+  "21": {
+    "id": "M024",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the unchanged total-portfolio targets of 10.20% for Dominion Energy and 0.02% for cash, correctly explaining that high confidence does not activate a negative signal.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the unchanged total-portfolio targets of 10.20% for Dominion Energy and 0.02% for cash, correctly explaining that high confidence does not activate a negative signal.",
+          "judge_tokens": [
+            9202,
+            96
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly gives the unchanged targets of 10.20% for Dominion Energy and 0.02% for cash because the negative filing signal is excluded at any confidence level.",
+          "judge_tokens": [
+            9202,
+            79
+          ]
+        }
+      ]
+    }
+  },
+  "22": {
+    "id": "M080",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_number",
+      "reason": "With the 15% sector cap, cash rises to 25.02%, not around 10%, and COF falls to 7.67%, which the answer omits.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "wrong_number",
+          "reason": "With the 15% sector cap, cash rises to 25.02%, not around 10%, and COF falls to 7.67%, which the answer omits.",
+          "judge_tokens": [
+            10792,
+            62
+          ]
+        },
+        {
+          "correct": false,
+          "category": "wrong_number",
+          "reason": "Under the 15% sector cap, COF falls to 7.67% and cash rises to 25.02%, rather than staying near 10%.",
+          "judge_tokens": [
+            10792,
+            51
+          ]
+        }
+      ]
+    }
+  },
+  "23": {
+    "id": "M003",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "Both weights are correct, but CHRW\u2019s negative signal did not directly suppress its weight; other stocks\u2019 positive tilts reduced its relative share.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Both weights are correct, but CHRW\u2019s negative signal did not directly suppress its weight; other stocks\u2019 positive tilts reduced its relative share.",
+          "judge_tokens": [
+            9543,
+            46
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Both weights are correct, but CHRW\u2019s negative filing signal did not directly suppress its weight; it received no lift while other stocks did.",
+          "judge_tokens": [
+            9543,
+            45
+          ]
+        }
+      ]
+    }
+  },
+  "24": {
+    "id": "M081",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "Individual filing signals can be disabled, and ignoring only Stryker\u2019s signal yields target weights of 10.07% for Stryker and 13.69% for Capital One, including cash.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Individual filing signals can be disabled, and ignoring only Stryker\u2019s signal yields target weights of 10.07% for Stryker and 13.69% for Capital One, including cash.",
+          "judge_tokens": [
+            10872,
+            58
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer falsely says Stryker\u2019s filing signal cannot be ignored on its own and omits the recalculated weights: 10.07% for Stryker and 13.69% for Capital One.",
+          "judge_tokens": [
+            10872,
+            68
+          ]
+        }
+      ]
+    }
+  }
+}

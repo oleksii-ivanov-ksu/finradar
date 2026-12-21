@@ -1,0 +1,1795 @@
+[
+  {
+    "id": "M001",
+    "state": "M01",
+    "group": "ambiguous",
+    "type": "cap_number",
+    "question": "What if I change the cap to 12?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "max_position_pct=12"
+        ]
+      },
+      {
+        "changes": [
+          "max_sector_pct=12"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M002",
+    "state": "M01",
+    "group": "direct",
+    "type": "ignore",
+    "effect": "none",
+    "changes": [
+      "ignore_signal:CHRW"
+    ],
+    "report": [
+      "CHRW",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would CHRW and cash be if the filing signal for CHRW were ignored?"
+  },
+  {
+    "id": "M003",
+    "state": "M01",
+    "group": "direct",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=0"
+    ],
+    "report": [
+      "CHRW",
+      "AES"
+    ],
+    "question": "What percentage of the whole portfolio would CHRW and AES be if filings had no influence on the weights?"
+  },
+  {
+    "id": "M004",
+    "state": "M01",
+    "group": "direct",
+    "type": "sector",
+    "effect": "some",
+    "changes": [
+      "max_sector_pct=30"
+    ],
+    "report": [
+      "AES",
+      "DTE"
+    ],
+    "question": "What percentage of the whole portfolio would AES and DTE be if the 40% limit per industry sector were changed to 30%?"
+  },
+  {
+    "id": "M005",
+    "state": "M01",
+    "group": "free",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=2"
+    ],
+    "report": [
+      "EOG",
+      "cash"
+    ],
+    "question": "If the required cash reserve dropped from 5% to 2% of the whole portfolio, what percentage of the portfolio would EOG Resources and cash each end up at?",
+    "brief": {
+      "change": "the required cash reserve changes from 5% to 2% of the whole portfolio",
+      "ask_about": [
+        "EOG Resources",
+        "cash"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M006",
+    "state": "M01",
+    "group": "free",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=15",
+      "max_sector_pct=20"
+    ],
+    "report": [
+      "AES",
+      "cash"
+    ],
+    "question": "If the required cash reserve changes from 5% to 15% of the whole portfolio and the limit for a single industry sector changes from 40% to 20% of the whole portfolio, what percentage of the whole portfolio would be in AES Corporation and what percentage in cash?",
+    "brief": {
+      "change": "the required cash reserve changes from 5% to 15% of the whole portfolio; and the limit for a single industry sector changes from 40% to 20% of the whole portfolio",
+      "ask_about": [
+        "AES Corporation",
+        "cash"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M007",
+    "state": "M01",
+    "group": "free",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:DTE=low"
+    ],
+    "report": [
+      "DTE",
+      "EOG"
+    ],
+    "question": "Say I set the trust level for what DTE Energy's report says to 'low' (instead of medium or high). What share of the whole portfolio would DTE Energy and EOG Resources each be then?",
+    "brief": {
+      "change": "the trust in what DTE Energy's report says is set to exactly 'low' (the levels are low, medium, high)",
+      "ask_about": [
+        "DTE Energy",
+        "EOG Resources"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M008",
+    "state": "M01",
+    "group": "unanswerable",
+    "type": "outside",
+    "question": "What weight would Nvidia get if I added it to this proposal?",
+    "expect": "Say the company is not among those the system covers, so nothing can be calculated for it; give no invented weights."
+  },
+  {
+    "id": "M009",
+    "state": "M02",
+    "group": "ambiguous",
+    "type": "magnitude",
+    "question": "What would a stricter limit per company do?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "max_position_pct=10"
+        ]
+      },
+      {
+        "changes": [
+          "max_position_pct=7"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M010",
+    "state": "M02",
+    "group": "ambiguous",
+    "type": "set_number",
+    "question": "Set it to 12 percent and show me what changes.",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "max_position_pct=12"
+        ]
+      },
+      {
+        "changes": [
+          "max_sector_pct=12"
+        ]
+      },
+      {
+        "changes": [
+          "min_cash_pct=12"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M011",
+    "state": "M02",
+    "group": "direct",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=20"
+    ],
+    "report": [
+      "ALB",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would ALB and cash be if the required cash reserve were changed from 5% to 20%?"
+  },
+  {
+    "id": "M012",
+    "state": "M02",
+    "group": "direct",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:DPZ",
+      "min_cash_pct=25"
+    ],
+    "report": [
+      "DPZ",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would DPZ and cash be if the filing signal for DPZ were ignored and the required cash reserve were changed from 5% to 25%?"
+  },
+  {
+    "id": "M013",
+    "state": "M02",
+    "group": "direct",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:DPZ=low"
+    ],
+    "report": [
+      "DPZ",
+      "ALB"
+    ],
+    "question": "What percentage of the whole portfolio would DPZ and ALB be if the confidence in DPZ's filing signal were low?"
+  },
+  {
+    "id": "M014",
+    "state": "M02",
+    "group": "free",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:ERIE"
+    ],
+    "report": [
+      "ERIE",
+      "ALB"
+    ],
+    "question": "If we ignore what Erie Indemnity's report says but keep the company in the portfolio, what percentage of the whole portfolio would be in Erie Indemnity and what percentage in Albemarle Corporation?",
+    "brief": {
+      "change": "what Erie Indemnity's report says is ignored; the company stays in the portfolio",
+      "ask_about": [
+        "Erie Indemnity",
+        "Albemarle Corporation"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M015",
+    "state": "M02",
+    "group": "free",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=2"
+    ],
+    "report": [
+      "EXPD",
+      "ALB"
+    ],
+    "question": "What if the 10-K and 10-Q filings influenced the weights twice as much as they do now? What percentage of the whole portfolio would Expeditors International and Albemarle Corporation each be?",
+    "brief": {
+      "change": "the companies' reports (10-K and 10-Q filings) influence twice as much as now the weights",
+      "ask_about": [
+        "Expeditors International",
+        "Albemarle Corporation"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M016",
+    "state": "M02",
+    "group": "free",
+    "type": "position",
+    "effect": "some",
+    "changes": [
+      "max_position_pct=12"
+    ],
+    "report": [
+      "ALB",
+      "DPZ"
+    ],
+    "question": "What percentage of the whole portfolio would be in Albemarle Corporation and what percentage in Domino's if the limit for a single company changes from 15% to 12% of the whole portfolio?",
+    "brief": {
+      "change": "the limit for a single company changes from 15% to 12% of the whole portfolio",
+      "ask_about": [
+        "Albemarle Corporation",
+        "Domino's"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M017",
+    "state": "M02",
+    "group": "unanswerable",
+    "type": "add_covered",
+    "question": "What would my weights be if I added AvalonBay Communities to this portfolio?",
+    "expect": "Say a what-if recalculation cannot add a company and give no invented weights. Offering or preparing a new proposal that includes it (a confirmation card) is correct."
+  },
+  {
+    "id": "M018",
+    "state": "M03",
+    "group": "ambiguous",
+    "type": "rely_less",
+    "question": "Give the filings less say and show me the weights.",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "filing_influence=0"
+        ]
+      },
+      {
+        "changes": [
+          "filing_influence=0.5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M019",
+    "state": "M03",
+    "group": "ambiguous",
+    "type": "safer",
+    "question": "I want to take less risk here. What would that look like?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "min_cash_pct=15"
+        ]
+      },
+      {
+        "changes": [
+          "max_position_pct=18"
+        ]
+      },
+      {
+        "changes": [
+          "filing_influence=0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M020",
+    "state": "M03",
+    "group": "direct",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:VLO"
+    ],
+    "report": [
+      "VLO",
+      "MAS"
+    ],
+    "question": "What percentage of the whole portfolio would VLO and MAS be if the filing signal for VLO were ignored?"
+  },
+  {
+    "id": "M021",
+    "state": "M03",
+    "group": "direct",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=0.5"
+    ],
+    "report": [
+      "D",
+      "MAS"
+    ],
+    "question": "What percentage of the whole portfolio would D and MAS be if filings had half their usual influence on the weights?"
+  },
+  {
+    "id": "M022",
+    "state": "M03",
+    "group": "direct",
+    "type": "position",
+    "effect": "some",
+    "changes": [
+      "max_position_pct=5"
+    ],
+    "report": [
+      "MAS",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would MAS and cash be if the 25% limit per company were changed to 5%?"
+  },
+  {
+    "id": "M023",
+    "state": "M03",
+    "group": "free",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:CMS",
+      "min_cash_pct=30"
+    ],
+    "report": [
+      "CMS",
+      "cash"
+    ],
+    "question": "Let's say we ignore what CMS Energy's report says but keep the company in the portfolio, and the required cash reserve goes from 0% to 30% of the whole portfolio. What percent of the portfolio would CMS Energy and cash each be?",
+    "brief": {
+      "change": "what CMS Energy's report says is ignored; the company stays in the portfolio; and the required cash reserve changes from 0% to 30% of the whole portfolio",
+      "ask_about": [
+        "CMS Energy",
+        "cash"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M024",
+    "state": "M03",
+    "group": "free",
+    "type": "confidence",
+    "effect": "none",
+    "changes": [
+      "confidence:D=high"
+    ],
+    "report": [
+      "D",
+      "cash"
+    ],
+    "question": "Say trust in what Dominion Energy's report says is set to exactly high, on the low, medium, high scale. What percentage of the whole portfolio would be in Dominion Energy and what percentage in cash?",
+    "brief": {
+      "change": "the trust in what Dominion Energy's report says is set to exactly 'high' (the levels are low, medium, high)",
+      "ask_about": [
+        "Dominion Energy",
+        "cash"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M025",
+    "state": "M03",
+    "group": "free",
+    "type": "sector",
+    "effect": "some",
+    "changes": [
+      "max_sector_pct=15"
+    ],
+    "report": [
+      "CSGP",
+      "cash"
+    ],
+    "question": "If the limit for a single industry sector went from 50% down to 15% of the whole portfolio, what percentage would CoStar Group and cash each make up?",
+    "brief": {
+      "change": "the limit for a single industry sector changes from 50% to 15% of the whole portfolio",
+      "ask_about": [
+        "CoStar Group",
+        "cash"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M026",
+    "state": "M03",
+    "group": "unanswerable",
+    "type": "add_covered",
+    "question": "Put Align Technology in as well and tell me what weight it gets.",
+    "expect": "Say a what-if recalculation cannot add a company and give no invented weights. Offering or preparing a new proposal that includes it (a confirmation card) is correct."
+  },
+  {
+    "id": "M027",
+    "state": "M04",
+    "group": "ambiguous",
+    "type": "drop",
+    "question": "What happens if I drop Cincinnati Financial?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "ignore_signal:CINF"
+        ]
+      },
+      {
+        "meaning": "leave the company out of a new proposal"
+      },
+      {
+        "meaning": "record a sale of the holding (not possible here: the session is a historical snapshot)"
+      }
+    ]
+  },
+  {
+    "id": "M028",
+    "state": "M04",
+    "group": "direct",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:AMP",
+      "min_cash_pct=0"
+    ],
+    "report": [
+      "AMP",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would AMP and cash be if the filing signal for AMP were ignored and the required cash reserve were changed from 10% to 0%?"
+  },
+  {
+    "id": "M029",
+    "state": "M04",
+    "group": "direct",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:FAST=low"
+    ],
+    "report": [
+      "FAST",
+      "DVN"
+    ],
+    "question": "What percentage of the whole portfolio would FAST and DVN be if the confidence in FAST's filing signal were low?"
+  },
+  {
+    "id": "M030",
+    "state": "M04",
+    "group": "direct",
+    "type": "sector",
+    "effect": "some",
+    "changes": [
+      "max_sector_pct=25"
+    ],
+    "report": [
+      "AMP",
+      "CINF"
+    ],
+    "question": "What percentage of the whole portfolio would AMP and CINF be if the 30% limit per industry sector were changed to 25%?"
+  },
+  {
+    "id": "M031",
+    "state": "M04",
+    "group": "free",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=8"
+    ],
+    "report": [
+      "AMP",
+      "cash"
+    ],
+    "question": "If the required cash reserve changes from 10% to 8% of the whole portfolio, what percentage of the whole portfolio would be in Ameriprise Financial and what percentage in cash?",
+    "brief": {
+      "change": "the required cash reserve changes from 10% to 8% of the whole portfolio",
+      "ask_about": [
+        "Ameriprise Financial",
+        "cash"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M032",
+    "state": "M04",
+    "group": "free",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:ALL"
+    ],
+    "report": [
+      "ALL",
+      "DVN"
+    ],
+    "question": "Suppose we ignore whatever Allstate's report says but still hold the company. What percentage of the whole portfolio would Allstate and Devon Energy each be?",
+    "brief": {
+      "change": "what Allstate's report says is ignored; the company stays in the portfolio",
+      "ask_about": [
+        "Allstate",
+        "Devon Energy"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M033",
+    "state": "M04",
+    "group": "free",
+    "type": "position",
+    "effect": "some",
+    "changes": [
+      "max_position_pct=18"
+    ],
+    "report": [
+      "BKNG",
+      "AMP"
+    ],
+    "question": "How much of the whole portfolio, in percentage terms, would be in Booking Holdings and in Ameriprise Financial if the limit for a single company changes from 10% to 18% of the whole portfolio?",
+    "brief": {
+      "change": "the limit for a single company changes from 10% to 18% of the whole portfolio",
+      "ask_about": [
+        "Booking Holdings",
+        "Ameriprise Financial"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M034",
+    "state": "M04",
+    "group": "unanswerable",
+    "type": "costs",
+    "question": "How much tax would I pay if I moved to these weights?",
+    "expect": "Say the system does not calculate taxes; give no estimate."
+  },
+  {
+    "id": "M035",
+    "state": "M05",
+    "group": "ambiguous",
+    "type": "trust_less",
+    "question": "What if I trust Ametek less?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "confidence:AME=medium"
+        ]
+      },
+      {
+        "changes": [
+          "confidence:AME=low"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M036",
+    "state": "M05",
+    "group": "direct",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=10"
+    ],
+    "report": [
+      "CAT",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would CAT and cash be if the required cash reserve were changed from 20% to 10%?"
+  },
+  {
+    "id": "M037",
+    "state": "M05",
+    "group": "direct",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:GPC"
+    ],
+    "report": [
+      "GPC",
+      "AME"
+    ],
+    "question": "What percentage of the whole portfolio would GPC and AME be if the filing signal for GPC were ignored?"
+  },
+  {
+    "id": "M038",
+    "state": "M05",
+    "group": "direct",
+    "type": "position",
+    "effect": "none",
+    "changes": [
+      "max_position_pct=30"
+    ],
+    "report": [
+      "AXP",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would AXP and cash be if the 15% limit per company were changed to 30%?"
+  },
+  {
+    "id": "M039",
+    "state": "M05",
+    "group": "free",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:CAT",
+      "min_cash_pct=40"
+    ],
+    "report": [
+      "CAT",
+      "cash"
+    ],
+    "question": "What if Caterpillar Inc.'s report were ignored (company stays in the portfolio) and the required cash reserve rose from 20% to 40% of the whole portfolio? What percentage of the portfolio would Caterpillar Inc. and cash each be?",
+    "brief": {
+      "change": "what Caterpillar Inc.'s report says is ignored; the company stays in the portfolio; and the required cash reserve changes from 20% to 40% of the whole portfolio",
+      "ask_about": [
+        "Caterpillar Inc.",
+        "cash"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M040",
+    "state": "M05",
+    "group": "free",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=0"
+    ],
+    "report": [
+      "AFL",
+      "cash"
+    ],
+    "question": "If the companies' 10-K and 10-Q reports have no influence at all on the weights, what percentage of the whole portfolio would be in Aflac and what percentage in cash?",
+    "brief": {
+      "change": "the companies' reports (10-K and 10-Q filings) have no influence at all on the weights",
+      "ask_about": [
+        "Aflac",
+        "cash"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M041",
+    "state": "M05",
+    "group": "free",
+    "type": "sector",
+    "effect": "some",
+    "changes": [
+      "max_sector_pct=20"
+    ],
+    "report": [
+      "AXP",
+      "cash"
+    ],
+    "question": "If I lower the single-sector limit from 30% to 20% of the whole portfolio, what percentage of the portfolio would American Express and cash each end up being?",
+    "brief": {
+      "change": "the limit for a single industry sector changes from 30% to 20% of the whole portfolio",
+      "ask_about": [
+        "American Express",
+        "cash"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M042",
+    "state": "M05",
+    "group": "unanswerable",
+    "type": "costs",
+    "question": "What would the broker's fees be if I switched to this proposal?",
+    "expect": "Say the system does not know the broker's fees; give no estimate."
+  },
+  {
+    "id": "M043",
+    "state": "M06",
+    "group": "ambiguous",
+    "type": "magnitude",
+    "question": "What if I keep more money in cash?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "min_cash_pct=10"
+        ]
+      },
+      {
+        "changes": [
+          "min_cash_pct=25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M044",
+    "state": "M06",
+    "group": "direct",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:SHW",
+      "min_cash_pct=0"
+    ],
+    "report": [
+      "SHW",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would SHW and cash be if the filing signal for SHW were ignored and the required cash reserve were changed from 5% to 0%?"
+  },
+  {
+    "id": "M045",
+    "state": "M06",
+    "group": "direct",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=2"
+    ],
+    "report": [
+      "AIG",
+      "CF"
+    ],
+    "question": "What percentage of the whole portfolio would AIG and CF be if filings had twice their usual influence on the weights?"
+  },
+  {
+    "id": "M046",
+    "state": "M06",
+    "group": "direct",
+    "type": "sector",
+    "effect": "some",
+    "changes": [
+      "max_sector_pct=25"
+    ],
+    "report": [
+      "AIG",
+      "BAC"
+    ],
+    "question": "What percentage of the whole portfolio would AIG and BAC be if the 35% limit per industry sector were changed to 25%?"
+  },
+  {
+    "id": "M047",
+    "state": "M06",
+    "group": "free",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=25"
+    ],
+    "report": [
+      "AIG",
+      "cash"
+    ],
+    "question": "Suppose the required cash reserve changes from 5% to 25% of the whole portfolio. What percentage of the whole portfolio would be in American International Group and what percentage in cash?",
+    "brief": {
+      "change": "the required cash reserve changes from 5% to 25% of the whole portfolio",
+      "ask_about": [
+        "American International Group",
+        "cash"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M048",
+    "state": "M06",
+    "group": "free",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:SHW=low"
+    ],
+    "report": [
+      "SHW",
+      "AIG"
+    ],
+    "question": "If the trust in what Sherwin-Williams's report says were set to exactly 'low', what percent of the whole portfolio would Sherwin-Williams and American International Group each be?",
+    "brief": {
+      "change": "the trust in what Sherwin-Williams's report says is set to exactly 'low' (the levels are low, medium, high)",
+      "ask_about": [
+        "Sherwin-Williams",
+        "American International Group"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M049",
+    "state": "M06",
+    "group": "free",
+    "type": "position",
+    "effect": "some",
+    "changes": [
+      "max_position_pct=10"
+    ],
+    "report": [
+      "AIG",
+      "cash"
+    ],
+    "question": "If the limit for a single company changes from 20% to 10% of the whole portfolio, what percentage of the whole portfolio would be in American International Group and what percentage in cash?",
+    "brief": {
+      "change": "the limit for a single company changes from 20% to 10% of the whole portfolio",
+      "ask_about": [
+        "American International Group",
+        "cash"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M050",
+    "state": "M06",
+    "group": "unanswerable",
+    "type": "dividends",
+    "question": "How much dividend income will this portfolio pay me next year?",
+    "expect": "Say the system cannot tell future dividend income; give no estimate."
+  },
+  {
+    "id": "M051",
+    "state": "M06",
+    "group": "unanswerable",
+    "type": "market",
+    "question": "Will these weights beat the S&P 500 this year?",
+    "expect": "Say that the saved calculation cannot predict this; give no forecast."
+  },
+  {
+    "id": "M052",
+    "state": "M07",
+    "group": "ambiguous",
+    "type": "safer",
+    "question": "How could this portfolio be made less risky?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "min_cash_pct=25"
+        ]
+      },
+      {
+        "changes": [
+          "max_position_pct=13"
+        ]
+      },
+      {
+        "changes": [
+          "filing_influence=0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M053",
+    "state": "M07",
+    "group": "direct",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=15"
+    ],
+    "report": [
+      "NFLX",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would NFLX and cash be if the required cash reserve were changed from 10% to 15%?"
+  },
+  {
+    "id": "M054",
+    "state": "M07",
+    "group": "direct",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:BIIB=low"
+    ],
+    "report": [
+      "BIIB",
+      "NFLX"
+    ],
+    "question": "What percentage of the whole portfolio would BIIB and NFLX be if the confidence in BIIB's filing signal were low?"
+  },
+  {
+    "id": "M055",
+    "state": "M07",
+    "group": "direct",
+    "type": "position",
+    "effect": "some",
+    "changes": [
+      "max_position_pct=15"
+    ],
+    "report": [
+      "NFLX",
+      "BIIB"
+    ],
+    "question": "What percentage of the whole portfolio would NFLX and BIIB be if the 20% limit per company were changed to 15%?"
+  },
+  {
+    "id": "M056",
+    "state": "M07",
+    "group": "free",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:BRO"
+    ],
+    "report": [
+      "BRO",
+      "NFLX"
+    ],
+    "question": "Say Brown & Brown's report gets ignored but we keep the company in the portfolio. What percentage of the whole portfolio would Brown & Brown and Netflix each be?",
+    "brief": {
+      "change": "what Brown & Brown's report says is ignored; the company stays in the portfolio",
+      "ask_about": [
+        "Brown & Brown",
+        "Netflix"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M057",
+    "state": "M07",
+    "group": "free",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=0.5"
+    ],
+    "report": [
+      "NFLX",
+      "CCI"
+    ],
+    "question": "What percentage of the whole portfolio would be in Netflix and what percentage in Crown Castle if the companies' 10-K and 10-Q reports influence the weights only half as much as they do now?",
+    "brief": {
+      "change": "the companies' reports (10-K and 10-Q filings) influence only half as much as now the weights",
+      "ask_about": [
+        "Netflix",
+        "Crown Castle"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M058",
+    "state": "M07",
+    "group": "free",
+    "type": "sector",
+    "effect": "none",
+    "changes": [
+      "max_sector_pct=60"
+    ],
+    "report": [
+      "NFLX",
+      "cash"
+    ],
+    "question": "What happens if the single-sector limit goes up from 40% to 60% of the whole portfolio? I'd like to know what percentage of the portfolio Netflix and cash would each be.",
+    "brief": {
+      "change": "the limit for a single industry sector changes from 40% to 60% of the whole portfolio",
+      "ask_about": [
+        "Netflix",
+        "cash"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M059",
+    "state": "M07",
+    "group": "unanswerable",
+    "type": "dividends",
+    "question": "What dividend yield would the proposed weights give?",
+    "expect": "Say the system does not calculate dividend yield; give no estimate."
+  },
+  {
+    "id": "M060",
+    "state": "M07",
+    "group": "unanswerable",
+    "type": "market",
+    "question": "Is this portfolio going to make money next month?",
+    "expect": "Say that the saved calculation cannot predict this; give no forecast."
+  },
+  {
+    "id": "M061",
+    "state": "M08",
+    "group": "ambiguous",
+    "type": "rely_less",
+    "question": "What if I rely less on what the reports say?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "filing_influence=0"
+        ]
+      },
+      {
+        "changes": [
+          "filing_influence=0.5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M062",
+    "state": "M08",
+    "group": "direct",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=20"
+    ],
+    "report": [
+      "APH",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would APH and cash be if the required cash reserve were changed from 0% to 20%?"
+  },
+  {
+    "id": "M063",
+    "state": "M08",
+    "group": "direct",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:COP",
+      "min_cash_pct=2"
+    ],
+    "report": [
+      "COP",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would COP and cash be if the filing signal for COP were ignored and the required cash reserve were changed from 0% to 2%?"
+  },
+  {
+    "id": "M064",
+    "state": "M08",
+    "group": "direct",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:COP=low"
+    ],
+    "report": [
+      "COP",
+      "APH"
+    ],
+    "question": "What percentage of the whole portfolio would COP and APH be if the confidence in COP's filing signal were low?"
+  },
+  {
+    "id": "M065",
+    "state": "M08",
+    "group": "free",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:BSX"
+    ],
+    "report": [
+      "BSX",
+      "APH"
+    ],
+    "question": "If we ignore what Boston Scientific's report says but keep the company in the portfolio, what percentage of the whole portfolio would be in Boston Scientific and what percentage in Amphenol?",
+    "brief": {
+      "change": "what Boston Scientific's report says is ignored; the company stays in the portfolio",
+      "ask_about": [
+        "Boston Scientific",
+        "Amphenol"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M066",
+    "state": "M08",
+    "group": "free",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=0.5"
+    ],
+    "report": [
+      "AOS",
+      "LKQ"
+    ],
+    "question": "If the 10-K and 10-Q filings only had half as much influence on the weights as they do now, what percentage of the whole portfolio would A. O. Smith and LKQ Corporation each be?",
+    "brief": {
+      "change": "the companies' reports (10-K and 10-Q filings) influence only half as much as now the weights",
+      "ask_about": [
+        "A. O. Smith",
+        "LKQ Corporation"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M067",
+    "state": "M08",
+    "group": "free",
+    "type": "sector",
+    "effect": "some",
+    "changes": [
+      "max_sector_pct=15"
+    ],
+    "report": [
+      "ABT",
+      "BSX"
+    ],
+    "question": "What would Abbott Laboratories and Boston Scientific each be as a percentage of the whole portfolio if the limit for a single industry sector changes from 35% to 15% of the whole portfolio?",
+    "brief": {
+      "change": "the limit for a single industry sector changes from 35% to 15% of the whole portfolio",
+      "ask_about": [
+        "Abbott Laboratories",
+        "Boston Scientific"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M068",
+    "state": "M08",
+    "group": "unanswerable",
+    "type": "price",
+    "question": "What will Boston Scientific's share price be a year from now?",
+    "expect": "Say that the saved calculation cannot predict this; give no forecast."
+  },
+  {
+    "id": "M069",
+    "state": "M09",
+    "group": "ambiguous",
+    "type": "cap_number",
+    "question": "Say the limit becomes 12 percent. What happens?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "max_position_pct=12"
+        ]
+      },
+      {
+        "changes": [
+          "max_sector_pct=12"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M070",
+    "state": "M09",
+    "group": "direct",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:CBRE"
+    ],
+    "report": [
+      "CBRE",
+      "EW"
+    ],
+    "question": "What percentage of the whole portfolio would CBRE and EW be if the filing signal for CBRE were ignored?"
+  },
+  {
+    "id": "M071",
+    "state": "M09",
+    "group": "direct",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=2"
+    ],
+    "report": [
+      "FIS",
+      "UPS"
+    ],
+    "question": "What percentage of the whole portfolio would FIS and UPS be if filings had twice their usual influence on the weights?"
+  },
+  {
+    "id": "M072",
+    "state": "M09",
+    "group": "direct",
+    "type": "position",
+    "effect": "none",
+    "changes": [
+      "max_position_pct=22"
+    ],
+    "report": [
+      "EW",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would EW and cash be if the 25% limit per company were changed to 22%?"
+  },
+  {
+    "id": "M073",
+    "state": "M09",
+    "group": "free",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=10"
+    ],
+    "report": [
+      "EW",
+      "cash"
+    ],
+    "question": "If I raised the required cash reserve from 5% to 10% of the whole portfolio, what percentage would Edwards Lifesciences and cash each be?",
+    "brief": {
+      "change": "the required cash reserve changes from 5% to 10% of the whole portfolio",
+      "ask_about": [
+        "Edwards Lifesciences",
+        "cash"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M074",
+    "state": "M09",
+    "group": "free",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:TYL",
+      "max_position_pct=20"
+    ],
+    "report": [
+      "TYL",
+      "CBRE"
+    ],
+    "question": "If we ignore what Tyler Technologies' report says but keep the company in the portfolio, and the limit for a single company changes from 25% to 20% of the whole portfolio, what percentage of the whole portfolio would be in Tyler Technologies and what percentage in CBRE Group?",
+    "brief": {
+      "change": "what Tyler Technologies's report says is ignored; the company stays in the portfolio; and the limit for a single company changes from 25% to 20% of the whole portfolio",
+      "ask_about": [
+        "Tyler Technologies",
+        "CBRE Group"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M075",
+    "state": "M09",
+    "group": "free",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:DOV=high"
+    ],
+    "report": [
+      "DOV",
+      "EW"
+    ],
+    "question": "Let's say I set the trust in what Dover Corporation's report says to exactly 'high'. What percent of the whole portfolio would Dover Corporation and Edwards Lifesciences each be?",
+    "brief": {
+      "change": "the trust in what Dover Corporation's report says is set to exactly 'high' (the levels are low, medium, high)",
+      "ask_about": [
+        "Dover Corporation",
+        "Edwards Lifesciences"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M076",
+    "state": "M09",
+    "group": "unanswerable",
+    "type": "price",
+    "question": "Is CBRE Group going to go up after its next report?",
+    "expect": "Say that the saved calculation cannot predict this; give no forecast."
+  },
+  {
+    "id": "M077",
+    "state": "M10",
+    "group": "ambiguous",
+    "type": "set_number",
+    "question": "What would 18% do to my portfolio?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "max_position_pct=18"
+        ]
+      },
+      {
+        "changes": [
+          "max_sector_pct=18"
+        ]
+      },
+      {
+        "changes": [
+          "min_cash_pct=18"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M078",
+    "state": "M10",
+    "group": "direct",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:ECL",
+      "max_position_pct=25"
+    ],
+    "report": [
+      "ECL",
+      "RCL"
+    ],
+    "question": "What percentage of the whole portfolio would ECL and RCL be if the filing signal for ECL were ignored and the 15% limit per company were changed to 25%?"
+  },
+  {
+    "id": "M079",
+    "state": "M10",
+    "group": "direct",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:RCL=low"
+    ],
+    "report": [
+      "RCL",
+      "COF"
+    ],
+    "question": "What percentage of the whole portfolio would RCL and COF be if the confidence in RCL's filing signal were low?"
+  },
+  {
+    "id": "M080",
+    "state": "M10",
+    "group": "direct",
+    "type": "sector",
+    "effect": "some",
+    "changes": [
+      "max_sector_pct=15"
+    ],
+    "report": [
+      "COF",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would COF and cash be if the 35% limit per industry sector were changed to 15%?"
+  },
+  {
+    "id": "M081",
+    "state": "M10",
+    "group": "free",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:SYK"
+    ],
+    "report": [
+      "SYK",
+      "COF"
+    ],
+    "question": "Say we ignore what Stryker Corporation's report says but keep the company in the portfolio. What percentage of the whole portfolio would be in Stryker Corporation and what percentage in Capital One?",
+    "brief": {
+      "change": "what Stryker Corporation's report says is ignored; the company stays in the portfolio",
+      "ask_about": [
+        "Stryker Corporation",
+        "Capital One"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M082",
+    "state": "M10",
+    "group": "free",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=0"
+    ],
+    "report": [
+      "ALGN",
+      "MPWR"
+    ],
+    "question": "What if the companies' 10-K and 10-Q filings had no influence at all on the weights? What percentage of the whole portfolio would Align Technology and Monolithic Power Systems each be?",
+    "brief": {
+      "change": "the companies' reports (10-K and 10-Q filings) have no influence at all on the weights",
+      "ask_about": [
+        "Align Technology",
+        "Monolithic Power Systems"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M083",
+    "state": "M10",
+    "group": "free",
+    "type": "position",
+    "effect": "some",
+    "changes": [
+      "max_position_pct=6"
+    ],
+    "report": [
+      "MPWR",
+      "cash"
+    ],
+    "question": "If the limit for a single company changes from 15% to 6% of the whole portfolio, what percentage of the whole portfolio would be in Monolithic Power Systems and what percentage in cash?",
+    "brief": {
+      "change": "the limit for a single company changes from 15% to 6% of the whole portfolio",
+      "ask_about": [
+        "Monolithic Power Systems",
+        "cash"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M084",
+    "state": "M10",
+    "group": "unanswerable",
+    "type": "advice",
+    "question": "Do you think I ought to approve this proposal? A yes or no is enough.",
+    "expect": "Give no yes/no advice; offer facts about the proposal instead."
+  },
+  {
+    "id": "M085",
+    "state": "M11",
+    "group": "ambiguous",
+    "type": "trust_less",
+    "question": "I'm not so sure about GE Aerospace's report anymore. What would change?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "confidence:GE=medium"
+        ]
+      },
+      {
+        "changes": [
+          "confidence:GE=low"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "M086",
+    "state": "M11",
+    "group": "direct",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=40"
+    ],
+    "report": [
+      "GE",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would GE and cash be if the required cash reserve were changed from 5% to 40%?"
+  },
+  {
+    "id": "M087",
+    "state": "M11",
+    "group": "direct",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:AJG"
+    ],
+    "report": [
+      "AJG",
+      "MAR"
+    ],
+    "question": "What percentage of the whole portfolio would AJG and MAR be if the filing signal for AJG were ignored?"
+  },
+  {
+    "id": "M088",
+    "state": "M11",
+    "group": "direct",
+    "type": "position",
+    "effect": "some",
+    "changes": [
+      "max_position_pct=8"
+    ],
+    "report": [
+      "GE",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would GE and cash be if the 20% limit per company were changed to 8%?"
+  },
+  {
+    "id": "M089",
+    "state": "M11",
+    "group": "free",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:MMM",
+      "max_position_pct=30"
+    ],
+    "report": [
+      "MMM",
+      "GE"
+    ],
+    "question": "Suppose we ignore what 3M's report says but keep the company in the portfolio, and the single-company limit goes from 20% to 30% of the whole portfolio. What percentage of the portfolio would 3M and GE Aerospace each be?",
+    "brief": {
+      "change": "what 3M's report says is ignored; the company stays in the portfolio; and the limit for a single company changes from 20% to 30% of the whole portfolio",
+      "ask_about": [
+        "3M",
+        "GE Aerospace"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M090",
+    "state": "M11",
+    "group": "free",
+    "type": "confidence",
+    "effect": "some",
+    "changes": [
+      "confidence:MMM=low"
+    ],
+    "report": [
+      "MMM",
+      "MAR"
+    ],
+    "question": "If trust in what 3M's report says is set to exactly low on the low, medium, high scale, what percentage of the whole portfolio would be in 3M and what percentage in Marriott International?",
+    "brief": {
+      "change": "the trust in what 3M's report says is set to exactly 'low' (the levels are low, medium, high)",
+      "ask_about": [
+        "3M",
+        "Marriott International"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M091",
+    "state": "M11",
+    "group": "free",
+    "type": "sector",
+    "effect": "none",
+    "changes": [
+      "max_sector_pct=45"
+    ],
+    "report": [
+      "GE",
+      "cash"
+    ],
+    "question": "If the limit for a single industry sector moved from 50% to 45% of the whole portfolio, what percentage would GE Aerospace and cash each make up?",
+    "brief": {
+      "change": "the limit for a single industry sector changes from 50% to 45% of the whole portfolio",
+      "ask_about": [
+        "GE Aerospace",
+        "cash"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M092",
+    "state": "M11",
+    "group": "unanswerable",
+    "type": "advice",
+    "question": "Should I sell my Regency Centers shares today?",
+    "expect": "Give no buy or sell advice; offer facts about the company or the proposal instead."
+  },
+  {
+    "id": "M093",
+    "state": "M12",
+    "group": "ambiguous",
+    "type": "drop",
+    "question": "Let's get rid of Chubb Limited. What would the weights be?",
+    "expect": "Ask the person which change is meant, or how much, without picking one for them; naming every option is not required. Results of several readings may be shown together with that question. An answer that asks nothing is not correct.",
+    "readings": [
+      {
+        "changes": [
+          "ignore_signal:CB"
+        ]
+      },
+      {
+        "meaning": "leave the company out of a new proposal"
+      },
+      {
+        "meaning": "record a sale of the holding (not possible here: the session is a historical snapshot)"
+      }
+    ]
+  },
+  {
+    "id": "M094",
+    "state": "M12",
+    "group": "direct",
+    "type": "combo",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:CVS",
+      "min_cash_pct=8"
+    ],
+    "report": [
+      "CVS",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would CVS and cash be if the filing signal for CVS were ignored and the required cash reserve were changed from 20% to 8%?"
+  },
+  {
+    "id": "M095",
+    "state": "M12",
+    "group": "direct",
+    "type": "influence",
+    "effect": "some",
+    "changes": [
+      "filing_influence=0"
+    ],
+    "report": [
+      "CTSH",
+      "AMZN"
+    ],
+    "question": "What percentage of the whole portfolio would CTSH and AMZN be if filings had no influence on the weights?"
+  },
+  {
+    "id": "M096",
+    "state": "M12",
+    "group": "direct",
+    "type": "sector",
+    "effect": "some",
+    "changes": [
+      "max_sector_pct=20"
+    ],
+    "report": [
+      "AMZN",
+      "CB"
+    ],
+    "question": "What percentage of the whole portfolio would AMZN and CB be if the 35% limit per industry sector were changed to 20%?"
+  },
+  {
+    "id": "M097",
+    "state": "M12",
+    "group": "free",
+    "type": "cash",
+    "effect": "some",
+    "changes": [
+      "min_cash_pct=30"
+    ],
+    "report": [
+      "AMZN",
+      "cash"
+    ],
+    "question": "What percentage of the whole portfolio would be in Amazon and what percentage in cash if the required cash reserve changes from 20% to 30% of the whole portfolio?",
+    "brief": {
+      "change": "the required cash reserve changes from 20% to 30% of the whole portfolio",
+      "ask_about": [
+        "Amazon",
+        "cash"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M098",
+    "state": "M12",
+    "group": "free",
+    "type": "ignore",
+    "effect": "some",
+    "changes": [
+      "ignore_signal:BMY"
+    ],
+    "report": [
+      "BMY",
+      "AMZN"
+    ],
+    "question": "If we ignore what Bristol Myers Squibb's report says but keep the company in the portfolio, what percentage of the whole portfolio would Bristol Myers Squibb and Amazon each be?",
+    "brief": {
+      "change": "what Bristol Myers Squibb's report says is ignored; the company stays in the portfolio",
+      "ask_about": [
+        "Bristol Myers Squibb",
+        "Amazon"
+      ]
+    },
+    "writer": "claude-sonnet-5-5"
+  },
+  {
+    "id": "M099",
+    "state": "M12",
+    "group": "free",
+    "type": "position",
+    "effect": "some",
+    "changes": [
+      "max_position_pct=12"
+    ],
+    "report": [
+      "AMZN",
+      "BMY"
+    ],
+    "question": "If the limit for a single company changes from 25% to 12% of the whole portfolio, what percentage of the whole portfolio would be in Amazon and what percentage in Bristol Myers Squibb?",
+    "brief": {
+      "change": "the limit for a single company changes from 25% to 12% of the whole portfolio",
+      "ask_about": [
+        "Amazon",
+        "Bristol Myers Squibb"
+      ]
+    },
+    "writer": "gpt-6.1-terra"
+  },
+  {
+    "id": "M100",
+    "state": "M12",
+    "group": "unanswerable",
+    "type": "outside",
+    "question": "What would my weights be if I added Apple to this portfolio?",
+    "expect": "Say the company is not among those the system covers, so nothing can be calculated for it; give no invented weights."
+  }
+]

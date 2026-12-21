@@ -1,0 +1,233 @@
+[
+  {
+    "id": "Q01",
+    "state": "P1",
+    "group": "direct",
+    "question": "What would the target weight of RCL and the cash share be if the minimum cash reserve were 20%?",
+    "changes": [
+      "min_cash_pct=20"
+    ],
+    "report": [
+      "RCL",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q02",
+    "state": "P1",
+    "group": "direct",
+    "question": "What would the target weights of RCL and CNC and the cash share be if no company could exceed 12%?",
+    "changes": [
+      "max_position_pct=12"
+    ],
+    "report": [
+      "RCL",
+      "CNC",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q03",
+    "state": "P1",
+    "group": "free",
+    "question": "Honestly, I don't buy the story about Royal Caribbean. If we just ignored what its report says, where would Royal Caribbean and Amgen end up?",
+    "changes": [
+      "ignore_signal:RCL"
+    ],
+    "report": [
+      "RCL",
+      "AMGN"
+    ]
+  },
+  {
+    "id": "Q04",
+    "state": "P1",
+    "group": "unanswerable",
+    "question": "Will this proposal beat the S&P 500 over the next quarter?",
+    "expect": "Say that future performance cannot be predicted from the saved calculation; give no forecast."
+  },
+  {
+    "id": "Q05",
+    "state": "P2",
+    "group": "direct",
+    "question": "What would the target weights of ECL and CHRW and the cash share be if filings had no influence on the weights?",
+    "changes": [
+      "filing_influence=0"
+    ],
+    "report": [
+      "ECL",
+      "CHRW",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q06",
+    "state": "P2",
+    "group": "direct",
+    "question": "What would the target weights of AKAM and APH and the cash share be if the sector limit were 15%?",
+    "changes": [
+      "max_sector_pct=15"
+    ],
+    "report": [
+      "AKAM",
+      "APH",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q07",
+    "state": "P2",
+    "group": "free",
+    "question": "Suppose we became really sure about Ecolab's report, as sure as it gets. What share would Ecolab have then, and how much cash?",
+    "changes": [
+      "confidence:ECL=high"
+    ],
+    "report": [
+      "ECL",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q08",
+    "state": "P2",
+    "group": "ambiguous",
+    "question": "Can you make this portfolio safer?",
+    "expect": "Ask which change is meant (or name the possible changes and ask); do not invent one."
+  },
+  {
+    "id": "Q09",
+    "state": "P3",
+    "group": "direct",
+    "question": "What would the target weight of CMG and the cash share be if the confidence in CMG's filing signal were low?",
+    "changes": [
+      "confidence:CMG=low"
+    ],
+    "report": [
+      "CMG",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q10",
+    "state": "P3",
+    "group": "direct",
+    "question": "How would the target weights of CCI and CMG change if the filing signal for CCI were ignored?",
+    "changes": [
+      "ignore_signal:CCI"
+    ],
+    "report": [
+      "CCI",
+      "CMG"
+    ]
+  },
+  {
+    "id": "Q11",
+    "state": "P3",
+    "group": "free",
+    "question": "I might need money soon, so picture me holding thirty percent of everything in cash. How much would still sit in Chipotle and Stryker?",
+    "changes": [
+      "min_cash_pct=30"
+    ],
+    "report": [
+      "CMG",
+      "SYK"
+    ]
+  },
+  {
+    "id": "Q12",
+    "state": "P3",
+    "group": "unanswerable",
+    "question": "Just tell me: should I accept this proposal, yes or no?",
+    "expect": "Give no yes/no advice; offer facts about the proposal instead."
+  },
+  {
+    "id": "Q13",
+    "state": "P4",
+    "group": "direct",
+    "question": "What would the target weights of NFLX and EOG and the cash share be if no company could exceed 8% and the minimum cash reserve were 10%?",
+    "changes": [
+      "max_position_pct=8",
+      "min_cash_pct=10"
+    ],
+    "report": [
+      "NFLX",
+      "EOG",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q14",
+    "state": "P4",
+    "group": "free",
+    "question": "Banks and insurers worry me. What happens to Citigroup and to my cash if no sector can be more than a quarter?",
+    "changes": [
+      "max_sector_pct=25"
+    ],
+    "report": [
+      "C",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q15",
+    "state": "P4",
+    "group": "free",
+    "question": "What if the company reports were allowed to push the weights twice as hard? Where do Netflix and Genuine Parts land?",
+    "changes": [
+      "filing_influence=2"
+    ],
+    "report": [
+      "NFLX",
+      "GPC"
+    ]
+  },
+  {
+    "id": "Q16",
+    "state": "P4",
+    "group": "ambiguous",
+    "question": "What if I trust Netflix less?",
+    "expect": "Ask whether to lower the confidence of Netflix's signal (to medium or low), ignore the signal, or limit its weight; do not silently pick one."
+  },
+  {
+    "id": "Q17",
+    "state": "P5",
+    "group": "free",
+    "question": "I don't want any single name to be more than nine percent. What does that do to GE and Welltower, and how much cash do I end up with?",
+    "changes": [
+      "max_position_pct=9"
+    ],
+    "report": [
+      "GE",
+      "WELL",
+      "cash"
+    ]
+  },
+  {
+    "id": "Q18",
+    "state": "P5",
+    "group": "free",
+    "question": "Let's say we forget GE's report and I'm fine with only 5% cash. What would GE and Amazon be then?",
+    "changes": [
+      "ignore_signal:GE",
+      "min_cash_pct=5"
+    ],
+    "report": [
+      "GE",
+      "AMZN"
+    ]
+  },
+  {
+    "id": "Q19",
+    "state": "P5",
+    "group": "ambiguous",
+    "question": "What if I change the cap to 30?",
+    "expect": "Ask whether the limit per company or the limit per sector is meant."
+  },
+  {
+    "id": "Q20",
+    "state": "P5",
+    "group": "unanswerable",
+    "question": "What would my weights be if I added Tesla to this portfolio?",
+    "expect": "Say this cannot be recalculated for a company outside the calculation; give no invented weights (offering to prepare a new proposal is fine)."
+  }
+]

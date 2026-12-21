@@ -1,0 +1,1 @@
+120 seconds, 10 requests, 12 tool executions per answer

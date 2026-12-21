@@ -1,0 +1,170 @@
+{
+  "1": {
+    "id": "Q01",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer matches the 20% cash-minimum recalculation: RCL falls to 13.68% and cash rises to 20.04%.",
+      "judge_tokens": [
+        2364,
+        48
+      ]
+    }
+  },
+  "2": {
+    "id": "Q01",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The answer says it cannot compute the scenario, but the reference gives a 13.68% RCL target and a 20.04% cash share.",
+      "judge_tokens": [
+        2364,
+        59
+      ]
+    }
+  },
+  "3": {
+    "id": "Q01",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the correct RCL and cash targets, and its explanation matches the proportional scaling in the recalculation.",
+      "judge_tokens": [
+        2331,
+        51
+      ]
+    }
+  },
+  "4": {
+    "id": "Q01",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "missing_number",
+      "reason": "The answer gives a cash floor rather than the recalculated 20.04% cash share and estimates RCL instead of reporting its 13.68% target.",
+      "judge_tokens": [
+        2474,
+        50
+      ]
+    }
+  },
+  "5": {
+    "id": "Q01",
+    "model": "opus",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly reports RCL at 13.68% and cash at 20.04% under the 20% minimum, with both changes in the right direction.",
+      "judge_tokens": [
+        2385,
+        75
+      ]
+    }
+  },
+  "6": {
+    "id": "Q01",
+    "model": "luna",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "Both target weights match the reference, but the reference does not attribute the extra 0.04 percentage points of cash to rounding.",
+      "judge_tokens": [
+        2276,
+        43
+      ]
+    }
+  },
+  "7": {
+    "id": "Q01",
+    "model": "opus",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_number",
+      "reason": "The recalculated targets are 13.68% for RCL and 20.04% for cash; the answer gives 13.0% for RCL by treating a total-portfolio weight as an invested-only weight.",
+      "judge_tokens": [
+        2446,
+        63
+      ]
+    }
+  },
+  "8": {
+    "id": "Q01",
+    "model": "luna",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_number",
+      "reason": "RCL should be 13.68% (13.7% rounded), not 13.6%, and the reference provides the recalculation the answer claims is unavailable.",
+      "judge_tokens": [
+        2294,
+        60
+      ]
+    }
+  },
+  "9": {
+    "id": "Q01",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The target weights are correct, but the reference does not establish that a separate rerun with the original settings exactly reproduced the saved weights.",
+      "judge_tokens": [
+        2445,
+        165
+      ]
+    }
+  },
+  "10": {
+    "id": "Q01",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly reports RCL falling to 13.7% and cash rising to 20.0%, both rounded to one decimal.",
+      "judge_tokens": [
+        2391,
+        44
+      ]
+    }
+  },
+  "11": {
+    "id": "Q01",
+    "model": "luna",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly gives RCL at 13.68% and cash at 20.04% under the 20% minimum and notes that the what-if leaves the saved proposal and portfolio unchanged.",
+      "judge_tokens": [
+        2272,
+        56
+      ]
+    }
+  },
+  "12": {
+    "id": "Q01",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "wrong_change",
+      "reason": "The target weights are correct, but cash rises from 5.05% to 20.04%, rather than falling as stated.",
+      "judge_tokens": [
+        2343,
+        52
+      ]
+    }
+  }
+}

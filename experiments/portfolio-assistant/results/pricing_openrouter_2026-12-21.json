@@ -1,0 +1,19 @@
+{
+ "anthropic/claude-haiku-5.5": {
+  "prompt_usd_per_million": 0.1,
+  "completion_usd_per_million": 0.5
+ },
+ "openai/gpt-6-luna": {
+  "prompt_usd_per_million": 0.1,
+  "completion_usd_per_million": 0.5
+ },
+ "anthropic/claude-opus-5.5": {
+  "prompt_usd_per_million": 4.0,
+  "completion_usd_per_million": 20.0
+ },
+ "google/gemini-3.8-flash": {
+  "prompt_usd_per_million": 0.825,
+  "completion_usd_per_million": 4.125
+ },
+ "_note": "OpenRouter public model list (https://openrouter.ai/api/v1/models), read 2026-12-21, no key used"
+}

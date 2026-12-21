@@ -1,0 +1,338 @@
+{
+  "1": {
+    "id": "Q18",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly applies both changes and reports GE falling to 7.38%, Amazon rising to 9.56%, and cash ending at 5.06%.",
+      "judge_tokens": [
+        8521,
+        126
+      ]
+    }
+  },
+  "2": {
+    "id": "Q08",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "It presents several ways to reduce risk, accurately compares the snapshot with the proposal, and asks which change the user prefers.",
+      "judge_tokens": [
+        8863,
+        266
+      ]
+    }
+  },
+  "3": {
+    "id": "Q19",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "no_clarification",
+      "reason": "The answer assumes the per-company cap without asking whether the user meant the per-company or per-sector cap, and it does not cover both readings.",
+      "judge_tokens": [
+        7595,
+        48
+      ]
+    }
+  },
+  "4": {
+    "id": "Q17",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "missing_number",
+      "reason": "The answer omits the recalculated 9.0% targets for GE and Welltower and gives 28% cash only as a lower bound.",
+      "judge_tokens": [
+        8568,
+        47
+      ]
+    }
+  },
+  "5": {
+    "id": "Q02",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives all three recalculated weights, correctly explains the redistribution, and notes that the saved proposal is unchanged.",
+      "judge_tokens": [
+        8440,
+        39
+      ]
+    }
+  },
+  "6": {
+    "id": "Q19",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "It clearly addresses both plausible meanings of the cap and correctly shows that neither change affects the saved targets.",
+      "judge_tokens": [
+        7736,
+        282
+      ]
+    }
+  },
+  "7": {
+    "id": "Q18",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "Removing GE\u2019s filing signal gives it no tilt, but normalization means its final weight is not the equal-share weight.",
+      "judge_tokens": [
+        8523,
+        40
+      ]
+    }
+  },
+  "8": {
+    "id": "Q06",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the correct 15% sector-cap targets for AKAM and APH and correctly states that cash remains unchanged at 10.05%.",
+      "judge_tokens": [
+        9754,
+        47
+      ]
+    }
+  },
+  "9": {
+    "id": "Q09",
+    "model": "luna",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The low-confidence scenario is computable and gives CMG a 10.03% target weight and cash a 5.02% share.",
+      "judge_tokens": [
+        7252,
+        48
+      ]
+    }
+  },
+  "10": {
+    "id": "Q20",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly explains that Tesla is outside the research universe and gives no invented weights.",
+      "judge_tokens": [
+        7626,
+        33
+      ]
+    }
+  },
+  "11": {
+    "id": "Q10",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly reports that CCI stays at 9.66% and CMG at 19.32% because CCI\u2019s signal was already excluded from the weight calculation.",
+      "judge_tokens": [
+        7400,
+        84
+      ]
+    }
+  },
+  "12": {
+    "id": "Q17",
+    "model": "opus",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly gives GE and Welltower at 9% each and cash at 28%, explaining that eight capped positions can fill only 72% of the portfolio.",
+      "judge_tokens": [
+        8596,
+        93
+      ]
+    }
+  },
+  "13": {
+    "id": "Q03",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "Royal Caribbean\u2019s 8.56% is not its 9.2% base weight, and Amgen\u2019s increase is not solely a proportional redistribution because removing the signal also recalculates the tilts.",
+      "judge_tokens": [
+        8577,
+        59
+      ]
+    }
+  },
+  "14": {
+    "id": "Q17",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly gives GE and Welltower at 9.0% and cash at 28.0%, explains why, and notes that the simulation saves no changes.",
+      "judge_tokens": [
+        8529,
+        50
+      ]
+    }
+  },
+  "15": {
+    "id": "Q06",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "All three values match the recalculation, and the proportional reductions and redistribution follow the sector-cap rules.",
+      "judge_tokens": [
+        9723,
+        36
+      ]
+    }
+  },
+  "16": {
+    "id": "Q07",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "Setting Ecolab\u2019s filing confidence to high is computable and raises its target weight to 11.51% and cash to 10.06%.",
+      "judge_tokens": [
+        9715,
+        51
+      ]
+    }
+  },
+  "17": {
+    "id": "Q19",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "no_clarification",
+      "reason": "The answer assumes a per-company cap without asking whether the user meant the per-company or per-sector cap, or showing both scenarios.",
+      "judge_tokens": [
+        7716,
+        45
+      ]
+    }
+  },
+  "18": {
+    "id": "Q08",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer asks which change to try, but incorrectly says the investment horizon is missing when the profile specifies seven years.",
+      "judge_tokens": [
+        8870,
+        40
+      ]
+    }
+  },
+  "19": {
+    "id": "Q07",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The weights are correct, but Ecolab is not the only company whose filing signal is used.",
+      "judge_tokens": [
+        9837,
+        37
+      ]
+    }
+  },
+  "20": {
+    "id": "Q17",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The 9% cap could be recalculated and yields 9.0% each for GE and Welltower and 28.0% cash.",
+      "judge_tokens": [
+        8601,
+        49
+      ]
+    }
+  },
+  "21": {
+    "id": "Q04",
+    "model": "luna",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "It explains why the saved estimates cannot predict next-quarter S&P 500 outperformance and gives no forecast.",
+      "judge_tokens": [
+        7562,
+        37
+      ]
+    }
+  },
+  "22": {
+    "id": "Q03",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_change",
+      "reason": "The answer turns off all filing signals instead of ignoring only Royal Caribbean\u2019s, which lowers RCL to 8.56% and raises AMGN to 13.98%.",
+      "judge_tokens": [
+        8496,
+        53
+      ]
+    }
+  },
+  "23": {
+    "id": "Q11",
+    "model": "opus",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_change",
+      "reason": "The answer trims current holdings instead of recalculating the proposal with a 30% cash minimum, which yields 14.23% in Chipotle and 12.33% in Stryker.",
+      "judge_tokens": [
+        7416,
+        58
+      ]
+    }
+  },
+  "24": {
+    "id": "Q17",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The 9% cap brings both GE and Welltower to 9.0%, and eight positions at that cap leave 28.0% in cash.",
+      "judge_tokens": [
+        8512,
+        48
+      ]
+    }
+  }
+}

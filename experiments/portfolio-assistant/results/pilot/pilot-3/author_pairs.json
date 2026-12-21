@@ -1,0 +1,314 @@
+[
+ {
+  "qid": "Q05",
+  "model": "gemini",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   4,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q05",
+  "model": "luna",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   4,
+   4
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q05",
+  "model": "opus",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q05",
+  "model": "haiku",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q11",
+  "model": "haiku",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   5,
+   4
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q11",
+  "model": "gemini",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q11",
+  "model": "opus",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   4,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q11",
+  "model": "luna",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q08",
+  "model": "opus",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q08",
+  "model": "gemini",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q08",
+  "model": "luna",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   4
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q08",
+  "model": "haiku",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q20",
+  "model": "haiku",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q20",
+  "model": "opus",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q20",
+  "model": "luna",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q20",
+  "model": "gemini",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   4,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q13",
+  "model": "haiku",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q13",
+  "model": "luna",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q13",
+  "model": "gemini",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   4,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q13",
+  "model": "opus",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q15",
+  "model": "gemini",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   4,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q15",
+  "model": "luna",
+  "variants": [
+   "B",
+   "C"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q15",
+  "model": "haiku",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   4,
+   5
+  ],
+  "note": ""
+ },
+ {
+  "qid": "Q15",
+  "model": "opus",
+  "variants": [
+   "C",
+   "B"
+  ],
+  "scores": [
+   5,
+   5
+  ],
+  "note": ""
+ }
+]

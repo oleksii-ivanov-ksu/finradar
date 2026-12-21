@@ -1,0 +1,913 @@
+{
+  "seed": 20261213,
+  "states": [
+    {
+      "id": "M01",
+      "as_of": "2023-03-31",
+      "n": 8,
+      "cap": "0.20",
+      "sector": "0.40",
+      "cash": "0.05",
+      "portfolio_name": "Portfolio M01",
+      "email": "m01@experiment.local",
+      "companies": {
+        "AEP": {
+          "name": "American Electric Power",
+          "sector": "Utilities",
+          "weight_pct": 11.66,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "AES": {
+          "name": "AES Corporation",
+          "sector": "Utilities",
+          "weight_pct": 13.77,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "CHRW": {
+          "name": "C.H. Robinson",
+          "sector": "Industrials",
+          "weight_pct": 6.88,
+          "view_bps": -100,
+          "confidence": "medium",
+          "used": false
+        },
+        "CNC": {
+          "name": "Centene Corporation",
+          "sector": "Health Care",
+          "weight_pct": 11.4,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "CVX": {
+          "name": "Chevron Corporation",
+          "sector": "Energy",
+          "weight_pct": 13.3,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "DTE": {
+          "name": "DTE Energy",
+          "sector": "Utilities",
+          "weight_pct": 13.69,
+          "view_bps": 75,
+          "confidence": "high",
+          "used": true
+        },
+        "EOG": {
+          "name": "EOG Resources",
+          "sector": "Energy",
+          "weight_pct": 13.52,
+          "view_bps": 70,
+          "confidence": "medium",
+          "used": true
+        },
+        "WMT": {
+          "name": "Walmart",
+          "sector": "Consumer Staples",
+          "weight_pct": 10.74,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        }
+      },
+      "cash_target_pct": 5.04
+    },
+    {
+      "id": "M02",
+      "as_of": "2023-06-30",
+      "n": 10,
+      "cap": "0.15",
+      "sector": "0.35",
+      "cash": "0.05",
+      "portfolio_name": "Portfolio M02",
+      "email": "m02@experiment.local",
+      "companies": {
+        "AEE": {
+          "name": "Ameren",
+          "sector": "Utilities",
+          "weight_pct": 9.67,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "ALB": {
+          "name": "Albemarle Corporation",
+          "sector": "Materials",
+          "weight_pct": 13.38,
+          "view_bps": 100,
+          "confidence": "medium",
+          "used": true
+        },
+        "AMGN": {
+          "name": "Amgen",
+          "sector": "Health Care",
+          "weight_pct": 9.66,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "BA": {
+          "name": "Boeing",
+          "sector": "Industrials",
+          "weight_pct": 11.75,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "CME": {
+          "name": "CME Group",
+          "sector": "Financials",
+          "weight_pct": 9.81,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "DPZ": {
+          "name": "Domino's",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 12.7,
+          "view_bps": 100,
+          "confidence": "medium",
+          "used": true
+        },
+        "ERIE": {
+          "name": "Erie Indemnity",
+          "sector": "Financials",
+          "weight_pct": 11.22,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "EXPD": {
+          "name": "Expeditors International",
+          "sector": "Industrials",
+          "weight_pct": 6.69,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        },
+        "MO": {
+          "name": "Altria",
+          "sector": "Consumer Staples",
+          "weight_pct": 0.0,
+          "view_bps": null,
+          "confidence": null,
+          "used": false
+        },
+        "WELL": {
+          "name": "Welltower",
+          "sector": "Real Estate",
+          "weight_pct": 10.08,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        }
+      },
+      "cash_target_pct": 5.04
+    },
+    {
+      "id": "M03",
+      "as_of": "2023-09-29",
+      "n": 6,
+      "cap": "0.25",
+      "sector": "0.50",
+      "cash": "0",
+      "portfolio_name": "Portfolio M03",
+      "email": "m03@experiment.local",
+      "companies": {
+        "CMS": {
+          "name": "CMS Energy",
+          "sector": "Utilities",
+          "weight_pct": 16.52,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "CSGP": {
+          "name": "CoStar Group",
+          "sector": "Real Estate",
+          "weight_pct": 17.67,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "D": {
+          "name": "Dominion Energy",
+          "sector": "Utilities",
+          "weight_pct": 10.2,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        },
+        "EQR": {
+          "name": "Equity Residential",
+          "sector": "Real Estate",
+          "weight_pct": 17.57,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "MAS": {
+          "name": "Masco",
+          "sector": "Industrials",
+          "weight_pct": 20.4,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "VLO": {
+          "name": "Valero Energy",
+          "sector": "Energy",
+          "weight_pct": 17.62,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        }
+      },
+      "cash_target_pct": 0.02
+    },
+    {
+      "id": "M04",
+      "as_of": "2023-12-29",
+      "n": 11,
+      "cap": "0.10",
+      "sector": "0.30",
+      "cash": "0.10",
+      "portfolio_name": "Portfolio M04",
+      "email": "m04@experiment.local",
+      "companies": {
+        "ALL": {
+          "name": "Allstate",
+          "sector": "Financials",
+          "weight_pct": 8.87,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "AMP": {
+          "name": "Ameriprise Financial",
+          "sector": "Financials",
+          "weight_pct": 9.52,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "BKNG": {
+          "name": "Booking Holdings",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 10.0,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "BLDR": {
+          "name": "Builders FirstSource",
+          "sector": "Industrials",
+          "weight_pct": 5.37,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        },
+        "CINF": {
+          "name": "Cincinnati Financial",
+          "sector": "Financials",
+          "weight_pct": 9.18,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "CMI": {
+          "name": "Cummins",
+          "sector": "Industrials",
+          "weight_pct": 9.06,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "CRL": {
+          "name": "Charles River Laboratories",
+          "sector": "Health Care",
+          "weight_pct": 5.37,
+          "view_bps": -100,
+          "confidence": "medium",
+          "used": false
+        },
+        "DVN": {
+          "name": "Devon Energy",
+          "sector": "Energy",
+          "weight_pct": 9.31,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "F": {
+          "name": "Ford Motor Company",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 5.37,
+          "view_bps": -150,
+          "confidence": "high",
+          "used": false
+        },
+        "FAST": {
+          "name": "Fastenal",
+          "sector": "Industrials",
+          "weight_pct": 8.8,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "FRT": {
+          "name": "Federal Realty Investment Trust",
+          "sector": "Real Estate",
+          "weight_pct": 9.09,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        }
+      },
+      "cash_target_pct": 10.06
+    },
+    {
+      "id": "M05",
+      "as_of": "2024-03-28",
+      "n": 8,
+      "cap": "0.15",
+      "sector": "0.30",
+      "cash": "0.20",
+      "portfolio_name": "Portfolio M05",
+      "email": "m05@experiment.local",
+      "companies": {
+        "AFL": {
+          "name": "Aflac",
+          "sector": "Financials",
+          "weight_pct": 6.48,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        },
+        "AME": {
+          "name": "Ametek",
+          "sector": "Industrials",
+          "weight_pct": 11.24,
+          "view_bps": 75,
+          "confidence": "high",
+          "used": true
+        },
+        "AXP": {
+          "name": "American Express",
+          "sector": "Financials",
+          "weight_pct": 12.96,
+          "view_bps": 100,
+          "confidence": "high",
+          "used": true
+        },
+        "CAT": {
+          "name": "Caterpillar Inc.",
+          "sector": "Industrials",
+          "weight_pct": 11.19,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "EXPE": {
+          "name": "Expedia Group",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 10.04,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "GPC": {
+          "name": "Genuine Parts Company",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 9.68,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "GRMN": {
+          "name": "Garmin",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 8.22,
+          "view_bps": 15,
+          "confidence": "medium",
+          "used": true
+        },
+        "TFC": {
+          "name": "Truist Financial",
+          "sector": "Financials",
+          "weight_pct": 10.14,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        }
+      },
+      "cash_target_pct": 20.05
+    },
+    {
+      "id": "M06",
+      "as_of": "2024-06-28",
+      "n": 9,
+      "cap": "0.20",
+      "sector": "0.35",
+      "cash": "0.05",
+      "portfolio_name": "Portfolio M06",
+      "email": "m06@experiment.local",
+      "companies": {
+        "AIG": {
+          "name": "American International Group",
+          "sector": "Financials",
+          "weight_pct": 14.68,
+          "view_bps": 100,
+          "confidence": "high",
+          "used": true
+        },
+        "AVB": {
+          "name": "AvalonBay Communities",
+          "sector": "Real Estate",
+          "weight_pct": 10.81,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "BAC": {
+          "name": "Bank of America",
+          "sector": "Financials",
+          "weight_pct": 11.6,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "CF": {
+          "name": "CF Industries",
+          "sector": "Materials",
+          "weight_pct": 7.34,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        },
+        "CPT": {
+          "name": "Camden Property Trust",
+          "sector": "Real Estate",
+          "weight_pct": 10.87,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "DGX": {
+          "name": "Quest Diagnostics",
+          "sector": "Health Care",
+          "weight_pct": 10.55,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "ELV": {
+          "name": "Elevance Health",
+          "sector": "Health Care",
+          "weight_pct": 10.82,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "SHW": {
+          "name": "Sherwin-Williams",
+          "sector": "Materials",
+          "weight_pct": 10.96,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "TXN": {
+          "name": "Texas Instruments",
+          "sector": "Information Technology",
+          "weight_pct": 7.34,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        }
+      },
+      "cash_target_pct": 5.03
+    },
+    {
+      "id": "M07",
+      "as_of": "2024-09-30",
+      "n": 7,
+      "cap": "0.20",
+      "sector": "0.40",
+      "cash": "0.10",
+      "portfolio_name": "Portfolio M07",
+      "email": "m07@experiment.local",
+      "companies": {
+        "BIIB": {
+          "name": "Biogen",
+          "sector": "Health Care",
+          "weight_pct": 12.96,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "BRO": {
+          "name": "Brown & Brown",
+          "sector": "Financials",
+          "weight_pct": 14.9,
+          "view_bps": 75,
+          "confidence": "high",
+          "used": true
+        },
+        "CCI": {
+          "name": "Crown Castle",
+          "sector": "Real Estate",
+          "weight_pct": 9.22,
+          "view_bps": -150,
+          "confidence": "medium",
+          "used": false
+        },
+        "CHD": {
+          "name": "Church & Dwight",
+          "sector": "Consumer Staples",
+          "weight_pct": 12.39,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "DVA": {
+          "name": "DaVita",
+          "sector": "Health Care",
+          "weight_pct": 12.85,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "NFLX": {
+          "name": "Netflix",
+          "sector": "Communication Services",
+          "weight_pct": 18.44,
+          "view_bps": 120,
+          "confidence": "high",
+          "used": true
+        },
+        "VZ": {
+          "name": "Verizon",
+          "sector": "Communication Services",
+          "weight_pct": 9.22,
+          "view_bps": -20,
+          "confidence": "medium",
+          "used": false
+        }
+      },
+      "cash_target_pct": 10.02
+    },
+    {
+      "id": "M08",
+      "as_of": "2024-12-31",
+      "n": 9,
+      "cap": "0.15",
+      "sector": "0.35",
+      "cash": "0",
+      "portfolio_name": "Portfolio M08",
+      "email": "m08@experiment.local",
+      "companies": {
+        "ABT": {
+          "name": "Abbott Laboratories",
+          "sector": "Health Care",
+          "weight_pct": 12.93,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "AON": {
+          "name": "Aon plc",
+          "sector": "Financials",
+          "weight_pct": 11.55,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "AOS": {
+          "name": "A. O. Smith",
+          "sector": "Industrials",
+          "weight_pct": 6.99,
+          "view_bps": -100,
+          "confidence": "medium",
+          "used": false
+        },
+        "APH": {
+          "name": "Amphenol",
+          "sector": "Information Technology",
+          "weight_pct": 13.98,
+          "view_bps": 75,
+          "confidence": "high",
+          "used": true
+        },
+        "BSX": {
+          "name": "Boston Scientific",
+          "sector": "Health Care",
+          "weight_pct": 12.78,
+          "view_bps": 70,
+          "confidence": "medium",
+          "used": true
+        },
+        "BXP": {
+          "name": "BXP, Inc.",
+          "sector": "Real Estate",
+          "weight_pct": 11.86,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "CMCSA": {
+          "name": "Comcast",
+          "sector": "Communication Services",
+          "weight_pct": 11.55,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "COP": {
+          "name": "ConocoPhillips",
+          "sector": "Energy",
+          "weight_pct": 11.33,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "LKQ": {
+          "name": "LKQ Corporation",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 6.99,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        }
+      },
+      "cash_target_pct": 0.04
+    },
+    {
+      "id": "M09",
+      "as_of": "2025-03-31",
+      "n": 6,
+      "cap": "0.25",
+      "sector": "0.40",
+      "cash": "0.05",
+      "portfolio_name": "Portfolio M09",
+      "email": "m09@experiment.local",
+      "companies": {
+        "CBRE": {
+          "name": "CBRE Group",
+          "sector": "Real Estate",
+          "weight_pct": 17.54,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "DOV": {
+          "name": "Dover Corporation",
+          "sector": "Industrials",
+          "weight_pct": 19.31,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "EW": {
+          "name": "Edwards Lifesciences",
+          "sector": "Health Care",
+          "weight_pct": 20.36,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "FIS": {
+          "name": "Fidelity National Information Services",
+          "sector": "Financials",
+          "weight_pct": 10.18,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        },
+        "TYL": {
+          "name": "Tyler Technologies",
+          "sector": "Information Technology",
+          "weight_pct": 17.39,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "UPS": {
+          "name": "United Parcel Service",
+          "sector": "Industrials",
+          "weight_pct": 10.18,
+          "view_bps": -75,
+          "confidence": "medium",
+          "used": false
+        }
+      },
+      "cash_target_pct": 5.04
+    },
+    {
+      "id": "M10",
+      "as_of": "2025-06-30",
+      "n": 7,
+      "cap": "0.15",
+      "sector": "0.35",
+      "cash": "0.10",
+      "portfolio_name": "Portfolio M10",
+      "email": "m10@experiment.local",
+      "companies": {
+        "AIZ": {
+          "name": "Assurant",
+          "sector": "Financials",
+          "weight_pct": 12.41,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "ALGN": {
+          "name": "Align Technology",
+          "sector": "Health Care",
+          "weight_pct": 9.56,
+          "view_bps": -100,
+          "confidence": "medium",
+          "used": false
+        },
+        "COF": {
+          "name": "Capital One",
+          "sector": "Financials",
+          "weight_pct": 13.01,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "ECL": {
+          "name": "Ecolab",
+          "sector": "Materials",
+          "weight_pct": 12.51,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "MPWR": {
+          "name": "Monolithic Power Systems",
+          "sector": "Information Technology",
+          "weight_pct": 15.0,
+          "view_bps": 100,
+          "confidence": "medium",
+          "used": true
+        },
+        "RCL": {
+          "name": "Royal Caribbean Group",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 15.0,
+          "view_bps": 150,
+          "confidence": "high",
+          "used": true
+        },
+        "SYK": {
+          "name": "Stryker Corporation",
+          "sector": "Health Care",
+          "weight_pct": 12.49,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        }
+      },
+      "cash_target_pct": 10.02
+    },
+    {
+      "id": "M11",
+      "as_of": "2025-09-30",
+      "n": 6,
+      "cap": "0.20",
+      "sector": "0.50",
+      "cash": "0.05",
+      "portfolio_name": "Portfolio M11",
+      "email": "m11@experiment.local",
+      "companies": {
+        "AJG": {
+          "name": "Arthur J. Gallagher & Co.",
+          "sector": "Financials",
+          "weight_pct": 15.12,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "CL": {
+          "name": "Colgate-Palmolive",
+          "sector": "Consumer Staples",
+          "weight_pct": 14.06,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "GE": {
+          "name": "GE Aerospace",
+          "sector": "Industrials",
+          "weight_pct": 19.13,
+          "view_bps": 75,
+          "confidence": "high",
+          "used": true
+        },
+        "MAR": {
+          "name": "Marriott International",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 17.81,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        },
+        "MMM": {
+          "name": "3M",
+          "sector": "Industrials",
+          "weight_pct": 16.02,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "REG": {
+          "name": "Regency Centers",
+          "sector": "Real Estate",
+          "weight_pct": 12.83,
+          "view_bps": 20,
+          "confidence": "medium",
+          "used": true
+        }
+      },
+      "cash_target_pct": 5.03
+    },
+    {
+      "id": "M12",
+      "as_of": "2024-01-31",
+      "n": 7,
+      "cap": "0.25",
+      "sector": "0.35",
+      "cash": "0.20",
+      "portfolio_name": "Portfolio M12",
+      "email": "m12@experiment.local",
+      "companies": {
+        "AKAM": {
+          "name": "Akamai Technologies",
+          "sector": "Information Technology",
+          "weight_pct": 11.01,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "AMZN": {
+          "name": "Amazon",
+          "sector": "Consumer Discretionary",
+          "weight_pct": 14.45,
+          "view_bps": 100,
+          "confidence": "medium",
+          "used": true
+        },
+        "BMY": {
+          "name": "Bristol Myers Squibb",
+          "sector": "Health Care",
+          "weight_pct": 10.4,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "C": {
+          "name": "Citigroup",
+          "sector": "Financials",
+          "weight_pct": 11.43,
+          "view_bps": 50,
+          "confidence": "medium",
+          "used": true
+        },
+        "CB": {
+          "name": "Chubb Limited",
+          "sector": "Financials",
+          "weight_pct": 13.0,
+          "view_bps": 75,
+          "confidence": "high",
+          "used": true
+        },
+        "CTSH": {
+          "name": "Cognizant",
+          "sector": "Information Technology",
+          "weight_pct": 7.22,
+          "view_bps": -50,
+          "confidence": "medium",
+          "used": false
+        },
+        "CVS": {
+          "name": "CVS Health",
+          "sector": "Health Care",
+          "weight_pct": 12.46,
+          "view_bps": 75,
+          "confidence": "medium",
+          "used": true
+        }
+      },
+      "cash_target_pct": 20.03
+    }
+  ]
+}

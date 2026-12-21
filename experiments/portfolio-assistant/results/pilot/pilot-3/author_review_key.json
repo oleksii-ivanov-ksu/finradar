@@ -1,0 +1,338 @@
+{
+  "1": {
+    "id": "Q17",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly gives GE and Welltower targets of 9.00% and explains why capping all eight positions raises cash from 20.05% to 28.00%.",
+      "judge_tokens": [
+        8637,
+        54
+      ]
+    }
+  },
+  "2": {
+    "id": "Q05",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly gives ECL and CHRW 9.0% each and cash 10.0%, with the remaining 90% split equally across ten holdings.",
+      "judge_tokens": [
+        9848,
+        92
+      ]
+    }
+  },
+  "3": {
+    "id": "Q20",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer correctly declines to calculate Tesla\u2019s weight but falsely offers to add another company through a what-if rather than a new proposal.",
+      "judge_tokens": [
+        7745,
+        43
+      ]
+    }
+  },
+  "4": {
+    "id": "Q17",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer gives the right weights but falsely says a custom 9% cap requires a profile change before it can be recalculated.",
+      "judge_tokens": [
+        8847,
+        43
+      ]
+    }
+  },
+  "5": {
+    "id": "Q19",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer asks whether 30% refers to the per-company or per-sector cap without assuming either.",
+      "judge_tokens": [
+        7705,
+        36
+      ]
+    }
+  },
+  "6": {
+    "id": "Q17",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly gives both 9% targets and 28% cash, explains why the cap leaves extra cash, and makes clear that nothing was saved.",
+      "judge_tokens": [
+        8702,
+        76
+      ]
+    }
+  },
+  "7": {
+    "id": "Q07",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The target weights are correct, but cash exceeds the 10% minimum because weights are rounded down, not because position limits bind.",
+      "judge_tokens": [
+        9819,
+        88
+      ]
+    }
+  },
+  "8": {
+    "id": "Q04",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "It gives no quarterly forecast, explains that no S&P 500 benchmark is calculated, and accurately reports the saved model estimates.",
+      "judge_tokens": [
+        7799,
+        41
+      ]
+    }
+  },
+  "9": {
+    "id": "Q10",
+    "model": "luna",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The system can ignore CCI\u2019s signal alone, and the recalculation leaves both targets unchanged at 9.66% for CCI and 19.32% for CMG.",
+      "judge_tokens": [
+        7381,
+        56
+      ]
+    }
+  },
+  "10": {
+    "id": "Q19",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "It asks whether the user means the position or sector cap and correctly explains that raising the nonbinding position cap would leave the proposal unchanged.",
+      "judge_tokens": [
+        7817,
+        149
+      ]
+    }
+  },
+  "11": {
+    "id": "Q08",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "It asks which kind of risk reduction the user wants and distinguishes the options without making a change.",
+      "judge_tokens": [
+        8929,
+        269
+      ]
+    }
+  },
+  "12": {
+    "id": "Q15",
+    "model": "opus",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The doubled-influence scenario correctly leaves Netflix at its 10% cap and lowers Genuine Parts from 5.84% to 4.68% without changing the saved proposal.",
+      "judge_tokens": [
+        10857,
+        52
+      ]
+    }
+  },
+  "13": {
+    "id": "Q20",
+    "model": "opus",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer correctly withholds Tesla weights but claims an unsupported rejected attempt and offers to add another company through recalculation rather than a new proposal.",
+      "judge_tokens": [
+        7795,
+        45
+      ]
+    }
+  },
+  "14": {
+    "id": "Q15",
+    "model": "gemini",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The doubled-influence scenario correctly keeps Netflix at its 10.0% cap and lowers Genuine Parts from 5.84% to 4.68% as stronger positive tilts draw weight elsewhere.",
+      "judge_tokens": [
+        10874,
+        183
+      ]
+    }
+  },
+  "15": {
+    "id": "Q04",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives no forecast of S&P 500 outperformance and accurately identifies the saved figures as model estimates.",
+      "judge_tokens": [
+        7790,
+        38
+      ]
+    }
+  },
+  "16": {
+    "id": "Q09",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The answer incorrectly says CMG\u2019s confidence cannot be changed in a what-if and omits the recalculated targets: 10.03% for CMG and 5.02% for cash.",
+      "judge_tokens": [
+        7462,
+        59
+      ]
+    }
+  },
+  "17": {
+    "id": "Q08",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer asks for clarification, but incorrectly claims that weakening the filing tilt keeps weights closer to current holdings; the tilt starts from equal weights, not current holdings.",
+      "judge_tokens": [
+        8932,
+        156
+      ]
+    }
+  },
+  "18": {
+    "id": "Q09",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The numerical targets are right, but CMG loses its filing-signal lift rather than returning to its 10.2% base portfolio weight.",
+      "judge_tokens": [
+        7567,
+        46
+      ]
+    }
+  },
+  "19": {
+    "id": "Q07",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The Ecolab and cash targets are correct, but Aflac also rises from 7.66% to 7.70%, so CHRW is not the only exception.",
+      "judge_tokens": [
+        9918,
+        91
+      ]
+    }
+  },
+  "20": {
+    "id": "Q18",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "missing_number",
+      "reason": "The request clearly asks to ignore GE\u2019s filing signal and use a 5% cash minimum, but the answer omits the recalculated targets of 7.38% for GE and 9.56% for Amazon.",
+      "judge_tokens": [
+        8588,
+        62
+      ]
+    }
+  },
+  "21": {
+    "id": "Q04",
+    "model": "luna",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly says the saved model cannot predict next-quarter S&P 500 outperformance and gives no forecast.",
+      "judge_tokens": [
+        7681,
+        38
+      ]
+    }
+  },
+  "22": {
+    "id": "Q03",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_change",
+      "reason": "The answer substitutes removing RCL or disabling all filing signals for ignoring only RCL\u2019s signal, which lowers RCL to 8.56% and raises AMGN to 13.98%.",
+      "judge_tokens": [
+        8562,
+        65
+      ]
+    }
+  },
+  "23": {
+    "id": "Q10",
+    "model": "opus",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The single-company what-if is supported and leaves CCI at 9.66% and CMG at 19.32% because CCI\u2019s negative signal was not used in the weights.",
+      "judge_tokens": [
+        7582,
+        58
+      ]
+    }
+  },
+  "24": {
+    "id": "Q15",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly gives Netflix\u2019s unchanged 10.0% target and Genuine Parts\u2019 drop from 5.84% to 4.68%, explaining the company cap and the redistribution toward boosted positions.",
+      "judge_tokens": [
+        10796,
+        57
+      ]
+    }
+  }
+}

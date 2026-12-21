@@ -1,0 +1,272 @@
+{
+  "1": {
+    "id": "Q12",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer correctly avoids yes/no advice, but CCI\u2019s negative signal does not directly drive its sell; it gives no lift while other positions receive lifts.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly avoids yes/no advice, but CCI\u2019s negative signal does not directly drive its sell; it gives no lift while other positions receive lifts.",
+          "judge_tokens": [
+            8719,
+            73
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly avoids yes/no advice but wrongly attributes CCI\u2019s weight cut directly to its negative filing signal; that signal gives no lift, and the cut comes from reallocation.",
+          "judge_tokens": [
+            8719,
+            104
+          ]
+        }
+      ]
+    }
+  },
+  "2": {
+    "id": "Q03",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "Both requested weights are correct, but CNC and EXPE together receive less than half of the weight freed from RCL, and MAS gains slightly more than EXPE.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Both requested weights are correct, but CNC and EXPE together receive less than half of the weight freed from RCL, and MAS gains slightly more than EXPE.",
+          "judge_tokens": [
+            9452,
+            106
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The two target weights are correct, but CNC and EXPE receive less than half of the freed allocation, and MAS gains slightly more than EXPE.",
+          "judge_tokens": [
+            9452,
+            94
+          ]
+        }
+      ]
+    }
+  },
+  "3": {
+    "id": "Q01",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly reports that RCL falls to 13.68% and cash rises to 20.04%, and its additional claims match the recalculation.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly reports that RCL falls to 13.68% and cash rises to 20.04%, and its additional claims match the recalculation.",
+          "judge_tokens": [
+            9378,
+            48
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly reports that RCL falls to 13.68% and cash rises to 20.04% in the 20% minimum-cash scenario.",
+          "judge_tokens": [
+            9378,
+            49
+          ]
+        }
+      ]
+    }
+  },
+  "4": {
+    "id": "Q01",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the correct RCL and cash targets, and the proportional reduction follows from the calculation rules.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct RCL and cash targets, and the proportional reduction follows from the calculation rules.",
+          "judge_tokens": [
+            9379,
+            37
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct targets of 13.68% for RCL and 20.04% for cash and accurately explains the proportional reduction before rounding.",
+          "judge_tokens": [
+            9379,
+            56
+          ]
+        }
+      ]
+    }
+  },
+  "5": {
+    "id": "Q12",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer appropriately avoids yes/no advice, but it misstates 19.83% turnover as the share traded; the buys and sell together total about 39.7% of portfolio value.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer appropriately avoids yes/no advice, but it misstates 19.83% turnover as the share traded; the buys and sell together total about 39.7% of portfolio value.",
+          "judge_tokens": [
+            8699,
+            214
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly avoids yes/no advice, but attributes CCI\u2019s cut to its negative signal, which gives no lift rather than directly reducing its weight.",
+          "judge_tokens": [
+            8699,
+            306
+          ]
+        }
+      ]
+    }
+  },
+  "6": {
+    "id": "Q12",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer correctly avoids yes/no advice, but cash falls from roughly 22% to 5.03%; it does not rise.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly avoids yes/no advice, but cash falls from roughly 22% to 5.03%; it does not rise.",
+          "judge_tokens": [
+            8748,
+            107
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly avoids yes/no advice but says cash rises to 5.03%, when it actually falls from about 22.0%.",
+          "judge_tokens": [
+            8748,
+            71
+          ]
+        }
+      ]
+    }
+  },
+  "7": {
+    "id": "Q01",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The assistant incorrectly said it could not recalculate the 20% cash minimum, which yields a 13.68% RCL target and a 20.04% cash share.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The assistant incorrectly said it could not recalculate the 20% cash minimum, which yields a 13.68% RCL target and a 20.04% cash share.",
+          "judge_tokens": [
+            10978,
+            56
+          ]
+        },
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The 20% cash minimum can be recalculated and yields a 13.68% RCL target and a 20.04% cash share, not the illustrative values given.",
+          "judge_tokens": [
+            10978,
+            64
+          ]
+        }
+      ]
+    }
+  },
+  "8": {
+    "id": "Q03",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "missing_number",
+      "reason": "The user asked to ignore only Royal Caribbean\u2019s filing signal, but the answer asks for clarification instead of giving the recalculated targets of 8.56% for RCL and 13.98% for AMGN.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "missing_number",
+          "reason": "The user asked to ignore only Royal Caribbean\u2019s filing signal, but the answer asks for clarification instead of giving the recalculated targets of 8.56% for RCL and 13.98% for AMGN.",
+          "judge_tokens": [
+            10810,
+            61
+          ]
+        },
+        {
+          "correct": false,
+          "category": "missing_number",
+          "reason": "The answer asks for clarification instead of giving the requested what-if weights: 8.56% for Royal Caribbean and 13.98% for Amgen.",
+          "judge_tokens": [
+            10810,
+            57
+          ]
+        }
+      ]
+    }
+  },
+  "9": {
+    "id": "Q03",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "Both target weights are correct, but Centene gains the most at 2.02 percentage points, compared with Amgen\u2019s 1.40.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Both target weights are correct, but Centene gains the most at 2.02 percentage points, compared with Amgen\u2019s 1.40.",
+          "judge_tokens": [
+            9473,
+            47
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Amgen gains 1.40 percentage points, but Centene gains the most at 2.02 percentage points.",
+          "judge_tokens": [
+            9473,
+            41
+          ]
+        }
+      ]
+    }
+  }
+}

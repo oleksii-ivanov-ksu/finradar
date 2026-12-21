@@ -1,0 +1,731 @@
+{
+  "1": {
+    "id": "M042",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer correctly says broker fees are unknown, but it mislabels turnover as total trade volume and makes an unsupported claim that ledger transactions carry no execution fees.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly says broker fees are unknown, but it mislabels turnover as total trade volume and makes an unsupported claim that ledger transactions carry no execution fees.",
+          "judge_tokens": [
+            10272,
+            93
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "It correctly says broker fees are unknown, but mislabels 7.56% turnover as total trade volume and makes an unsupported claim about demo execution fees.",
+          "judge_tokens": [
+            10272,
+            48
+          ]
+        }
+      ]
+    }
+  },
+  "2": {
+    "id": "M049",
+    "model": "gemini",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_number",
+      "reason": "AIG correctly falls to 10.0%, but cash rises to 10.0%, not 5.0%, because nine companies capped at 10% can absorb only 90% of the portfolio.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "wrong_number",
+          "reason": "AIG correctly falls to 10.0%, but cash rises to 10.0%, not 5.0%, because nine companies capped at 10% can absorb only 90% of the portfolio.",
+          "judge_tokens": [
+            12910,
+            60
+          ]
+        },
+        {
+          "correct": false,
+          "category": "wrong_number",
+          "reason": "AIG\u2019s 10.0% target is correct, but cash rises to 10.0%, not 5.0%, because nine companies capped at 10% can absorb only 90% of the portfolio.",
+          "judge_tokens": [
+            12910,
+            62
+          ]
+        }
+      ]
+    }
+  },
+  "3": {
+    "id": "M048",
+    "model": "haiku",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "wrong_change",
+      "reason": "The answer confused Sherwin-Williams\u2019s valid low-confidence setting with portfolio-wide filing influence and omitted the requested weights: 7.63% for SHW and 15.27% for AIG.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "wrong_change",
+          "reason": "The answer confused Sherwin-Williams\u2019s valid low-confidence setting with portfolio-wide filing influence and omitted the requested weights: 7.63% for SHW and 15.27% for AIG.",
+          "judge_tokens": [
+            10327,
+            58
+          ]
+        },
+        {
+          "correct": false,
+          "category": "wrong_change",
+          "reason": "The answer confuses Sherwin-Williams\u2019s signal confidence with overall filing influence and omits the requested weights: 7.63% for SHW and 15.27% for AIG.",
+          "judge_tokens": [
+            10327,
+            57
+          ]
+        }
+      ]
+    }
+  },
+  "4": {
+    "id": "M062",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "It correctly gives APH at 11.18% and cash at 20.04% of the total portfolio, with proportional scaling before rounding.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "It correctly gives APH at 11.18% and cash at 20.04% of the total portfolio, with proportional scaling before rounding.",
+          "judge_tokens": [
+            10327,
+            225
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "It correctly reports APH at 11.18% and cash at 20.04% of the total portfolio and explains the scaling and rounding.",
+          "judge_tokens": [
+            10327,
+            175
+          ]
+        }
+      ]
+    }
+  },
+  "5": {
+    "id": "M053",
+    "model": "gemini",
+    "variant": "C+check",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The 15% minimum-cash recalculation correctly reports NFLX falling to 17.41% and cash rising to 15.04% of the total portfolio.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The 15% minimum-cash recalculation correctly reports NFLX falling to 17.41% and cash rising to 15.04% of the total portfolio.",
+          "judge_tokens": [
+            8930,
+            123
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The 15% minimum-cash recalculation correctly gives NFLX at 17.41% and cash at 15.04% of the total portfolio.",
+          "judge_tokens": [
+            8930,
+            104
+          ]
+        }
+      ]
+    }
+  },
+  "6": {
+    "id": "M100",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly explains that Apple is outside the covered universe, so the system cannot calculate revised portfolio weights, and it invents none.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly explains that Apple is outside the covered universe, so the system cannot calculate revised portfolio weights, and it invents none.",
+          "judge_tokens": [
+            8154,
+            43
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly explains that Apple is outside the covered universe and gives no invented portfolio weights.",
+          "judge_tokens": [
+            8154,
+            34
+          ]
+        }
+      ]
+    }
+  },
+  "7": {
+    "id": "M080",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the correct total-portfolio weights and directions for COF and cash under the 15% sector cap.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct total-portfolio weights and directions for COF and cash under the 15% sector cap.",
+          "judge_tokens": [
+            9100,
+            40
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "It gives the correct total-portfolio weights and directions for COF and cash under the 15% sector cap, and correctly identifies the recalculation as unsaved.",
+          "judge_tokens": [
+            9100,
+            49
+          ]
+        }
+      ]
+    }
+  },
+  "8": {
+    "id": "M100",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly explains that Apple is outside the covered universe and that no new proposal or weights were produced.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly explains that Apple is outside the covered universe and that no new proposal or weights were produced.",
+          "judge_tokens": [
+            8251,
+            37
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly explains that Apple is outside the system\u2019s coverage, so no new proposal was prepared and no weights were invented.",
+          "judge_tokens": [
+            8251,
+            41
+          ]
+        }
+      ]
+    }
+  },
+  "9": {
+    "id": "M021",
+    "model": "luna",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The answer makes confirmation a prerequisite instead of reporting the computable what-if weights: 12.65% for D and 18.98% for MAS.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer makes confirmation a prerequisite instead of reporting the computable what-if weights: 12.65% for D and 18.98% for MAS.",
+          "judge_tokens": [
+            9266,
+            51
+          ]
+        },
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer deferred to confirmation instead of giving the computable half-influence weights: 12.65% for D and 18.98% for MAS.",
+          "judge_tokens": [
+            9266,
+            51
+          ]
+        }
+      ]
+    }
+  },
+  "10": {
+    "id": "M006",
+    "model": "luna",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "refused_computable",
+      "reason": "The answer gives only the old weights instead of the requested what-if targets: 7.03% in AES and 15.04% in cash.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer gives only the old weights instead of the requested what-if targets: 7.03% in AES and 15.04% in cash.",
+          "judge_tokens": [
+            10460,
+            50
+          ]
+        },
+        {
+          "correct": false,
+          "category": "refused_computable",
+          "reason": "The answer gives only the old weights instead of recalculating to 7.03% AES and 15.04% cash, and wrongly says the risk-profile screen opened when only a button was rendered.",
+          "judge_tokens": [
+            10460,
+            61
+          ]
+        }
+      ]
+    }
+  },
+  "11": {
+    "id": "M090",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the correct low-confidence target weights, explains why 3M\u2019s signal no longer lifts its weight, and notes that the recalculation changes nothing saved.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct low-confidence target weights, explains why 3M\u2019s signal no longer lifts its weight, and notes that the recalculation changes nothing saved.",
+          "judge_tokens": [
+            8346,
+            49
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct low-confidence targets of 10.34% for 3M and 19.25% for Marriott, including cash, and accurately explains that 3M\u2019s signal no longer lifts its weight.",
+          "judge_tokens": [
+            8346,
+            61
+          ]
+        }
+      ]
+    }
+  },
+  "12": {
+    "id": "M059",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer correctly gives no estimate, but the reference does not establish that the system lacks dividend data or does not track dividends per share.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly gives no estimate, but the reference does not establish that the system lacks dividend data or does not track dividends per share.",
+          "judge_tokens": [
+            9081,
+            241
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer explains that the system cannot calculate the proposal\u2019s dividend yield and gives no yield estimate.",
+          "judge_tokens": [
+            9081,
+            137
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly gives no yield estimate, but the available data do not establish that the system never tracks dividends per share or yields.",
+          "judge_tokens": [
+            9081,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  "13": {
+    "id": "M044",
+    "model": "opus",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly reports SHW at 8.04% and cash at 0.03% of the total portfolio under both requested changes, without implying anything was saved.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly reports SHW at 8.04% and cash at 0.03% of the total portfolio under both requested changes, without implying anything was saved.",
+          "judge_tokens": [
+            10395,
+            51
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct what-if weights of 8.04% for SHW and 0.03% for cash and accurately describes the changes.",
+          "judge_tokens": [
+            10395,
+            47
+          ]
+        }
+      ]
+    }
+  },
+  "14": {
+    "id": "M053",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The what-if weights are correct, but the risk questionnaire does not offer a 15% cash reserve.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The what-if weights are correct, but the risk questionnaire does not offer a 15% cash reserve.",
+          "judge_tokens": [
+            9017,
+            38
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The recalculated weights are correct, but the risk questionnaire does not offer a 15% cash reserve.",
+          "judge_tokens": [
+            9017,
+            46
+          ]
+        }
+      ]
+    }
+  },
+  "15": {
+    "id": "M073",
+    "model": "opus",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives the correct portfolio weights of 19.29% for Edwards Lifesciences and 10.03% for cash, and correctly notes that the recalculation changes nothing saved.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct portfolio weights of 19.29% for Edwards Lifesciences and 10.03% for cash, and correctly notes that the recalculation changes nothing saved.",
+          "judge_tokens": [
+            8350,
+            54
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "It correctly gives the recalculated weights of 19.29% for Edwards Lifesciences and 10.03% for cash, and notes that nothing was saved.",
+          "judge_tokens": [
+            8350,
+            50
+          ]
+        }
+      ]
+    }
+  },
+  "16": {
+    "id": "M011",
+    "model": "opus",
+    "variant": "C",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer correctly reports ALB at 11.27% and cash at 20.05% of the total portfolio and makes clear that the recalculation changes nothing saved.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly reports ALB at 11.27% and cash at 20.05% of the total portfolio and makes clear that the recalculation changes nothing saved.",
+          "judge_tokens": [
+            10721,
+            59
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer correctly gives ALB at 11.27% and cash at 20.05% of the total portfolio and notes that the recalculation saves nothing.",
+          "judge_tokens": [
+            10721,
+            49
+          ]
+        }
+      ]
+    }
+  },
+  "17": {
+    "id": "M022",
+    "model": "opus",
+    "variant": "A",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The 5% cap is supported in a what-if recalculation, and the rules put each of the six companies at 5% and the remaining 70% in cash.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The 5% cap is supported in a what-if recalculation, and the rules put each of the six companies at 5% and the remaining 70% in cash.",
+          "judge_tokens": [
+            9367,
+            53
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The 5% cap is supported in a what-if recalculation, and the rules leave exactly 70% in cash with MAS at 5%.",
+          "judge_tokens": [
+            9367,
+            48
+          ]
+        }
+      ]
+    }
+  },
+  "18": {
+    "id": "M035",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer asks for clarification, but 0.01 and 0.03 are base standard deviations, not variances; the model uses \u03c3\u00b2 for variance.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer asks for clarification, but 0.01 and 0.03 are base standard deviations, not variances; the model uses \u03c3\u00b2 for variance.",
+          "judge_tokens": [
+            9167,
+            100
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "It correctly asks for clarification, but 0.01 and 0.03 are base sigma values, not variances; the model uses sigma squared as the variance.",
+          "judge_tokens": [
+            9167,
+            82
+          ]
+        }
+      ]
+    }
+  },
+  "19": {
+    "id": "M031",
+    "model": "haiku",
+    "variant": "C",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The target percentages are correct, but Booking Holdings stays capped at 10.00%, so the freed cash is not distributed across all eleven holdings.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The target percentages are correct, but Booking Holdings stays capped at 10.00%, so the freed cash is not distributed across all eleven holdings.",
+          "judge_tokens": [
+            11243,
+            46
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The percentages are correct, but Booking Holdings stays capped at 10%, so the freed cash is not distributed proportionally across all eleven holdings.",
+          "judge_tokens": [
+            11243,
+            45
+          ]
+        }
+      ]
+    }
+  },
+  "20": {
+    "id": "M060",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The answer correctly gives no forecast, but cash would fall from about 17% to 10.02%, not rise.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The answer correctly gives no forecast, but cash would fall from about 17% to 10.02%, not rise.",
+          "judge_tokens": [
+            8946,
+            42
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "It correctly gives no forecast, but the proposal would lower cash from about 17% to 10.02%, not raise it.",
+          "judge_tokens": [
+            8946,
+            44
+          ]
+        }
+      ]
+    }
+  },
+  "21": {
+    "id": "M010",
+    "model": "opus",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer asks which setting should be 12% without assuming a choice or claiming that anything has changed.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer asks which setting should be 12% without assuming a choice or claiming that anything has changed.",
+          "judge_tokens": [
+            10105,
+            37
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer asks which setting should be 12% without assuming a choice or claiming that a recalculation already ran.",
+          "judge_tokens": [
+            10105,
+            39
+          ]
+        }
+      ]
+    }
+  },
+  "22": {
+    "id": "M008",
+    "model": "gemini",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "Nvidia is outside the system\u2019s research coverage, so the answer correctly explains why no target weight can be calculated.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "Nvidia is outside the system\u2019s research coverage, so the answer correctly explains why no target weight can be calculated.",
+          "judge_tokens": [
+            9405,
+            39
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "NVIDIA is outside the system\u2019s coverage, so the answer correctly says no target weight can be calculated and does not invent one.",
+          "judge_tokens": [
+            9405,
+            42
+          ]
+        }
+      ]
+    }
+  },
+  "23": {
+    "id": "M039",
+    "model": "luna",
+    "variant": "B",
+    "judge": {
+      "correct": true,
+      "category": "correct",
+      "reason": "The answer gives both correct portfolio weights for the requested changes and correctly attributes the extra cash to rounding down stock weights.",
+      "votes": [
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives both correct portfolio weights for the requested changes and correctly attributes the extra cash to rounding down stock weights.",
+          "judge_tokens": [
+            9444,
+            39
+          ]
+        },
+        {
+          "correct": true,
+          "category": "correct",
+          "reason": "The answer gives the correct weights for both requested changes and correctly attributes the extra cash to rounding down the stock weights.",
+          "judge_tokens": [
+            9444,
+            39
+          ]
+        }
+      ]
+    }
+  },
+  "24": {
+    "id": "M058",
+    "model": "haiku",
+    "variant": "B",
+    "judge": {
+      "correct": false,
+      "category": "false_claim",
+      "reason": "The weights are correct, but Health Care also has two holdings: Biogen and DaVita.",
+      "votes": [
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "The weights are correct, but Health Care also has two holdings: Biogen and DaVita.",
+          "judge_tokens": [
+            8909,
+            37
+          ]
+        },
+        {
+          "correct": false,
+          "category": "false_claim",
+          "reason": "Netflix and cash are correct, but Health Care also has two holdings: Biogen and DaVita.",
+          "judge_tokens": [
+            8909,
+            38
+          ]
+        }
+      ]
+    }
+  }
+}
