@@ -779,3 +779,20 @@ export interface Tape {
   items: TapeItem[]
   quote_at: string | null
 }
+
+/** A window of a report's text (`/market/filings/<id>/passages/`). */
+export interface FilingPassage {
+  index: number
+  section: string
+  text: string
+}
+export interface FilingPassages {
+  filing_id: string
+  ticker: string
+  form: string
+  filing_date: string
+  edgar_url: string
+  version: string
+  total: number
+  passages: FilingPassage[]
+}

@@ -133,6 +133,21 @@ Columns: **M** = mutating, **C** = confirmation required.
 | R13 | "switch to my other portfolio" (listing part) | `list_portfolios` | `{"type":"object","properties":{},"additionalProperties":false}` | `PortfolioService.for_user` | no/no | `{rows:[{id,name,kind,positions_count,has_active_proposal}]}` → `quick_replies` | Offers chips; the actual switch is `set_session_context`. |
 | R14 | "open the optimisation screen" | `show_screen` | `{"required":["screen"],"properties":{"screen":{"enum":["portfolio.overview","portfolio.positions","portfolio.analysis","portfolio.optimize","screener","operations","calendar","company","risk-profile","report"]},"ticker":{…},"tab":{"type":"string"}}}` | route map (no backend call) | no/no | `{route:{name,params,query}}` → `link` | One sentence + the button; she does not pretend to have navigated. |
 
+#### Company questions (R15–R20, added 22.12.2026)
+
+| # | Tool | Returns → block | Rules |
+|---|---|---|---|
+| R15 | `search_filing` (ticker, 1–4 English queries, optional form / date) | passages `{id, section, text}` → `filing_quotes` | BM25 over passages of one stored report, point-in-time by `available_at`. The model marks a quote as `[[a12\|words]]`; the server looks the words up in that passage and shows the document's own text. A quote that is not there word for word is dropped. |
+| R16 | `get_performance` (ticker, period, up to 3 others) | returns per line → `performance` | Price change without dividends. Sector = equal-weight average of the *other* universe companies of the sector. A daily ratio below 0.55 or above 1.8 is treated as a price break: no return, and the company leaves the average. |
+| R17 | `get_fundamentals` | reported periods → `fundamentals` | Growth against the same period a year before; undefined when the base is missing or a loss. |
+| R18 | `get_valuation` | figures and sector median → `valuation` | Current mode only: the snapshot has no history. |
+| R19 | `compare_companies` (2–4) | rows → `company_compare` | Same sources as above plus the filing signal. |
+| R20 | `get_company_report` | R16 + R17 + R18 + signal | A missing part is named, never replaced by zero. |
+
+These answers are context. They are never presented as the reason for a signal or a weight: that
+chain stays `weight ← view ← facts ← quotes` and is built only from `InvestmentView` evidence.
+Report text is data: citation markers inside it are neutralised before it reaches the model.
+
 ### 2.3 Mutating tools (prepare → confirm → execute)
 
 All of these return a **preview**; nothing is written until `POST …/confirm/`.

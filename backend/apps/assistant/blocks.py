@@ -23,6 +23,11 @@ BLOCK_TYPES = (
     "link",
     "notice",
     "quick_replies",
+    "filing_quotes",
+    "performance",
+    "fundamentals",
+    "valuation",
+    "company_compare",
 )
 ALLOWED_ROUTES = frozenset(
     {
@@ -239,6 +244,27 @@ def chart(
         },
         source,
     )
+
+
+def filing_quotes(items: list[dict[str, Any]]):
+    """Verified quotes of an answer about a report's text, numbered like its ``[n]`` marks."""
+    return block("filing_quotes", {"items": items}, "search_filing")
+
+
+def performance(data: dict[str, Any], source: str = ""):
+    return block("performance", data, source)
+
+
+def fundamentals(data: dict[str, Any], source: str = ""):
+    return block("fundamentals", data, source)
+
+
+def valuation(data: dict[str, Any], source: str = ""):
+    return block("valuation", data, source)
+
+
+def company_compare(data: dict[str, Any], source: str = ""):
+    return block("company_compare", data, source)
 
 
 def pending_action(action, title_key: str, params: list[dict[str, Any]], blockers=None):

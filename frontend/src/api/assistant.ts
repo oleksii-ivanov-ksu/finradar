@@ -204,6 +204,99 @@ export interface QuickReply {
 }
 export type QuickRepliesBlock = BlockBase<'quick_replies', { items: QuickReply[] }>
 
+/** A quote found word for word in a stored report; `passage`/`start`/`end` locate it there. */
+export interface FilingQuote {
+  n: number
+  filing_id: string
+  ticker: string
+  filing_type: string
+  filing_date: string
+  edgar_url: string
+  section: string
+  quote: string
+  passage: number
+  start: number
+  end: number
+  version: string
+}
+export type FilingQuotesBlock = BlockBase<'filing_quotes', { items: FilingQuote[] }>
+export interface PerformanceLine {
+  key: 'company' | 'sector' | 'market'
+  ticker: string | null
+  return_pct: number | null
+  problem: 'no_history' | 'price_break' | null
+  problem_date: string | null
+  points: { x: string; y: number }[]
+}
+export type PerformanceBlock = BlockBase<
+  'performance',
+  {
+    ticker: string
+    period: string
+    start: string
+    end: string
+    sector: string | null
+    sector_companies: number
+    difference_pp: number | null
+    lines: PerformanceLine[]
+  }
+>
+export type FundamentalsBlock = BlockBase<
+  'fundamentals',
+  {
+    ticker: string
+    period_type: 'quarter' | 'annual'
+    currency: string
+    periods: {
+      label: string
+      period_end: string
+      published: string | null
+      revenue: number | null
+      revenue_yoy_pct: number | null
+      net_income: number | null
+      net_income_yoy_pct: number | null
+      operating_margin_pct: number | null
+      net_margin_pct: number | null
+      eps: number | null
+    }[]
+  }
+>
+export type ValuationBlock = BlockBase<
+  'valuation',
+  {
+    ticker: string
+    sector: string | null
+    as_of: string
+    figures: {
+      key: string
+      unit: 'x' | 'pct'
+      company: number | null
+      sector_median: number | null
+      companies: number
+    }[]
+  }
+>
+export interface CompanyCompareRow {
+  ticker: string
+  name: string
+  sector: string | null
+  return_1y_pct: number | null
+  quarter: string | null
+  revenue_yoy_pct: number | null
+  net_margin_pct: number | null
+  pe: number | null
+  roe_pct: number | null
+  dividend_yield_pct: number | null
+  view_id: string | null
+  view_bps: number | null
+  confidence: string | null
+  filing_date: string | null
+}
+export type CompanyCompareBlock = BlockBase<
+  'company_compare',
+  { as_of: string; rows: CompanyCompareRow[] }
+>
+
 export type Block =
   | TextBlock
   | CitationsBlock
@@ -218,6 +311,11 @@ export type Block =
   | LinkBlock
   | NoticeBlock
   | QuickRepliesBlock
+  | FilingQuotesBlock
+  | PerformanceBlock
+  | FundamentalsBlock
+  | ValuationBlock
+  | CompanyCompareBlock
 
 export interface ChatMessage {
   id: string

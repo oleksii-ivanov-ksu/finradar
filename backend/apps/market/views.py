@@ -46,6 +46,7 @@ from apps.market.services import (
     AnalystConsensusService,
     CalendarService,
     FilingService,
+    FilingTextService,
     FundamentalService,
     InstrumentService,
     MacroService,
@@ -142,6 +143,38 @@ class InstrumentFilingsView(generics.ListAPIView):
         return FilingService.for_instrument(
             _instrument_or_404(self.kwargs["ticker"])
         ).select_related("instrument")
+
+
+class FilingPassagesView(APIView):
+    """``?from=52&to=62`` — a window of the report's text (at most 40 passages) for the reader."""
+
+    MAX_WINDOW = 40
+
+    def get(self, request: Request, filing_id) -> Response:
+        filing = FilingService.get(filing_id)
+        passages = FilingTextService.passages(filing) if filing else []
+        if not passages:
+            return Response({"error": "no stored text"}, status=404)
+        try:
+            start = max(0, int(request.query_params.get("from", 0)))
+            stop = int(request.query_params.get("to", start + 9)) + 1
+        except ValueError:
+            return Response({"error": "from and to must be integers"}, status=400)
+        window = passages[start : min(stop, start + self.MAX_WINDOW)]
+        return Response(
+            {
+                "filing_id": str(filing.id),
+                "ticker": filing.instrument.ticker,
+                "form": filing.form,
+                "filing_date": filing.filing_date.isoformat(),
+                "edgar_url": filing.edgar_url,
+                "version": FilingTextService.version(filing),
+                "total": len(passages),
+                "passages": [
+                    {"index": p.index, "section": p.section, "text": p.text} for p in window
+                ],
+            }
+        )
 
 
 class InstrumentFundamentalsView(generics.ListAPIView):

@@ -53,6 +53,14 @@ MONEY_RE = re.compile(
     r"^(value|amount|cash|price|fee|total|close|total_value|invested|net_cash_effect|cash_before|cash_after|buy_total|sell_total)$"
 )
 
+# Covered in test_company_tools.py: they need more than a ticker or company data.
+NEEDS_ARGUMENTS = (
+    "search_filing",
+    "compare_companies",
+    "get_fundamentals",
+    "get_valuation",
+)
+
 
 def _ctx(portfolio, as_of=AS_OF, money_scope="scoped") -> ToolContext:
     session = ChatSession.objects.create(user=portfolio.owner, portfolio=portfolio, as_of=as_of)
@@ -106,6 +114,7 @@ def test_percent_only_scope_strips_every_money_field(rich_portfolio):
             "get_evidence",
             "show_screen",
             "get_calendar",
+            *NEEDS_ARGUMENTS,
         ):
             continue
         args = spec.args_model(
@@ -127,6 +136,8 @@ def test_scoped_money_only_from_declared_tools(rich_portfolio, ready_proposal):
         if spec.kind != ToolKind.READ or spec.money_scope != MoneyScope.NONE:
             continue
         if spec.name in ("get_evidence", "show_screen", "get_calendar", "list_portfolios"):
+            continue
+        if spec.name in NEEDS_ARGUMENTS:
             continue
         args = spec.args_model(
             **({"ticker": "AAA"} if "ticker" in spec.args_model.model_fields else {})

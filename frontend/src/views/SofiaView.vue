@@ -79,9 +79,12 @@ function blockedText(): string {
 
 const suggestions = computed(() => {
   const tickers = (portfolio.valuation?.positions ?? []).map((p) => p.ticker)
-  const top = tickers[0] ?? 'NVDA'
+  const top = tickers[0] ?? 'CAT'
   return [
     t('sofia.q.weight', { ticker: top }),
+    t('sofia.q.filing', { ticker: top }),
+    t('sofia.q.performance', { ticker: top }),
+    t('sofia.q.report', { ticker: top }),
     t('sofia.q.changes'),
     t('sofia.q.recompute'),
     t('sofia.q.calendar'),

@@ -121,7 +121,9 @@ Contextual *enablement* assistant (v2, 12.09.2026): a tool-calling loop over the
 services. Read tools (`get_portfolio_overview`, `get_proposal`, `compare_current_vs_proposed`,
 `explain_position`, `get_signal`, `get_evidence`, `find_candidates`, `get_calendar`,
 `get_profile`, `get_transactions`, `get_price`, `get_news` (headlines only, never an input of
-signals), `list_portfolios`, `show_screen`, `list_positions`) return facts **by ID**; `propose_*` tools (`add_operation`,
+signals), `list_portfolios`, `show_screen`, `list_positions`; about a company: `search_filing`,
+`get_performance`, `get_fundamentals`, `get_valuation`, `compare_companies`,
+`get_company_report`) return facts **by ID**; `propose_*` tools (`add_operation`,
 `close_position`, `compute_proposal`, `decision`) only dry-run and create a pending
 `AssistantAction` — the person confirms on a card, the server executes the same service call
 the screen would. Output = short text + server-built `blocks` (tables, cards, chart,
@@ -129,7 +131,8 @@ citations) with a sources line («Джерело: 10-Q NVDA, 27.08.2026 · ла�
 факти ← цитати»). Rules: **she never acts on her own**, never chooses a trade (side,
 instrument and size must come from the person; she may fill only the price from the last
 close, naming its date), never invents quotes, refuses personal buy/sell advice and price
-forecasts, asks when «прибрати CAT» is ambiguous (sell vs drop from the next proposal). She
+forecasts. Answers from a report's text (`search_filing`) quote it word for word, verified by the
+server, and are never presented as the reason for a signal or weight. She asks when «прибрати CAT» is ambiguous (sell vs drop from the next proposal). She
 does not receive the user's name, e-mail or action log; money only through declared
 `money_scope` tools. Companies outside the 100-company universe are «поза всесвітом системи»: no
 signal, no price, no news, no portfolio effect. Overview weights are shares of total value incl.

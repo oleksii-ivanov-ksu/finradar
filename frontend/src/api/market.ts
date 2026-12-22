@@ -2,6 +2,7 @@ import { api } from '@/api/client'
 import type {
   Tape,
   Filing,
+  FilingPassages,
   FundamentalRecord,
   Instrument,
   InstrumentDetail,
@@ -45,6 +46,10 @@ export const marketApi = {
       .then((r) => r.data),
   filings: (ticker: string) =>
     api.get<Page<Filing>>(`/market/instruments/${ticker}/filings/`).then((r) => r.data.results),
+  filingPassages: (filingId: string, from: number, to: number) =>
+    api
+      .get<FilingPassages>(`/market/filings/${filingId}/passages/`, { params: { from, to } })
+      .then((r) => r.data),
   fundamentals: (ticker: string, statement = 'income', period_type = 'quarter') =>
     api
       .get<

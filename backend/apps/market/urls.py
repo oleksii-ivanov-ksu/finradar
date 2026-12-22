@@ -54,6 +54,11 @@ urlpatterns = [
         views.InstrumentNewsView.as_view(),
         name="instrument-news",
     ),
+    path(
+        "filings/<uuid:filing_id>/passages/",
+        views.FilingPassagesView.as_view(),
+        name="filing-passages",
+    ),
     path("news/", views.NewsFeedView.as_view(), name="news-feed"),
     path("markets/overview/", views.MarketsOverviewView.as_view(), name="markets-overview"),
     path("markets/tape/", views.TapeView.as_view(), name="markets-tape"),

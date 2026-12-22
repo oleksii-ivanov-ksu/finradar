@@ -19,6 +19,7 @@ from apps.assistant.tools.base import (
     ToolSpec,
     sanitize_for_model,
 )
+from apps.assistant.tools.company import COMPANY_PROMPT, COMPANY_TOOLS, PASSAGES_KEY
 from apps.assistant.tools.mutate import (
     CONTEXT_TOOLS,
     PROPOSE_TOOLS,
@@ -26,7 +27,12 @@ from apps.assistant.tools.mutate import (
 )
 from apps.assistant.tools.read import READ_TOOLS
 
-ALL_TOOLS: tuple[ToolSpec, ...] = (*READ_TOOLS, *CONTEXT_TOOLS, *PROPOSE_TOOLS)
+ALL_TOOLS: tuple[ToolSpec, ...] = (
+    *READ_TOOLS,
+    *COMPANY_TOOLS,
+    *CONTEXT_TOOLS,
+    *PROPOSE_TOOLS,
+)
 REGISTRY: dict[str, ToolSpec] = {spec.name: spec for spec in ALL_TOOLS}
 # Tools whose execution is asynchronous: name → finisher run once the background job is done.
 FINISHERS: dict[str, Callable[[ToolContext, dict[str, Any]], Execution]] = {
@@ -64,7 +70,9 @@ def schemas(specs: list[ToolSpec]) -> list[dict[str, Any]]:
 
 __all__ = [
     "ALL_TOOLS",
+    "COMPANY_PROMPT",
     "FINISHERS",
+    "PASSAGES_KEY",
     "REGISTRY",
     "Execution",
     "MoneyScope",

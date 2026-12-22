@@ -4,6 +4,11 @@ import type { Component } from 'vue'
 import type { Block } from '@/api/assistant'
 import BlockChart from '@/components/sofia/BlockChart.vue'
 import BlockCitations from '@/components/sofia/BlockCitations.vue'
+import BlockCompanyCompare from '@/components/sofia/BlockCompanyCompare.vue'
+import BlockFilingQuotes from '@/components/sofia/BlockFilingQuotes.vue'
+import BlockFundamentals from '@/components/sofia/BlockFundamentals.vue'
+import BlockPerformance from '@/components/sofia/BlockPerformance.vue'
+import BlockValuation from '@/components/sofia/BlockValuation.vue'
 import BlockLink from '@/components/sofia/BlockLink.vue'
 import BlockMetricsCompare from '@/components/sofia/BlockMetricsCompare.vue'
 import BlockNotice from '@/components/sofia/BlockNotice.vue'
@@ -37,6 +42,11 @@ const MAP: Record<string, Component> = {
   link: BlockLink,
   notice: BlockNotice,
   quick_replies: BlockQuickReplies,
+  filing_quotes: BlockFilingQuotes,
+  performance: BlockPerformance,
+  fundamentals: BlockFundamentals,
+  valuation: BlockValuation,
+  company_compare: BlockCompanyCompare,
 }
 function known(block: Block): boolean {
   if (MAP[block.type]) return true

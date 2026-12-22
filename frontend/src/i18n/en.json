@@ -1258,7 +1258,7 @@
     "context": "advisor in context: {name}",
     "noPortfolio": "no portfolio selected",
     "greeting": "Hello! I explain the system's recommendations in plain language and always cite specific facts from filings. Ask, for example: “why does NVIDIA have such a weight in the portfolio?” or “what are the risks now?”.",
-    "placeholder": "Ask about the portfolio…",
+    "placeholder": "Ask about the portfolio, a company or a report…",
     "send": "Send",
     "thinking": "Sofia is thinking…",
     "sources": "Sources",
@@ -1276,14 +1276,17 @@
     "deleted": "Chat deleted.",
     "untitled": "New chat",
     "aboutTitle": "What Sofia can do",
-    "about1": "Explains why a position has its weight, what the latest filings say, what changed in a proposal, and how the risk profile limits the optimiser. On your request she prepares a recomputation, a decision on a proposal or a record in the demo ledger — you confirm every action yourself.",
+    "about1": "Explains why a position has its weight, what the latest filings say, what changed in a proposal, and how the risk profile limits the optimiser. On your request she prepares a recomputation, a decision on a proposal or a record in the demo ledger — you confirm every action yourself. She also answers questions about a report's text with exact quotes, and builds widgets on a company's performance, results and valuation.",
     "q": {
       "weight": "Why does {ticker} have this weight?",
       "risks": "What are the main risks in the portfolio now?",
       "changes": "What changed in the latest proposal and why?",
       "profile": "How does my risk profile limit the optimisation?",
       "recompute": "Recompute the proposal more cautiously",
-      "calendar": "Which reports are coming soon?"
+      "calendar": "Which reports are coming soon?",
+      "filing": "What does {ticker} say about its main risks in the latest report?",
+      "performance": "Show {ticker}'s performance over the last year against its sector",
+      "report": "Make a full overview of {ticker}"
     },
     "links": {
       "open": "Open",
@@ -1316,7 +1319,8 @@
       "proposal_not_ready": "The proposal is not ready (status: {status}).",
       "proposal_stale": "The proposal is stale — recompute it first.",
       "proposal_infeasible": "The proposal violates a final constraint and cannot be accepted.",
-      "already_active": "This proposal is already the target."
+      "already_active": "This proposal is already the target.",
+      "filing_no_quotes": "This answer contains no confirmed quotes from the report: check the original before relying on it."
     },
     "chips": {
       "recompute": "Recompute the proposal",
@@ -1493,6 +1497,54 @@
       },
       "compliance": {
         "title": "Portfolio vs profile"
+      },
+      "asOf": "as of {date}",
+      "filing": {
+        "show": "show in the report",
+        "openQuote": "Open quote {n} in the report",
+        "footer": "An answer from the report's text. It does not affect the signal or the weights.",
+        "earlier": "↑ Show earlier text",
+        "later": "↓ Show more text",
+        "outdated": "The stored report has been updated since this answer, so the place of the quote is not marked:"
+      },
+      "performance": {
+        "title": "{ticker}: share price performance",
+        "sector": "Sector average: {sector}",
+        "market": "US market ({ticker})",
+        "difference": "Difference from the sector",
+        "footer": "Share price change without dividends; past data, not a forecast.",
+        "basis": "Sector: average of its {n} other companies in the system.",
+        "problems": {
+          "no_history": "not enough price history for this period",
+          "price_break": "the stored prices jump on {date} (possibly a share split), so no return is calculated"
+        }
+      },
+      "fundamentals": {
+        "title": "{ticker}: reported results",
+        "unit": "millions, {currency}",
+        "period": "Period",
+        "revenue": "Revenue",
+        "netIncome": "Net income",
+        "yoy": "vs year ago",
+        "eps": "Earnings per share",
+        "footer": "Fiscal periods, data from published statements. A dash: no comparable base a year ago."
+      },
+      "valuation": {
+        "title": "{ticker}: valuation and profitability",
+        "figure": "Figure",
+        "median": "Sector median",
+        "footer": "Last twelve months. {sector}: median of up to {n} other companies in the system."
+      },
+      "compare": {
+        "title": "Company comparison",
+        "return1y": "Share price, 1 year",
+        "revenueYoy": "Revenue vs year ago",
+        "netMargin": "Net margin",
+        "pe": "Price / earnings",
+        "roe": "Return on equity",
+        "dividend": "Dividend yield",
+        "signal": "Filing signal",
+        "footer": "Price change without dividends. Revenue and margin: the latest quarter; other figures: last twelve months."
       }
     },
     "quota": {

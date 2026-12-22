@@ -25,6 +25,7 @@ from apps.assistant import tools as registry
 from apps.assistant.models import ChatMessage, ChatSession
 from apps.assistant.services.action_service import ActionService
 from apps.assistant.services.context_builder import AssistantContext, ContextBuilder
+from apps.assistant.services.filing_quotes import resolve_filing_quotes
 from apps.assistant.tools import ToolContext, ToolError, ToolKind, ToolSpec
 from finradar_core.pipeline import (
     ChatClient,
@@ -65,6 +66,10 @@ REPEATABLE_BLOCKS = frozenset(
         "position_list",
         "chart",
         "link",
+        "performance",
+        "fundamentals",
+        "valuation",
+        "company_compare",
     }
 )
 
@@ -299,7 +304,7 @@ class ChatService:
         )
         state = TurnState()
         header = ContextBuilder().header(session.portfolio, session.user, session.as_of)
-        system = f"{TOOLS_PROMPT}\n- {self._language_line(text)}\n\nSESSION\n{header}"
+        system = f"{TOOLS_PROMPT}{registry.COMPANY_PROMPT}\n- {self._language_line(text)}\n\nSESSION\n{header}"
         messages: list[dict[str, Any]] = [{"role": "system", "content": system}]
         messages += [
             {"role": "user" if m.role == "user" else "assistant", "content": m.text or "…"}
@@ -333,8 +338,12 @@ class ChatService:
                 )
                 answer = self._complete(messages, schemas, state, tools=False).text
         answer, citations = self._resolve(answer, ctx.views, state.citations)
+        answer, quotes = self._filing_quotes(answer, ctx, state, first_number=len(citations) + 1)
         shown_before = [b for m in history if m.role == "assistant" for b in m.blocks or []]
-        blocks = ([bb.text(answer)] if answer else []) + dedupe_blocks(state.blocks, shown_before)
+        blocks = [bb.text(answer)] if answer else []
+        if quotes:
+            blocks.append(bb.filing_quotes(quotes))
+        blocks += dedupe_blocks(state.blocks, shown_before)
         if citations and not any(b["type"] == "citations" for b in blocks):
             blocks.append(bb.citations(citations))
         blocks = self._dedupe_citations(blocks, citations)
@@ -355,13 +364,32 @@ class ChatService:
             state.pending_action.save(update_fields=["message"])
         return message
 
+    @staticmethod
+    def _filing_quotes(answer: str, ctx: ToolContext, state: TurnState, first_number: int):
+        """Replace passage markers with numbers; only quotes found in the report survive."""
+        resolved = resolve_filing_quotes(
+            answer, ctx.memo.get(registry.PASSAGES_KEY, {}), first_number
+        )
+        if registry.PASSAGES_KEY in ctx.memo:
+            state.tool_calls.append(
+                {
+                    "name": "filing_quotes",
+                    "ok": bool(resolved.items),
+                    "kept": len(resolved.items),
+                    "dropped": resolved.dropped,
+                }
+            )
+            if ctx.memo[registry.PASSAGES_KEY] and not resolved.items:
+                state.blocks.append(bb.notice("filing_no_quotes", "warn"))
+        return resolved.text, resolved.items
+
     def _complete(self, messages, schemas, state: TurnState, tools: bool) -> ChatResult:
         result = self._client.complete_tools(
             model=self.model,
             messages=messages,
             tools=schemas if tools else [],
             temperature=0.2,
-            max_tokens=700,
+            max_tokens=1400,  # quotes are written out in the markers
             tool_choice="auto" if tools else "none",
         )
         state.input_tokens += result.usage.input_tokens
